@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=8";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=9";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -478,7 +478,9 @@ function renderCal() {
     c.appendChild(el("span", "n", d.getDate()));
     const hol = holidays(d.getFullYear())[k];
     const sds = specialOn(k);
+    const miles = milestonesOn(k);
     if (sds.length) { const hs = el("span", "hol sd", sds[0].emoji + " " + sds[0].title); c.appendChild(hs); c.classList.add("special"); }
+    else if (miles.length) { c.appendChild(el("span", "hol sd", "🎉 " + miles[0].n)); c.classList.add("special"); }
     else if (hol) { const hs = el("span", "hol", hol.short); hs.title = hol.full; c.appendChild(hs); }
     const list = (byDay[k] || []).slice().sort(sortEv);
     c.setAttribute("aria-label", fDay.format(d) + sds.map((x) => ", " + sdLabel(x, k)).join("") + (hol ? ", " + hol.full : "") + (list.length ? ", " + list.length + T(" afspraken") : ""));
@@ -506,6 +508,13 @@ function renderDay(list) {
   $("dayCount").textContent = list.length ? (list.length === 1 ? T("1 afspraak") : list.length + T(" afspraken")) : "";
   const L = $("dayList"); L.textContent = "";
   if (!loaded) { L.appendChild(el("div", "empty", T("De agenda wordt geladen…"))); return; }
+  milestonesOn(sel).forEach((m) => {
+    const c = el("button", "ev w-sd"); c.type = "button"; c.onclick = () => openDay(m.x);
+    c.appendChild(el("div", "emo", "🎉"));
+    const b = el("div", "body"); b.appendChild(el("div", "t", mileLabel(m)));
+    b.appendChild(el("div", "meta", T("Mijlpaal"))); c.appendChild(b);
+    L.appendChild(c);
+  });
   specialOn(sel).forEach((x) => {
     const c = el("button", "ev w-sd"); c.type = "button"; c.onclick = () => openDay(x);
     c.appendChild(el("div", "emo", x.emoji));
@@ -513,7 +522,7 @@ function renderDay(list) {
     b.appendChild(el("div", "meta", T("Onze dag · elk jaar sinds ") + x.date.slice(0, 4))); c.appendChild(b);
     L.appendChild(c);
   });
-  if (!list.length) { if (!specialOn(sel).length) L.appendChild(el("div", "empty", T("Nog niks gepland. Tik op + om iets toe te voegen."))); return; }
+  if (!list.length) { if (!specialOn(sel).length && !milestonesOn(sel).length) L.appendChild(el("div", "empty", T("Nog niks gepland. Tik op + om iets toe te voegen."))); return; }
   list.forEach((e) => {
     const c = card(e); const body = c.querySelector(".body");
     if (spans(e)) {
@@ -861,6 +870,21 @@ function nextOcc(sd, from) { const y = Number(from.slice(0, 4)); const o = occur
 function specialOn(k) { const y = Number(k.slice(0, 4)); return specialDays.filter((x) => occurrence(x.date, y) === k && x.date <= k); }
 function sdLabel(x, occ) { const yrs = Number(occ.slice(0, 4)) - Number(x.date.slice(0, 4)); return x.show_years && yrs > 0 ? x.title + " · " + yrs + T(" jaar") : x.title; }
 const daysBetween = (a, b) => Math.round((parse(b) - parse(a)) / 86400000);
+/* mijlpalen in dagen: een verrassing op de dag zelf, dus nooit vooruit laten zien */
+const MILE = new Set([100, 200, 250, 300, 400, 500, 750, 1111, 2222, 3333, 4444, 5555, 6666, 7777, 8888, 9999]);
+const isMilestone = (n) => n > 0 && (MILE.has(n) || (n >= 1000 && n % 500 === 0));
+function milestonesOn(k) {
+  if (k > ymd(new Date())) return [];
+  return specialDays.filter((x) => x.milestones).map((x) => ({ x, n: daysBetween(x.date, k) })).filter((m) => isMilestone(m.n));
+}
+const mileLabel = (m) => m.n.toLocaleString(LOCALE) + T(" dagen") + " · " + m.x.title;
+function celebrateMilestones() {
+  const today = ymd(new Date());
+  milestonesOn(today).forEach((m) => {
+    const key = "ok-mile-" + m.x.id + "-" + m.n; if (ls.get(key)) return; ls.set(key, "1");
+    burst(24); toast("🎉 " + mileLabel(m), T("Vandaag precies. Gefeliciteerd!"), null, 9000);
+  });
+}
 
 async function loadWij(first) {
   if (!me) return;
@@ -871,6 +895,7 @@ async function loadWij(first) {
   if (!d.error) specialDays = d.data || [];
   if (!i.error) ideas = i.data || [];
   wijLoaded = true;
+  celebrateMilestones();
   render();
   if (first) {
     // hartjes die binnenkwamen terwijl de app dicht was
@@ -980,7 +1005,7 @@ function syncSd() {
 function openDay(x) {
   sdForm = { id: x ? x.id : null, emoji: x ? x.emoji : SD_EMOJI[0], confirmDel: false };
   $("sdH").textContent = x ? T("Speciale dag aanpassen") : T("Nieuwe speciale dag");
-  $("sdTitle").value = x ? x.title : ""; $("sdDate").value = x ? x.date : ""; $("sdYears").checked = x ? x.show_years : true;
+  $("sdTitle").value = x ? x.title : ""; $("sdDate").value = x ? x.date : ""; $("sdYears").checked = x ? x.show_years : true; $("sdMiles").checked = x ? !!x.milestones : false;
   $("sdErr").hidden = true; syncSd(); $("sdScrim").hidden = false;
 }
 $("addDayBtn").onclick = () => openDay(null);
@@ -998,7 +1023,7 @@ $("sdForm").onsubmit = async (e) => {
   const err = (m) => { $("sdErr").textContent = m; $("sdErr").hidden = false; };
   if (!title) return err(T("Geef de dag een naam."));
   if (!date) return err(T("Kies de datum."));
-  const row = { title, date, emoji: sdForm.emoji, show_years: $("sdYears").checked };
+  const row = { title, date, emoji: sdForm.emoji, show_years: $("sdYears").checked, milestones: $("sdMiles").checked };
   const q = sdForm.id ? sb.from("days").update(row).eq("id", sdForm.id) : sb.from("days").insert({ ...row, created_by: me });
   $("sdSave").disabled = true;
   const { error } = await q; $("sdSave").disabled = false;

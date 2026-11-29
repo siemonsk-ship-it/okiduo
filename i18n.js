@@ -1,5 +1,8 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+"Vandaag precies. Gefeliciteerd!": "Exactly today. Congratulations!",
+"Mijlpaal": "Milestone",
+"Verras ons bij mijlpalen, zoals 100 of 1000 dagen": "Surprise us at milestones, like 100 or 1000 days",
 "Wij plannen onze dates met Okiduo. Gratis en erg leuk voor stellen: ": "We plan our dates with Okiduo. Free and really fun for couples: ",
 "Plak het in een berichtje aan je vrienden.": "Paste it in a message to your friends.",
 "Delen lukte niet": "Couldn't share",
