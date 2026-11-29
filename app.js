@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=9";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=10";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -540,6 +540,13 @@ function renderDay(list) {
       const n = el("button", "mini", T("Nee")); n.type = "button"; n.onclick = () => { confirmDel = null; renderCal(); };
       box.append(y, n);
     } else {
+      if (e.booked === false) {
+        const tip = tips.find((t) => t.id === e.tip_id); const u = tip ? bookUrl(tip) : "";
+        const bk = el("div", "pendingchg bookrow", T("Nog reserveren"));
+        if (u) { const a = el("a", "mini", T("Reserveer")); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; bk.appendChild(a); }
+        const ok = el("button", "mini", T("Is gereserveerd ✓")); ok.type = "button"; ok.onclick = () => setBooked(e.id, true); bk.appendChild(ok);
+        body.appendChild(bk);
+      } else if (e.booked === true) body.appendChild(el("div", "booked", T("✓ gereserveerd")));
       if (canEdit(e)) { const ed = el("button", "mini", T("Aanpassen")); ed.type = "button"; ed.onclick = () => openEdit(e); box.appendChild(ed); }
       const x = el("button", "mini", T("Verwijder")); x.type = "button"; x.onclick = () => { confirmDel = e.id; renderCal(); }; box.appendChild(x);
     }
@@ -665,6 +672,7 @@ function syncDates() {
   renderBusy();
 }
 function renderBusy() {
+  renderTipWarn();
   const B = $("dayBusy"); const d = $("fDate").value; if (!d) { B.hidden = true; return; }
   let e = $("fEndDate").value || d; if (e < d) e = d;
   const map = busyByDay(); const rows = []; const seen = new Set();
@@ -849,7 +857,7 @@ $("addForm").onsubmit = async (e) => {
       toast(data === "requested" ? T("Wijziging verstuurd naar ") + oName() : T("Aangepast"), data === "requested" ? T("Tot ") + oName() + T(" ja zegt, blijft het zoals het was.") : oName() + T(" krijgt een seintje."));
     } else {
       const needs = form.who === "samen";
-      const { data, error } = await sb.from("plans").insert({ ...fields, created_by: me, status: needs ? "pending" : "approved", ...(form.tipId ? { tip_id: form.tipId } : {}) }).select("id").single();
+      const { data, error } = await sb.from("plans").insert({ ...fields, created_by: me, status: needs ? "pending" : "approved", ...(form.tipId ? { tip_id: form.tipId } : {}), ...(form.tip && form.tip.needs_booking ? { booked: false } : {}) }).select("id").single();
       if (error) return err(T("Opslaan lukte niet. Controleer je internet en probeer het opnieuw."));
       if (form.reofferId) await sb.from("plans").delete().eq("id", form.reofferId);
       if (form.ideaId) { await sb.from("ideas").update({ used_at: new Date().toISOString() }).eq("id", form.ideaId); loadWij(); }
@@ -949,7 +957,7 @@ function renderWij() {
 
 /* date-potje: eigen ideeën met de tips uit de buurt ertussendoor */
 function cityTips() {
-  const list = city ? tips.filter((x) => x.active && x.city === city && !expired(x)) : [];
+  const list = city ? tips.filter((x) => x.active && x.city === city && !expired(x) && inSeason(x, ymd(new Date()))) : [];
   return list.sort((p, q) => (q.sponsored - p.sponsored) || p.title.localeCompare(q.title, LANG));
 }
 function ideaRow(x) {
@@ -1140,7 +1148,7 @@ async function loadTips() {
   if (!sc.error && Array.isArray(sc.data)) { tipScore = {}; sc.data.forEach((r) => { tipScore[r.tip_id] = r.score; }); }
   if (!sm.error && sm.data && typeof sm.data === "object") adminSum = sm.data;
   tipsLoaded = true;
-  renderTips(); renderAdmin();
+  renderTips(); renderAdmin(); if (view === "cal") renderCal();
 }
 function cityList() {
   const set = new Set(DEFAULT_CITIES); tips.filter((x) => x.active).forEach((x) => set.add(x.city)); if (city) set.add(city);
@@ -1179,9 +1187,36 @@ function renderTips() {
     : T("Er ") + (mine.length === 1 ? T("zit 1 tip") : T("zitten ") + mine.length + T(" tips")) + T(" uit ") + city + T(" in het potje. Ze komen voorbij als je op Verras me tikt.");
   renderPotje();
 }
+/* kan deze tip op die dag? (openingsdagen en seizoen die de beheerder heeft ingevuld) */
+function inSeason(x, k) {
+  if (!x.season_from || !x.season_to) return true;
+  const m = Number(k.slice(5, 7));
+  return x.season_from <= x.season_to ? m >= x.season_from && m <= x.season_to : m >= x.season_from || m <= x.season_to;
+}
+const openOn = (x, k) => (!x.open_days || !x.open_days.length || x.open_days.includes(parse(k).getDay())) && inSeason(x, k);
+function firstOpenDay(x) { let k = nextSaturday(); for (let i = 0; i < 21; i++) { if (openOn(x, k)) return k; k = addDays(k, 1); } return nextSaturday(); }
+const bookUrl = (x) => safeUrl(x.booking_url) || safeUrl(x.url);
+function renderTipWarn() {
+  const W = $("tipWarn"); const x = form.tip; W.textContent = ""; W.hidden = true;
+  if (!x || form.editEv) return;
+  const d = $("fDate").value; const closed = d && !openOn(x, d);
+  if (!closed && !x.needs_booking) return;
+  W.hidden = false;
+  if (closed) W.appendChild(el("div", "tw-bad", T("Let op: op deze dag kan dit niet. Kies een andere dag.")));
+  if (x.needs_booking) {
+    W.appendChild(el("div", null, T("Hiervoor moet je reserveren. Doe dat eerst, zodat jullie niet voor niets gaan.")));
+    const u = bookUrl(x);
+    if (u) { const a = el("a", "mini", T("Reserveer eerst")); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; W.appendChild(a); }
+  }
+}
 function planTip(x) {
-  openAdd({ title: x.title, emoji: x.emoji, who: "samen", date: nextSaturday(), all_day: false, start_time: "19:00", end_time: "", note: x.business ? T("Bij ") + x.business : "" });
-  form.tipId = x.id;
+  openAdd({ title: x.title, emoji: x.emoji, who: "samen", date: firstOpenDay(x), all_day: false, start_time: "19:00", end_time: "", note: x.business ? T("Bij ") + x.business : "" });
+  form.tipId = x.id; form.tip = x; renderTipWarn();
+}
+async function setBooked(id, v) {
+  const { error } = await sb.rpc("set_plan_booked", { p_id: id, p_booked: v });
+  if (error) return toast(T("Dat lukte niet"), T("Controleer je internet."));
+  loadEvents();
 }
 
 /* beheer (alleen de beheerder) */
@@ -1229,12 +1264,23 @@ function renderAdmin() {
     c.appendChild(a); L.appendChild(c);
   });
 }
+let tipDays = [0, 1, 2, 3, 4, 5, 6];
+const fWd = new Intl.DateTimeFormat(LOCALE, { weekday: "short" }), fMon = new Intl.DateTimeFormat(LOCALE, { month: "long" });
+[1, 2, 3, 4, 5, 6, 0].forEach((d) => {
+  const b = el("button", null, fWd.format(new Date(2024, 0, d === 0 ? 7 : d))); b.type = "button"; b.dataset.d = d;
+  b.onclick = () => { tipDays = tipDays.includes(d) ? tipDays.filter((x) => x !== d) : [...tipDays, d]; syncTipDays(); };
+  $("tDays").appendChild(b);
+});
+["tFrom", "tTo"].forEach((id) => { for (let m = 1; m <= 12; m++) { const o = el("option", null, fMon.format(new Date(2024, m - 1, 1))); o.value = m; $(id).appendChild(o); } });
+function syncTipDays() { $("tDays").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", tipDays.includes(Number(b.dataset.d)))); }
+syncTipDays();
 function resetTipForm() {
-  tipEditId = null; $("tipForm").reset(); $("tCity").value = city || "Amsterdam";
+  tipEditId = null; $("tipForm").reset(); $("tCity").value = city || "Amsterdam"; tipDays = [0, 1, 2, 3, 4, 5, 6]; syncTipDays();
   $("tipFormH").textContent = T("Nieuwe tip"); $("tipSave").textContent = T("Tip toevoegen"); $("tipCancel").hidden = true; $("tipErr").hidden = true;
 }
 function editTip(x) {
   tipEditId = x.id; $("tTitle").value = x.title; $("tBusiness").value = x.business; $("tCity").value = x.city; $("tDesc").value = x.description; $("tUrl").value = x.url; $("tSponsored").checked = x.sponsored; $("tCat").value = x.category || "overig"; $("tPaid").value = x.paid_until || "";
+  $("tBook").checked = !!x.needs_booking; $("tBookUrl").value = x.booking_url || ""; $("tFrom").value = x.season_from || ""; $("tTo").value = x.season_to || ""; tipDays = x.open_days && x.open_days.length ? x.open_days.slice() : [0, 1, 2, 3, 4, 5, 6]; syncTipDays();
   $("tipFormH").textContent = T("Tip aanpassen"); $("tipSave").textContent = T("Opslaan"); $("tipCancel").hidden = false; $("tipErr").hidden = true;
   try { $("tipForm").scrollIntoView({ block: "start", behavior: "smooth" }); } catch {}
 }
@@ -1247,7 +1293,13 @@ $("tipForm").onsubmit = async (e) => {
   if (!title) return err(T("Vul in wat het idee is."));
   if (!cityV) return err(T("Vul de plaats in."));
   if (url && !/^https:\/\//.test(url)) return err(T("Een website moet beginnen met https://"));
-  const row = { title, city: cityV, business: $("tBusiness").value.trim(), description: $("tDesc").value.trim(), url, sponsored: $("tSponsored").checked, category: $("tCat").value, paid_until: $("tSponsored").checked && $("tPaid").value ? $("tPaid").value : null };
+  const bUrl = $("tBookUrl").value.trim();
+  if (bUrl && !/^https:\/\//.test(bUrl)) return err(T("Een website moet beginnen met https://"));
+  if (!tipDays.length) return err(T("Kies minstens één dag waarop het kan."));
+  const sf = Number($("tFrom").value) || null, st = Number($("tTo").value) || null;
+  if (!!sf !== !!st) return err(T("Kies bij het seizoen een begin- en een eindmaand, of laat beide leeg."));
+  const row = { title, city: cityV, business: $("tBusiness").value.trim(), description: $("tDesc").value.trim(), url, sponsored: $("tSponsored").checked, category: $("tCat").value, paid_until: $("tSponsored").checked && $("tPaid").value ? $("tPaid").value : null,
+    needs_booking: $("tBook").checked, booking_url: bUrl, open_days: tipDays.length === 7 ? null : tipDays.slice().sort(), season_from: sf, season_to: st };
   $("tipSave").disabled = true;
   const q = tipEditId ? sb.from("tips").update(row).eq("id", tipEditId) : sb.from("tips").insert({ ...row, emoji: ideaEmoji(title + " " + row.description) });
   const { error } = await q; $("tipSave").disabled = false;

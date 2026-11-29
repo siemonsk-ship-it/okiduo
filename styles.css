@@ -420,3 +420,10 @@ a.mini{text-decoration:none;display:inline-block}
 .landing .free{text-align:center;margin:-6px 0 0;color:var(--muted);font-weight:700;font-size:13px}
 .sharerow{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:18px;padding:12px 14px;border-radius:16px;background:var(--surface-2);color:var(--muted);font-weight:700;font-size:14px}
 .sharerow .mini{flex:none}
+.tipwarn{display:flex;flex-direction:column;gap:8px;align-items:flex-start;font-weight:700;font-size:14px}
+.tipwarn .tw-bad{color:var(--no)} .tipwarn a.mini{text-decoration:none}
+.bookrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center} .bookrow a.mini{text-decoration:none}
+.booked{font-size:13px;font-weight:700;color:var(--muted);margin-top:4px}
+.seg.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px} .seg.days button{padding:8px 0;font-size:12px;min-width:0}
+.seg.days button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tipwarn a.mini,.bookrow a.mini{background:var(--accent);color:#fff;padding:6px 12px;border-radius:10px}
