@@ -1,5 +1,14 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+"Wij plannen onze dates met Okiduo. Gratis en erg leuk voor stellen: ": "We plan our dates with Okiduo. Free and really fun for couples: ",
+"Plak het in een berichtje aan je vrienden.": "Paste it in a message to your friends.",
+"Delen lukte niet": "Couldn't share",
+"Vertel het vrienden": "Tell your friends",
+"keer gedeeld deze maand": "shares this month",
+"nieuwe stellen via delen": "new couples via sharing",
+"Okiduo delen": "Share Okiduo",
+"Ken je een stel dat dit ook leuk vindt?": "Know a couple who'd like this too?",
+"Delen": "Share",
 "Open deze pagina in Safari. Tik daar op het deel-icoon en kies Zet op beginscherm.": "Open this page in Safari. Tap the share icon there and choose Add to Home Screen.",
 "Installeer Okiduo via Chrome": "Install Okiduo via Chrome",
 "Installeren als app kan alleen vanuit Chrome zelf. Tik hieronder om deze pagina in Chrome te openen en tik daar opnieuw op installeren.": "Installing as an app only works from Chrome itself. Tap below to open this page in Chrome, then tap install again there.",

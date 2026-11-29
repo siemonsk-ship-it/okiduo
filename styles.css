@@ -418,3 +418,5 @@ a.mini{text-decoration:none;display:inline-block}
 .how{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;color:var(--ink);font-weight:700}
 .landing a.linkbtn{text-decoration:none;display:block}
 .landing .free{text-align:center;margin:-6px 0 0;color:var(--muted);font-weight:700;font-size:13px}
+.sharerow{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:18px;padding:12px 14px;border-radius:16px;background:var(--surface-2);color:var(--muted);font-weight:700;font-size:14px}
+.sharerow .mini{flex:none}

@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=7";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=8";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -119,7 +119,10 @@ function errText(e, fallback) {
 const joinCode = (() => {
   try {
     const c = new URLSearchParams(location.search).get("join");
-    if (c) { ls.set("ok-join", c.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8)); history.replaceState(null, "", location.pathname); }
+    const q = new URLSearchParams(location.search);
+    if (q.get("via") === "share") ls.set("ok-via", "share");
+    if (c) ls.set("ok-join", c.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8));
+    if (c || q.get("via")) history.replaceState(null, "", location.pathname);
   } catch {}
   return ls.get("ok-join") || "";
 })();
@@ -196,6 +199,8 @@ $("obForm").onsubmit = async (e) => {
     if (r.error) return err(errText(r.error, T("Dat lukte niet. Probeer het opnieuw.")));
     ls.set("ok-join", "");
     if (joinMode) notify(null, "joined");
+    else if (ls.get("ok-via") === "share") sb.rpc("ok_share_hit", { p_kind: "signup" }).then(() => {}, () => {});
+    ls.set("ok-via", "");
     const fresh = !joinMode;
     const { data } = await sb.auth.getSession();
     await startApp(data.session);
@@ -306,6 +311,24 @@ $("mLang").onclick = async () => {
   location.reload();
 };
 $("mPrivacy").onclick = () => { location.href = "privacy.html"; };
+
+/* ---------- Okiduo delen met vrienden ---------- */
+async function shareOkiduo() {
+  $("menu").hidden = true;
+  const text = T("Wij plannen onze dates met Okiduo. Gratis en erg leuk voor stellen: ") + location.origin + location.pathname + "?via=share";
+  const count = () => sb.rpc("ok_share_hit", { p_kind: "share" }).then(() => {}, () => {});
+  try { if (navigator.share) { await navigator.share({ text }); count(); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text); toast(T("Gekopieerd"), T("Plak het in een berichtje aan je vrienden.")); count(); }
+  catch { toast(T("Delen lukte niet"), location.origin + location.pathname); }
+}
+$("mShare").onclick = shareOkiduo; $("wijShare").onclick = shareOkiduo;
+// bij "zegt ja" hooguit één keer per week een deelknop
+function shareNudge() {
+  const last = Number(ls.get("ok-share-asked") || 0);
+  if (Date.now() - last < 7 * 86400000) return null;
+  ls.set("ok-share-asked", String(Date.now()));
+  return [["nope", T("Vertel het vrienden"), shareOkiduo]];
+}
 $("mDelete").onclick = () => { $("menu").hidden = true; $("delErr").hidden = true; $("delScrim").hidden = false; };
 $("delCancel").onclick = () => { $("delScrim").hidden = true; };
 $("delScrim").onclick = (e) => { if (e.target === $("delScrim")) $("delScrim").hidden = true; };
@@ -580,7 +603,7 @@ function processNotices() {
   else newReq.forEach((e) => toast(other + T(" wil iets in de agenda zetten"), line(e), [["yes", T("Goedkeuren"), () => decide(e.id, "approved")], ["nope", T("Afwijzen"), () => decide(e.id, "declined")]]));
   if (added.length > 2) toast(other + T(" heeft ") + added.length + T(" dingen toegevoegd"), T("Kijk in de agenda."));
   else added.forEach((e) => toast(other + T(" heeft iets toegevoegd"), line(e) + T(" · voor ") + WHO_LABEL[e.who], [["primary", T("Bekijken"), () => goTo(e)]]));
-  decided.forEach((e) => toast(e.status === "approved" ? other + T(" zegt ja! 🎉") : other + T(" heeft afgewezen"), e.title + " · " + whenText(e), null, 6000));
+  decided.forEach((e) => { const ok = e.status === "approved"; const act = ok ? shareNudge() : null; toast(ok ? other + T(" zegt ja! 🎉") : other + T(" heeft afgewezen"), e.title + " · " + whenText(e), act, act ? 10000 : 6000); });
   chgReq.forEach((e) => toast(other + T(" wil iets aanpassen"), line({ ...e, ...e.change }), [["yes", T("Goedkeuren"), () => resolveChange(e.id, true)], ["nope", T("Bekijken"), () => setView("req")]]));
   chgDone.forEach((e) => {
     const ok = e.decided_by === oSlot() && e.decided_at && Date.now() - Date.parse(e.decided_at) < 15 * 60 * 1000;
@@ -1150,7 +1173,7 @@ function renderAdmin() {
   const S = $("adminSum"); S.textContent = ""; $("adminCities").textContent = "";
   if (adminSum) {
     const sc = (a, label) => { const d = el("div", "stat"); d.appendChild(el("b", null, a)); d.appendChild(el("span", null, label)); return d; };
-    S.append(sc(adminSum.couples, T("stellen")), sc(adminSum.full, T("compleet, met partner")), sc(adminSum.tip_plans, T("tips ingepland deze maand")), sc(tips.filter((x) => x.sponsored && x.active && !expired(x)).length, T("betaalde plekken")));
+    S.append(sc(adminSum.couples, T("stellen")), sc(adminSum.full, T("compleet, met partner")), sc(adminSum.tip_plans, T("tips ingepland deze maand")), sc(tips.filter((x) => x.sponsored && x.active && !expired(x)).length, T("betaalde plekken")), sc(adminSum.shares || 0, T("keer gedeeld deze maand")), sc(adminSum.share_signups || 0, T("nieuwe stellen via delen")));
     $("adminCities").textContent = (adminSum.cities || []).map((x) => x.city + " " + x.n).join(" · ");
   }
   const L = $("adminList"); L.textContent = "";
