@@ -1,5 +1,7 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+"Intiem (18+)": "Intimate (18+)",
+"Intiem (18+): alleen voor stellen die dit zelf aanzetten": "Intimate (18+): only for couples who turn this on themselves",
 "Idee": "Idea",
 "Overal": "Everywhere",
 "Engelse titel (mag leeg)": "English title (optional)",
