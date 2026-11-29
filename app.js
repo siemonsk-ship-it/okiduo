@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=10";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=11";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -957,7 +957,7 @@ function renderWij() {
 
 /* date-potje: eigen ideeën met de tips uit de buurt ertussendoor */
 function cityTips() {
-  const list = city ? tips.filter((x) => x.active && x.city === city && !expired(x) && inSeason(x, ymd(new Date()))) : [];
+  const list = tips.filter((x) => x.active && (x.everywhere || (city && x.city === city)) && !expired(x) && inSeason(x, ymd(new Date())));
   return list.sort((p, q) => (q.sponsored - p.sponsored) || p.title.localeCompare(q.title, LANG));
 }
 function ideaRow(x) {
@@ -976,7 +976,7 @@ function ideaRow(x) {
   }
   r.appendChild(a); return r;
 }
-function tipLabel(x) { return el("span", "spons" + (x.sponsored ? "" : " off"), x.sponsored ? T("Gesponsord") : T("Tip")); }
+function tipLabel(x) { return el("span", "spons" + (x.sponsored ? "" : " off"), x.sponsored ? T("Gesponsord") : x.everywhere ? T("Idee") : T("Tip")); }
 function tipRow(x) {
   const r = el("div", "idea tiprow");
   r.appendChild(el("span", "ie", x.emoji));
@@ -1143,6 +1143,8 @@ async function loadTips() {
     isAdmin ? sb.rpc("ok_admin_summary") : Promise.resolve({ data: null }),
   ]);
   if (!t.error) tips = t.data || [];
+  // Engelstalige gebruikers zien de Engelse tekst waar die er is (de beheerder ziet altijd het origineel)
+  if (LANG === "en" && !isAdmin) tips.forEach((x) => { if (x.title_en) x.title = x.title_en; if (x.description_en) x.description = x.description_en; });
   if (!c.error) { city = c.data ? c.data.city : null; prefs = (c.data && c.data.prefs) || []; }
   if (!s.error) tipStats = s.data || [];
   if (!sc.error && Array.isArray(sc.data)) { tipScore = {}; sc.data.forEach((r) => { tipScore[r.tip_id] = r.score; }); }
@@ -1151,7 +1153,7 @@ async function loadTips() {
   renderTips(); renderAdmin(); if (view === "cal") renderCal();
 }
 function cityList() {
-  const set = new Set(DEFAULT_CITIES); tips.filter((x) => x.active).forEach((x) => set.add(x.city)); if (city) set.add(city);
+  const set = new Set(DEFAULT_CITIES); tips.filter((x) => x.active && !x.everywhere).forEach((x) => set.add(x.city)); if (city) set.add(city);
   return [...set].sort((a, b) => a.localeCompare(b, LANG));
 }
 $("citySel").onchange = async () => {
@@ -1180,7 +1182,7 @@ function renderTips() {
     S.value = city || "";
   }
   renderPrefs();
-  const mine = cityTips();
+  const mine = cityTips().filter((x) => !x.everywhere);
   $("tipsHint").textContent = !tipsLoaded ? ""
     : !city ? T("Kies jullie plaats, dan komen er ook date-tips uit de buurt in het potje.")
     : !mine.length ? T("Voor ") + city + T(" staan er nog geen tips.") + (isAdmin ? T(" Voeg ze toe via je naam rechtsboven, onder Beheer tips.") : "")
@@ -1244,7 +1246,7 @@ function renderAdmin() {
     const c = el("div", "admintip" + (x.active ? "" : " off"));
     const head = el("div", "ath"); head.appendChild(el("span", "ie", x.emoji));
     const t = el("span", "it"); t.appendChild(el("span", null, x.title));
-    const sm = el("small", null, [x.business, x.city].filter(Boolean).join(" · "));
+    const sm = el("small", null, [x.business, x.everywhere ? T("Overal") : x.city].filter(Boolean).join(" · "));
     if (x.sponsored) sm.appendChild(el("span", "spons", T("Gesponsord")));
     if (!x.active) sm.appendChild(el("span", "spons off", T("Verborgen")));
     t.appendChild(sm);
@@ -1280,6 +1282,7 @@ function resetTipForm() {
 }
 function editTip(x) {
   tipEditId = x.id; $("tTitle").value = x.title; $("tBusiness").value = x.business; $("tCity").value = x.city; $("tDesc").value = x.description; $("tUrl").value = x.url; $("tSponsored").checked = x.sponsored; $("tCat").value = x.category || "overig"; $("tPaid").value = x.paid_until || "";
+  $("tEvery").checked = !!x.everywhere; $("tTitleEn").value = x.title_en || ""; if (x.everywhere) $("tCity").value = "";
   $("tBook").checked = !!x.needs_booking; $("tBookUrl").value = x.booking_url || ""; $("tFrom").value = x.season_from || ""; $("tTo").value = x.season_to || ""; tipDays = x.open_days && x.open_days.length ? x.open_days.slice() : [0, 1, 2, 3, 4, 5, 6]; syncTipDays();
   $("tipFormH").textContent = T("Tip aanpassen"); $("tipSave").textContent = T("Opslaan"); $("tipCancel").hidden = false; $("tipErr").hidden = true;
   try { $("tipForm").scrollIntoView({ block: "start", behavior: "smooth" }); } catch {}
@@ -1291,14 +1294,15 @@ $("tipForm").onsubmit = async (e) => {
   const err = (m) => { $("tipErr").textContent = m; $("tipErr").hidden = false; };
   const title = $("tTitle").value.trim(), cityV = $("tCity").value.trim(), url = $("tUrl").value.trim();
   if (!title) return err(T("Vul in wat het idee is."));
-  if (!cityV) return err(T("Vul de plaats in."));
+  const every = $("tEvery").checked;
+  if (!cityV && !every) return err(T("Vul de plaats in."));
   if (url && !/^https:\/\//.test(url)) return err(T("Een website moet beginnen met https://"));
   const bUrl = $("tBookUrl").value.trim();
   if (bUrl && !/^https:\/\//.test(bUrl)) return err(T("Een website moet beginnen met https://"));
   if (!tipDays.length) return err(T("Kies minstens één dag waarop het kan."));
   const sf = Number($("tFrom").value) || null, st = Number($("tTo").value) || null;
   if (!!sf !== !!st) return err(T("Kies bij het seizoen een begin- en een eindmaand, of laat beide leeg."));
-  const row = { title, city: cityV, business: $("tBusiness").value.trim(), description: $("tDesc").value.trim(), url, sponsored: $("tSponsored").checked, category: $("tCat").value, paid_until: $("tSponsored").checked && $("tPaid").value ? $("tPaid").value : null,
+  const row = { title, city: every ? "*" : cityV, everywhere: every, title_en: $("tTitleEn").value.trim(), business: $("tBusiness").value.trim(), description: $("tDesc").value.trim(), url, sponsored: $("tSponsored").checked, category: $("tCat").value, paid_until: $("tSponsored").checked && $("tPaid").value ? $("tPaid").value : null,
     needs_booking: $("tBook").checked, booking_url: bUrl, open_days: tipDays.length === 7 ? null : tipDays.slice().sort(), season_from: sf, season_to: st };
   $("tipSave").disabled = true;
   const q = tipEditId ? sb.from("tips").update(row).eq("id", tipEditId) : sb.from("tips").insert({ ...row, emoji: ideaEmoji(title + " " + row.description) });

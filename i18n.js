@@ -1,5 +1,9 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+"Idee": "Idea",
+"Overal": "Everywhere",
+"Engelse titel (mag leeg)": "English title (optional)",
+"Algemeen idee: geldt overal, zonder plaats": "General idea: applies everywhere, no city",
 "Let op: op deze dag kan dit niet. Kies een andere dag.": "Heads up: this isn't available that day. Pick another day.",
 "Hiervoor moet je reserveren. Doe dat eerst, zodat jullie niet voor niets gaan.": "This needs a reservation. Book first, so you don't go for nothing.",
 "Reserveer eerst": "Book first",
