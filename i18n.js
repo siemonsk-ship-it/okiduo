@@ -402,7 +402,9 @@ const D = {
 };
 function stored() { try { const s = localStorage.getItem("ok-lang"); return s === "nl" || s === "en" ? s : null; } catch { return null; } }
 export const langExplicit = () => !!stored();
-export const LANG = stored() || (/^nl/i.test(navigator.language || "") ? "nl" : "en");
+// Nederlands voor wie in Nederland zit (tijdzone) of een Nederlandstalige telefoon heeft; anders Engels.
+function inNL() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone === "Europe/Amsterdam"; } catch { return false; } }
+export const LANG = stored() || (inNL() || /^nl/i.test(navigator.language || "") ? "nl" : "en");
 export const LOCALE = LANG === "nl" ? "nl-NL" : "en-GB";
 export const T = (s) => (LANG === "nl" ? s : (Object.prototype.hasOwnProperty.call(D, s) ? D[s] : s));
 export function setLang(l) { try { localStorage.setItem("ok-lang", l); } catch {} }
