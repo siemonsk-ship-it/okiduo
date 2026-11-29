@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=2";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=3";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -124,7 +124,7 @@ const joinCode = (() => {
   return ls.get("ok-join") || "";
 })();
 function showView(v) {
-  $("loginView").hidden = v !== "login"; $("onboardView").hidden = v !== "onboard"; $("appView").hidden = v !== "app";
+  $("landView").hidden = v !== "land"; $("loginView").hidden = v !== "login"; $("onboardView").hidden = v !== "onboard"; $("appView").hidden = v !== "app";
   if (v !== "app") $("fab").hidden = true;
 }
 let createMode = false;
@@ -138,6 +138,11 @@ function setLoginMode(c) {
 }
 setLoginMode(!!joinCode);
 $("modeBtn").onclick = () => setLoginMode(!createMode);
+const fromLand = (create) => { $("landView").dataset.skip = "1"; setLoginMode(create); showView("login"); setTimeout(() => { try { $("lEmail").focus(); } catch {} }, 60); };
+$("landStart").onclick = () => fromLand(true); $("landStart2").onclick = () => fromLand(true); $("landLogin").onclick = () => fromLand(false);
+$("backLand").onclick = () => showView("land");
+$("landLang").textContent = LANG === "nl" ? "🇬🇧 English" : "🇳🇱 Nederlands";
+$("landLang").onclick = () => { setLang(LANG === "nl" ? "en" : "nl"); location.reload(); };
 $("loginForm").onsubmit = async (e) => {
   e.preventDefault();
   const email = $("lEmail").value.trim().toLowerCase();
@@ -236,7 +241,8 @@ async function startApp(session) {
   if (!session) {
     me = null; uid = null; loaded = false; events = []; NAME.p1 = ""; NAME.p2 = "";
     if (channel) { sb.removeChannel(channel); channel = null; }
-    showView("login");
+    // nieuwe bezoekers zien eerst de welkom-pagina; wie hier al eens inlogde of een uitnodiging heeft niet
+    showView(joinCode || ls.get("ok-known") || $("landView").dataset.skip ? "login" : "land");
     return;
   }
   uid = session.user.id;
@@ -251,6 +257,7 @@ async function startApp(session) {
     if (langExplicit()) sb.rpc("set_profile", { p_lang: LANG }).then(() => {}, () => {});
     else { setLang(r.mine.lang); location.reload(); return; }
   }
+  ls.set("ok-known", "1");
   me = r.mine.slot; isAdmin = !!r.mine.is_admin; $("mAdmin").hidden = !isAdmin;
   applyLook(r.mine.look);
   applyNames();
@@ -1294,7 +1301,7 @@ async function enablePush() {
 }
 /* ---------- als app op de telefoon zetten ---------- */
 let installEvt = window.__bip || null;
-function syncInstall() { const show = !standalone && (!!installEvt || isIOS); $("installBtn").hidden = !show; $("mInstall").hidden = !show; }
+function syncInstall() { const show = !standalone && (!!installEvt || isIOS); $("installBtn").hidden = !show; $("mInstall").hidden = !show; $("landInstall").hidden = !show; }
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; syncInstall(); });
 window.addEventListener("appinstalled", () => { installEvt = null; syncInstall(); });
 async function doInstall() {
@@ -1302,7 +1309,7 @@ async function doInstall() {
   if (installEvt) { const ev = installEvt; installEvt = null; ev.prompt(); try { await ev.userChoice; } catch {} syncInstall(); return; }
   pushHelp(T("Zet Okiduo op je beginscherm"), [T("Tik in Safari op het deel-icoon en kies Zet op beginscherm."), T("Daarna open je Okiduo vanaf het icoon, net als een gewone app.")], false);
 }
-$("installBtn").onclick = doInstall; $("mInstall").onclick = doInstall;
+$("installBtn").onclick = doInstall; $("landInstall").onclick = doInstall; $("mInstall").onclick = doInstall;
 syncInstall();
 
 async function disablePush() {

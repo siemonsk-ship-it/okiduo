@@ -406,3 +406,14 @@ a.mini{text-decoration:none;display:inline-block}
 .prefchip[aria-pressed="true"]{background:var(--samen);border-color:var(--samen);color:#fff}
 .field select{width:100%;min-width:0;font:inherit;font-weight:700;padding:11px 10px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
 #adminSum{margin-bottom:8px}
+
+/* ---------- welkom-pagina ---------- */
+.landing{gap:14px;padding-block:40px 48px}
+.landing h1{font-family:var(--f-display);font-weight:800;font-size:clamp(28px,8vw,36px);line-height:1.1;text-align:center;margin:6px 0 0;text-wrap:balance;color:var(--ink)}
+.landing h2{font-family:var(--f-display);font-size:20px;margin:14px 0 0;color:var(--ink)}
+.feats{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.feat{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+.feat>span{flex:none;width:44px;height:44px;border-radius:14px;background:var(--surface-2);display:grid;place-items:center;font-size:22px}
+.feat b{display:block;color:var(--ink)} .feat p{margin:2px 0 0;color:var(--muted);font-weight:600;font-size:14px}
+.how{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;color:var(--ink);font-weight:700}
+.landing a.linkbtn{text-decoration:none;display:block}

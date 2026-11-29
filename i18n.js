@@ -1,5 +1,18 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+"De vrolijke agenda voor jullie twee": "The cheerful calendar for the two of you",
+"Plan samen, keur elkaars plannen goed en mis nooit meer een date.": "Plan together, approve each other's plans and never miss a date again.",
+"Start gratis": "Start for free",
+"Samen beslissen": "Decide together",
+"Iets voor jullie samen komt pas in de agenda als de ander ja zegt.": "Plans for both of you only land on the calendar once your partner says yes.",
+"Date-ideeën": "Date ideas",
+"Vul jullie date-potje en laat de app jullie verrassen, met tips uit jullie stad.": "Fill your date jar and let the app surprise you, with tips from your city.",
+"Altijd op de hoogte": "Always in the loop",
+"Een melding bij elk nieuw plan. En even een hartje sturen kan altijd.": "A notification for every new plan. And you can always send a little heart.",
+"Zo werkt het": "How it works",
+"Maak een account en kies je naam.": "Create an account and choose your name.",
+"Stuur de uitnodiging naar je geliefde.": "Send the invitation to your loved one.",
+"Jullie zitten meteen samen in één agenda.": "You're in one calendar together right away.",
 "📲 Zet Okiduo op je telefoon": "📲 Put Okiduo on your phone",
 "App installeren": "Install app",
 "Zet Okiduo op je beginscherm": "Add Okiduo to your home screen",

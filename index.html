@@ -18,9 +18,37 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Archivo:wght@400;600;700;800&family=Outfit:wght@600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
+
+<!-- ============ WELKOM-PAGINA ============ -->
+<main class="login landing" id="landView" hidden>
+  <div class="brand" aria-label="Okiduo">
+    <span class="k">Oki</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--samen)" d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.6 1.2 5.4 3.1C13.8 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg>
+    <span class="s">duo</span>
+  </div>
+  <h1>De vrolijke agenda voor jullie twee</h1>
+  <p class="lead">Plan samen, keur elkaars plannen goed en mis nooit meer een date.</p>
+  <button class="btn primary" id="landStart" type="button">Start gratis</button>
+  <button class="btn nope" id="landInstall" type="button" hidden>📲 Zet Okiduo op je telefoon</button>
+  <button class="linkbtn" id="landLogin" type="button">Ik heb al een account</button>
+  <div class="feats">
+    <div class="feat"><span aria-hidden="true">💛</span><div><b>Samen beslissen</b><p>Iets voor jullie samen komt pas in de agenda als de ander ja zegt.</p></div></div>
+    <div class="feat"><span aria-hidden="true">🎲</span><div><b>Date-ideeën</b><p>Vul jullie date-potje en laat de app jullie verrassen, met tips uit jullie stad.</p></div></div>
+    <div class="feat"><span aria-hidden="true">🔔</span><div><b>Altijd op de hoogte</b><p>Een melding bij elk nieuw plan. En even een hartje sturen kan altijd.</p></div></div>
+  </div>
+  <h2>Zo werkt het</h2>
+  <ol class="how">
+    <li>Maak een account en kies je naam.</li>
+    <li>Stuur de uitnodiging naar je geliefde.</li>
+    <li>Jullie zitten meteen samen in één agenda.</li>
+  </ol>
+  <button class="btn primary" id="landStart2" type="button">Start gratis</button>
+  <button class="linkbtn quiet" id="landLang" type="button"></button>
+  <a class="linkbtn quiet" href="privacy.html">Privacy</a>
+</main>
 
 <!-- ============ LOGIN ============ -->
 <main class="login" id="loginView" hidden>
@@ -37,6 +65,7 @@
     <button class="btn primary" id="loginBtn" type="submit">Inloggen</button>
   </form>
   <button class="linkbtn" id="modeBtn" type="button">Nieuw hier? Maak een account</button>
+  <button class="linkbtn quiet" id="backLand" type="button">← Terug</button>
   <button class="btn nope" id="installBtn" type="button" hidden>📲 Zet Okiduo op je telefoon</button>
 </main>
 
@@ -298,6 +327,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=2"></script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>
