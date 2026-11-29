@@ -417,3 +417,4 @@ a.mini{text-decoration:none;display:inline-block}
 .feat b{display:block;color:var(--ink)} .feat p{margin:2px 0 0;color:var(--muted);font-weight:600;font-size:14px}
 .how{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;color:var(--ink);font-weight:700}
 .landing a.linkbtn{text-decoration:none;display:block}
+.landing .free{text-align:center;margin:-6px 0 0;color:var(--muted);font-weight:700;font-size:13px}

@@ -2,7 +2,8 @@
 const D = {
 "De vrolijke agenda voor jullie twee": "The cheerful calendar for the two of you",
 "Jullie eigen afspraken en alles wat jullie samen doen, in één agenda.": "Your own plans and everything you do together, in one calendar.",
-"Start gratis": "Start for free",
+"Maak jullie agenda": "Create your calendar",
+"Altijd gratis.": "Always free.",
 "Samen beslissen": "Decide together",
 "Alleen wat jullie samen gaan doen vraagt een ja van de ander. Je eigen afspraken staan er meteen in.": "Only things you do together need a yes from your partner. Your own plans go straight in.",
 "Date-ideeën": "Date ideas",
