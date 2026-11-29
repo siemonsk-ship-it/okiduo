@@ -1,10 +1,10 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
 "De vrolijke agenda voor jullie twee": "The cheerful calendar for the two of you",
-"Plan samen, keur elkaars plannen goed en mis nooit meer een date.": "Plan together, approve each other's plans and never miss a date again.",
+"Jullie eigen afspraken en alles wat jullie samen doen, in één agenda.": "Your own plans and everything you do together, in one calendar.",
 "Start gratis": "Start for free",
 "Samen beslissen": "Decide together",
-"Iets voor jullie samen komt pas in de agenda als de ander ja zegt.": "Plans for both of you only land on the calendar once your partner says yes.",
+"Alleen wat jullie samen gaan doen vraagt een ja van de ander. Je eigen afspraken staan er meteen in.": "Only things you do together need a yes from your partner. Your own plans go straight in.",
 "Date-ideeën": "Date ideas",
 "Vul jullie date-potje en laat de app jullie verrassen, met tips uit jullie stad.": "Fill your date jar and let the app surprise you, with tips from your city.",
 "Altijd op de hoogte": "Always in the loop",
