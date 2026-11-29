@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=6";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=7";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -265,7 +265,7 @@ async function startApp(session) {
   render();
   await loadEvents();
   subscribe();
-  refreshPushCard();
+  refreshPushCard(); syncInstall();
   await loadWij(true);
   loadTips();
 }
@@ -1301,15 +1301,27 @@ async function enablePush() {
 }
 /* ---------- als app op de telefoon zetten ---------- */
 let installEvt = window.__bip || null;
-function syncInstall() { const show = !standalone && (!!installEvt || isIOS); $("installBtn").hidden = !show; $("mInstall").hidden = !show; $("landInstall").hidden = !show; }
+const isAndroid = /android/i.test(navigator.userAgent);
+let installed = false;
+function syncInstall() {
+  // op een telefoon altijd aanbieden zolang hij niet als app draait; op de computer alleen als de browser het kan
+  const show = !standalone && !installed && (!!installEvt || isIOS || isAndroid);
+  $("installBtn").hidden = !show; $("mInstall").hidden = !show; $("landInstall").hidden = !show;
+  $("installCard").hidden = !(show && me && (isIOS || isAndroid) && !ls.get("ok-install-later"));
+}
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; syncInstall(); });
-window.addEventListener("appinstalled", () => { installEvt = null; syncInstall(); });
+window.addEventListener("appinstalled", () => { installEvt = null; installed = true; syncInstall(); });
 async function doInstall() {
   $("menu").hidden = true;
   if (installEvt) { const ev = installEvt; installEvt = null; ev.prompt(); try { await ev.userChoice; } catch {} syncInstall(); return; }
-  pushHelp(T("Zet Okiduo op je beginscherm"), [T("Tik in Safari op het deel-icoon en kies Zet op beginscherm."), T("Daarna open je Okiduo vanaf het icoon, net als een gewone app.")], false);
+  if (isIOS) return pushHelp(T("Zet Okiduo op je beginscherm"), [T("Open deze pagina in Safari. Tik daar op het deel-icoon en kies Zet op beginscherm."), T("Daarna open je Okiduo vanaf het icoon, net als een gewone app.")], false);
+  // Android zonder installatievraag: meestal geopend in het venster van een andere app
+  pushHelp(T("Installeer Okiduo via Chrome"), [T("Installeren als app kan alleen vanuit Chrome zelf. Tik hieronder om deze pagina in Chrome te openen en tik daar opnieuw op installeren."), T("Zit je al in Chrome? Tik dan rechtsboven op de drie puntjes en kies App installeren.")], false);
+  const a = el("a", "btn primary", T("Open in Chrome")); a.href = "intent://" + location.host + location.pathname + "#Intent;scheme=https;package=com.android.chrome;end";
+  a.style.cssText = "display:block;text-align:center;text-decoration:none;margin-top:6px"; $("infoBody").appendChild(a);
 }
-$("installBtn").onclick = doInstall; $("landInstall").onclick = doInstall; $("mInstall").onclick = doInstall;
+$("installBtn").onclick = doInstall; $("landInstall").onclick = doInstall; $("installCardBtn").onclick = doInstall;
+$("installLater").onclick = () => { ls.set("ok-install-later", "1"); syncInstall(); }; $("mInstall").onclick = doInstall;
 syncInstall();
 
 async function disablePush() {

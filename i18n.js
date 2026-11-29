@@ -1,5 +1,13 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+"Open deze pagina in Safari. Tik daar op het deel-icoon en kies Zet op beginscherm.": "Open this page in Safari. Tap the share icon there and choose Add to Home Screen.",
+"Installeer Okiduo via Chrome": "Install Okiduo via Chrome",
+"Installeren als app kan alleen vanuit Chrome zelf. Tik hieronder om deze pagina in Chrome te openen en tik daar opnieuw op installeren.": "Installing as an app only works from Chrome itself. Tap below to open this page in Chrome, then tap install again there.",
+"Zit je al in Chrome? Tik dan rechtsboven op de drie puntjes en kies App installeren.": "Already in Chrome? Tap the three dots at the top right and choose Install app.",
+"Open in Chrome": "Open in Chrome",
+"Zet Okiduo als app op je telefoon.": "Put Okiduo on your phone as an app.",
+"Later": "Later",
+"Installeren": "Install",
 "De vrolijke agenda voor jullie twee": "The cheerful calendar for the two of you",
 "Jullie eigen afspraken en alles wat jullie samen doen, in één agenda.": "Your own plans and everything you do together, in one calendar.",
 "Maak jullie agenda": "Create your calendar",

@@ -27,5 +27,13 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "id": "okiduo",
+  "display_override": [
+    "standalone"
+  ],
+  "categories": [
+    "lifestyle",
+    "productivity"
   ]
 }
