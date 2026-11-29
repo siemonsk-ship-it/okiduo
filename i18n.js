@@ -1,5 +1,9 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+"📲 Zet Okiduo op je telefoon": "📲 Put Okiduo on your phone",
+"App installeren": "Install app",
+"Zet Okiduo op je beginscherm": "Add Okiduo to your home screen",
+"Daarna open je Okiduo vanaf het icoon, net als een gewone app.": "Then open Okiduo from the icon, just like a regular app.",
 "Vrouwelijk": "Feminine",
 "Zacht, rond en met hartjes": "Soft, round and with hearts",
 "Hartje": "Heart",

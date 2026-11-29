@@ -7,6 +7,7 @@
 <meta name="description" content="Okiduo: de vrolijke gedeelde agenda voor jullie twee. The cheerful shared calendar for the two of you.">
 <meta name="theme-color" content="#F2F4FF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14162B" media="(prefers-color-scheme: dark)">
+<script>window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e;});</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -17,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Archivo:wght@400;600;700;800&family=Outfit:wght@600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=1">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
 
@@ -36,6 +37,7 @@
     <button class="btn primary" id="loginBtn" type="submit">Inloggen</button>
   </form>
   <button class="linkbtn" id="modeBtn" type="button">Nieuw hier? Maak een account</button>
+  <button class="btn nope" id="installBtn" type="button" hidden>📲 Zet Okiduo op je telefoon</button>
 </main>
 
 <!-- ============ WELKOM ============ -->
@@ -69,6 +71,7 @@
       <div class="menu" id="menu" hidden>
         <div class="sub" id="menuWho"></div>
         <button type="button" id="mInvite" hidden>Partner uitnodigen</button>
+        <button type="button" id="mInstall" hidden>App installeren</button>
         <button type="button" id="mPush">Meldingen aanzetten</button>
         <button type="button" id="mTest">Testmelding sturen</button>
         <button type="button" id="mLook">Uitstraling kiezen</button>
@@ -295,6 +298,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=1"></script>
+<script type="module" src="app.js?v=2"></script>
 </body>
 </html>

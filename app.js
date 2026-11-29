@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=1";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=2";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -1292,6 +1292,19 @@ async function enablePush() {
     pushBusy = false; refreshPushCard();
   }
 }
+/* ---------- als app op de telefoon zetten ---------- */
+let installEvt = window.__bip || null;
+function syncInstall() { const show = !standalone && (!!installEvt || isIOS); $("installBtn").hidden = !show; $("mInstall").hidden = !show; }
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; syncInstall(); });
+window.addEventListener("appinstalled", () => { installEvt = null; syncInstall(); });
+async function doInstall() {
+  $("menu").hidden = true;
+  if (installEvt) { const ev = installEvt; installEvt = null; ev.prompt(); try { await ev.userChoice; } catch {} syncInstall(); return; }
+  pushHelp(T("Zet Okiduo op je beginscherm"), [T("Tik in Safari op het deel-icoon en kies Zet op beginscherm."), T("Daarna open je Okiduo vanaf het icoon, net als een gewone app.")], false);
+}
+$("installBtn").onclick = doInstall; $("mInstall").onclick = doInstall;
+syncInstall();
+
 async function disablePush() {
   await unsubscribePush();
   toast(T("Meldingen staan uit"), T("Aanzetten kan weer via je naam rechtsboven."));
