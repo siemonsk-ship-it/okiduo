@@ -1,6 +1,7 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=23";
-import { petSvg } from "./pet.js?v=23";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=24";
+import { petSvg } from "./pet.js?v=24";
+import { LOVE } from "./love.js?v=24";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -371,6 +372,7 @@ function renderPet() {
   $("petName").textContent = petStage() === "ei" ? T("Jullie ei") : petName();
   $("petRename").hidden = petStage() === "ei";
   $("petStatus").textContent = petStatus(petBaseMood());
+  $("petLove").textContent = petStage() === "ei" ? "" : loveToday();
   const next = PET_STEPS.find((n) => pet.xp < n), prev = [0, ...PET_STEPS].filter((n) => n <= pet.xp).pop();
   $("petBar").style.width = (next ? Math.round(((pet.xp - prev) / (next - prev)) * 100) : 100) + "%";
   $("petNext").textContent = next ? T("Nog ") + (next - pet.xp) + (next - pet.xp === 1 ? T(" hapje tot de volgende groei") : T(" hapjes tot de volgende groei")) : T("Helemaal volgroeid 💛");
@@ -434,6 +436,11 @@ function petArrived() {
   ls.set(key, now);
 }
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
+/* Liefde is… : elke dag hetzelfde zinnetje voor jullie allebei, en losse zinnetjes als je erom vraagt */
+const loveLines = () => LOVE[LANG] || LOVE.nl;
+const loveText = (i) => T("Liefde is… ") + loveLines()[((i % loveLines().length) + loveLines().length) % loveLines().length];
+const loveToday = () => loveText(Math.floor(parse(ymd(new Date())).getTime() / 86400000));
+function petLove() { petTalk(pick(["kusje", "blij", "tevreden"]), loveText(Math.floor(Math.random() * loveLines().length)), [[T("Nog een"), petLove], [T("Praat met me"), petChat], [T("Klaar"), () => petTalk("kusje", T("Doei! Mwah!"))]]); }
 
 /* iets geks doen */
 function petTrick() {
@@ -453,7 +460,7 @@ function petTrick() {
 /* een gesprekje: vraag, een paar antwoorden, een reactie */
 function petChat() {
   const o = nm(oSlot());
-  const more = [[T("Nog een"), petChat], [T("Doe iets geks"), petTrick], [T("Klaar"), () => petTalk("kusje", T("Doei! Mwah!"))]];
+  const more = [[T("Nog een"), petChat], [T("Liefde is…"), petLove], [T("Klaar"), () => petTalk("kusje", T("Doei! Mwah!"))]];
   const end = (mood, say) => () => petTalk(mood, say, more);
   const samen = events.filter((e) => e.who === "samen" && e.status === "approved");
   const today = ymd(new Date());
@@ -503,7 +510,7 @@ function petHello() {
   const base = petBaseMood();
   const hi = base === "slaap" ? T("Hm? Is er iemand?") : base === "honger" || base === "sip" ? pick([T("Ik heb honger… stuur eens een hartje?"), T("Wanneer gaan jullie weer iets leuks doen?")])
     : pick([T("Hoi! Wat zullen we doen?"), T("Daar ben je! Ik verveelde me."), T("Psst. Ik heb een vraag."), T("Hihi, dat kietelt!")]);
-  petTalk(base === "slaap" ? "nieuwsgierig" : pick(["nieuwsgierig", "blij", "giechel"]), hi, [[T("Praat met me"), petChat], [T("Doe iets geks"), petTrick], [T("Dag!"), () => petTalk("kusje", T("Doei! Mwah!"))]]);
+  petTalk(base === "slaap" ? "nieuwsgierig" : pick(["nieuwsgierig", "blij", "giechel"]), hi, [[T("Praat met me"), petChat], [T("Liefde is…"), petLove], [T("Doe iets geks"), petTrick]]);
   petAnim("wiggle", 500);
 }
 
@@ -555,6 +562,7 @@ setInterval(() => {
 }, 9000);
 setInterval(() => {
   if (!me || !petReady || petOverride || document.hidden || petStage() === "ei" || !$("petSay").hidden || !$("addScrim").hidden || petBaseMood() === "slaap") return;
+  if (Math.random() < 0.35) return petSay(loveText(Math.floor(Math.random() * loveLines().length)));
   if (Math.random() < 0.5) petSay(pick([T("Tik eens op mij."), T("Ik zag dat."), T("…ladida…"), T("Is het al tijd voor een date?"), T("Je kunt me ook verslepen. Voorzichtig."), T("Ik denk aan jullie. De hele dag eigenlijk.")]));
 }, 45000);
 $("petRename").onclick = () => { $("petNameForm").hidden = !$("petNameForm").hidden; if (!$("petNameForm").hidden) { $("petNameIn").value = pet.name; try { $("petNameIn").focus(); } catch {} } };

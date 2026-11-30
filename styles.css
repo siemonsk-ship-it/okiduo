@@ -488,3 +488,4 @@ a.mini{text-decoration:none;display:inline-block}
 @keyframes petmoon{0%,100%{transform:translateX(0)}45%{transform:translateX(min(52vw,220px))}55%{transform:translateX(min(52vw,220px)) scaleX(-1)}99%{transform:translateX(0) scaleX(-1)}}
 @keyframes petwiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
 @media (prefers-reduced-motion:reduce){.petmini,.petbig{animation:none!important}}
+.petlove{font-style:italic;font-weight:600;font-size:13px;color:var(--ink);opacity:.8;margin-top:2px}

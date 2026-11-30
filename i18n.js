@@ -1,5 +1,7 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+"Liefde is… ": "Love is… ",
+"Liefde is…": "Love is…",
 " dagen bij elkaar horen?": " days?",
 " dingen samen gepland. Ik nul. Oneerlijk.": " things together. Me: zero. Unfair.",
 " heeft er net ook een gehad. Ik ben eerlijk.": " just got one too. I'm fair like that.",
