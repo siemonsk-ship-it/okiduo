@@ -427,3 +427,4 @@ a.mini{text-decoration:none;display:inline-block}
 .seg.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px} .seg.days button{padding:8px 0;font-size:12px;min-width:0}
 .seg.days button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 .tipwarn a.mini,.bookrow a.mini{background:var(--accent);color:#fff;padding:6px 12px;border-radius:10px}
+.check.nudge{margin-top:16px;font-size:14px}

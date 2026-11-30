@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=13";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=14";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -348,6 +348,10 @@ async function shareOkiduo() {
   try { await navigator.clipboard.writeText(text); toast(T("Gekopieerd"), T("Plak het in een berichtje aan je vrienden.")); count(); }
   catch { toast(T("Delen lukte niet"), location.origin + location.pathname); }
 }
+$("nudgeChk").onchange = async () => {
+  const { error } = await sb.rpc("set_nudges", { p_on: $("nudgeChk").checked });
+  if (error) { $("nudgeChk").checked = !$("nudgeChk").checked; toast(T("Opslaan lukte niet"), T("Controleer je internet.")); }
+};
 $("mShare").onclick = shareOkiduo; $("wijShare").onclick = shareOkiduo;
 // bij "zegt ja" hooguit één keer per week een deelknop
 function shareNudge() {
@@ -453,6 +457,7 @@ function setView(v) {
 $("tabCal").onclick = () => setView("cal"); $("tabReq").onclick = () => setView("req"); $("tabWij").onclick = () => setView("wij");
 $("todayBtn").onclick = () => { const t = new Date(); cur = new Date(t.getFullYear(), t.getMonth(), 1); sel = ymd(t); renderCal(); };
 if (location.hash === "#verzoeken") setView("req");
+if (location.hash === "#wij") setView("wij");
 
 /* ---------- swipe between months ---------- */
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1164,7 +1169,7 @@ async function loadTips() {
   if (!me) return;
   const [t, c, s, sc, sm] = await Promise.all([
     sb.from("tips").select("*").order("created_at", { ascending: false }),
-    sb.from("couples").select("city,prefs").maybeSingle(),
+    sb.from("couples").select("city,prefs,nudges").maybeSingle(),
     isAdmin ? sb.from("tip_stats").select("*") : Promise.resolve({ data: [] }),
     sb.rpc("ok_tip_scores"),
     isAdmin ? sb.rpc("ok_admin_summary") : Promise.resolve({ data: null }),
@@ -1172,7 +1177,7 @@ async function loadTips() {
   if (!t.error) tips = t.data || [];
   // Engelstalige gebruikers zien de Engelse tekst waar die er is (de beheerder ziet altijd het origineel)
   if (LANG === "en" && !isAdmin) tips.forEach((x) => { if (x.title_en) x.title = x.title_en; if (x.description_en) x.description = x.description_en; });
-  if (!c.error) { city = c.data ? c.data.city : null; prefs = (c.data && c.data.prefs) || []; }
+  if (!c.error) { city = c.data ? c.data.city : null; prefs = (c.data && c.data.prefs) || []; if (document.activeElement !== $("nudgeChk")) $("nudgeChk").checked = !c.data || c.data.nudges !== false; }
   if (!s.error) tipStats = s.data || [];
   if (!sc.error && Array.isArray(sc.data)) { tipScore = {}; sc.data.forEach((r) => { tipScore[r.tip_id] = r.score; }); }
   if (!sm.error && sm.data && typeof sm.data === "object") adminSum = sm.data;
@@ -1352,7 +1357,7 @@ if ("serviceWorker" in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
   let reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadController && !reloaded) { reloaded = true; location.reload(); } });
-  navigator.serviceWorker.addEventListener("message", (e) => { if (e.data === "open-requests") setView("req"); });
+  navigator.serviceWorker.addEventListener("message", (e) => { if (e.data === "open-requests") setView("req"); if (e.data === "open-wij") setView("wij"); });
 }
 function b64ToUint8(b64) { const p = "=".repeat((4 - (b64.length % 4)) % 4); const raw = atob((b64 + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from([...raw].map((c) => c.charCodeAt(0))); }
 async function currentSub() { try { const r = swReg || (await navigator.serviceWorker.ready); return await r.pushManager.getSubscription(); } catch { return null; } }

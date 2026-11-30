@@ -1,5 +1,6 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+"Stuur ons een seintje als er twee weken geen date gepland staat": "Nudge us when no date is planned for two weeks",
 "Wachtwoord vergeten?": "Forgot your password?",
 "Kies een nieuw wachtwoord": "Choose a new password",
 "Nieuw wachtwoord": "New password",

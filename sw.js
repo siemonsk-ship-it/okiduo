@@ -1,6 +1,6 @@
 // Service worker: offline shell + push notifications
-const CACHE = "okiduo-v13";
-const SHELL = ["./", "index.html", "styles.css?v=13", "app.js?v=13", "i18n.js?v=13", "privacy.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
+const CACHE = "okiduo-v14";
+const SHELL = ["./", "index.html", "styles.css?v=14", "app.js?v=14", "i18n.js?v=14", "privacy.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -33,7 +33,7 @@ self.addEventListener("push", (e) => {
       renotify: true,
       icon: "icons/icon-192.png",
       badge: "icons/badge-96.png",
-      data: { url: d.open === "requests" ? "./#verzoeken" : "./" },
+      data: { url: d.open === "requests" ? "./#verzoeken" : d.open === "wij" ? "./#wij" : "./" },
     })
   );
 });
@@ -46,6 +46,7 @@ self.addEventListener("notificationclick", (e) => {
       for (const c of list) {
         if (c.url.startsWith(self.registration.scope)) {
           if (target.endsWith("#verzoeken")) c.postMessage("open-requests");
+          if (target.endsWith("#wij")) c.postMessage("open-wij");
           return c.focus();
         }
       }
