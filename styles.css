@@ -428,3 +428,7 @@ a.mini{text-decoration:none;display:inline-block}
 .seg.days button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 .tipwarn a.mini,.bookrow a.mini{background:var(--accent);color:#fff;padding:6px 12px;border-radius:10px}
 .check.nudge{margin-top:16px;font-size:14px}
+.cell .dots{align-items:center;flex-wrap:nowrap;gap:2px;max-width:100%;min-height:14px}
+.cell .ic{font-size:11px;line-height:1;flex:none}
+.cell .more{font-size:10px;font-weight:800;line-height:1;color:var(--muted);flex:none}
+.cell.sel .more{color:var(--accent-ink)}

@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=15";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=16";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -78,18 +78,18 @@ const hCache = {};
 function holidays(y) {
   if (hCache[y]) return hCache[y];
   const H = {}; const D = (m, d) => new Date(y, m - 1, d); const E = easter(y); const off = (n) => new Date(y, E.getMonth(), E.getDate() + n);
-  const add = (d, full, short) => { const k = ymd(d); if (H[k]) H[k].full += " & " + full; else H[k] = { full, short }; };
+  const add = (d, full, short, icon) => { const k = ymd(d); if (H[k]) H[k].full += " & " + full; else H[k] = { full, short, icon }; };
   const nthSun = (m, n) => { const f = D(m, 1); return D(m, 1 + (7 - f.getDay()) % 7 + 7 * (n - 1)); };
   const NL = LANG === "nl";
-  add(D(1, 1), T("Nieuwjaarsdag"), T("Nieuwjaar")); add(D(2, 14), T("Valentijnsdag"), T("Valentijn"));
-  if (NL) add(off(-2), "Goede Vrijdag", "Goede Vr."); add(E, T("Eerste Paasdag"), T("Pasen")); if (NL) add(off(1), "Tweede Paasdag", "2e Pasen");
+  add(D(1, 1), T("Nieuwjaarsdag"), T("Nieuwjaar"), "🎆"); add(D(2, 14), T("Valentijnsdag"), T("Valentijn"), "💝");
+  if (NL) add(off(-2), "Goede Vrijdag", "Goede Vr.", "🌿"); add(E, T("Eerste Paasdag"), T("Pasen"), "🐣"); if (NL) add(off(1), "Tweede Paasdag", "2e Pasen", "🐣");
   if (NL) {
-    let kd = D(4, 27); if (kd.getDay() === 0) kd = D(4, 26); add(kd, "Koningsdag", "Koningsdag");
-    add(D(5, 5), "Bevrijdingsdag", "Bevrijding"); add(off(39), "Hemelvaartsdag", "Hemelvaart");
-    add(nthSun(5, 2), "Moederdag", "Moederdag"); add(off(49), "Eerste Pinksterdag", "Pinksteren"); add(off(50), "Tweede Pinksterdag", "2e Pinkst.");
-    add(nthSun(6, 3), "Vaderdag", "Vaderdag"); add(D(12, 5), "Pakjesavond", "Sinterklaas");
+    let kd = D(4, 27); if (kd.getDay() === 0) kd = D(4, 26); add(kd, "Koningsdag", "Koningsdag", "👑");
+    add(D(5, 5), "Bevrijdingsdag", "Bevrijding", "🕊️"); add(off(39), "Hemelvaartsdag", "Hemelvaart", "☁️");
+    add(nthSun(5, 2), "Moederdag", "Moederdag", "💐"); add(off(49), "Eerste Pinksterdag", "Pinksteren", "🔥"); add(off(50), "Tweede Pinksterdag", "2e Pinkst.", "🔥");
+    add(nthSun(6, 3), "Vaderdag", "Vaderdag", "👔"); add(D(12, 5), "Pakjesavond", "Sinterklaas", "🎁");
   }
-  add(D(12, 25), T("Eerste Kerstdag"), T("Kerst")); if (NL) add(D(12, 26), "Tweede Kerstdag", "2e Kerst"); add(D(12, 31), T("Oudejaarsavond"), T("Oudjaar"));
+  add(D(12, 25), T("Eerste Kerstdag"), T("Kerst"), "🎄"); if (NL) add(D(12, 26), "Tweede Kerstdag", "2e Kerst", "🎄"); add(D(12, 31), T("Oudejaarsavond"), T("Oudjaar"), "🥂");
   return (hCache[y] = H);
 }
 
@@ -511,12 +511,21 @@ function renderCal() {
     const hol = holidays(d.getFullYear())[k];
     const sds = specialOn(k);
     const miles = milestonesOn(k);
-    if (sds.length) { const hs = el("span", "hol sd", sds[0].emoji + " " + sds[0].title); c.appendChild(hs); c.classList.add("special"); }
-    else if (miles.length) { c.appendChild(el("span", "hol sd", "🎉 " + miles[0].n)); c.classList.add("special"); }
-    else if (hol) { const hs = el("span", "hol", hol.short); hs.title = hol.full; c.appendChild(hs); }
+    // in het vakje alleen icoontjes en bolletjes; de namen staan in de lijst onder de maand
+    const marks = [];
+    sds.forEach((x) => marks.push(el("span", "ic", x.emoji)));
+    miles.forEach(() => marks.push(el("span", "ic", "🎉")));
+    if (hol) { const hi = el("span", "ic", hol.icon || "★"); hi.title = hol.full; marks.push(hi); }
+    if (sds.length || miles.length) c.classList.add("special");
     const list = (byDay[k] || []).slice().sort(sortEv);
     c.setAttribute("aria-label", fDay.format(d) + sds.map((x) => ", " + sdLabel(x, k)).join("") + (hol ? ", " + hol.full : "") + (list.length ? ", " + list.length + T(" afspraken") : ""));
-    if (list.length) { const dots = el("span", "dots"); list.slice(0, 4).forEach((e) => dots.appendChild(el("span", "dot d-" + (e.who || "samen")))); c.appendChild(dots); }
+    list.forEach((e) => marks.push(el("span", "dot d-" + (e.who || "samen"))));
+    if (marks.length) {
+      const row = el("span", "dots");
+      marks.slice(0, marks.length > 3 ? 2 : 3).forEach((m) => row.appendChild(m));
+      if (marks.length > 3) row.appendChild(el("span", "more", "+"));
+      c.appendChild(row);
+    }
     c.onclick = () => { sel = k; if (d.getMonth() !== cur.getMonth()) cur = new Date(d.getFullYear(), d.getMonth(), 1); confirmDel = null; renderCal(); };
     g.appendChild(c);
   }
