@@ -489,3 +489,10 @@ a.mini{text-decoration:none;display:inline-block}
 @keyframes petwiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
 @media (prefers-reduced-motion:reduce){.petmini,.petbig{animation:none!important}}
 .petlove{font-style:italic;font-weight:600;font-size:13px;color:var(--ink);opacity:.8;margin-top:2px}
+
+/* ---------- hartje: eigen leven ---------- */
+.petmini svg{transform:scaleX(var(--face,1)) rotate(var(--lean,0deg))}
+.petmini.walk{animation:petwalk .38s ease-in-out infinite}
+@keyframes petwalk{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-5px) rotate(4deg)}}
+.petprop{position:absolute;right:-12px;bottom:10px;font-size:26px;line-height:1;animation:petfloat 1.6s ease-in-out infinite;pointer-events:none}
+.check.petcalm{font-size:13px;margin:-4px 0 12px;color:var(--muted)}
