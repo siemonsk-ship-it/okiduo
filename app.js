@@ -1,6 +1,6 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=22";
-import { petSvg } from "./pet.js?v=22";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=23";
+import { petSvg } from "./pet.js?v=23";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -364,28 +364,58 @@ function petStatus(mood) {
 }
 function renderPet() {
   if (!me) return;
-  const mood = petOverride || petBaseMood(), stage = petStage();
-  $("petMini").innerHTML = petSvg({ stage, mood, look: petLook });
-  $("petBig").innerHTML = petSvg({ stage, mood, look: petLook });
-  $("petName").textContent = stage === "ei" ? T("Jullie ei") : petName();
-  $("petRename").hidden = stage === "ei";
+  const mood = petOverride || petBaseMood(), stage = petForce.stage || petStage();
+  $("petMini").innerHTML = petSvg({ stage, mood, hat: !!petForce.hat });
+  $("petBig").innerHTML = petSvg({ stage, mood, hat: !!petForce.hat });
+  applyPetLook();
+  $("petName").textContent = petStage() === "ei" ? T("Jullie ei") : petName();
+  $("petRename").hidden = petStage() === "ei";
   $("petStatus").textContent = petStatus(petBaseMood());
   const next = PET_STEPS.find((n) => pet.xp < n), prev = [0, ...PET_STEPS].filter((n) => n <= pet.xp).pop();
   $("petBar").style.width = (next ? Math.round(((pet.xp - prev) / (next - prev)) * 100) : 100) + "%";
   $("petNext").textContent = next ? T("Nog ") + (next - pet.xp) + (next - pet.xp === 1 ? T(" hapje tot de volgende groei") : T(" hapjes tot de volgende groei")) : T("Helemaal volgroeid 💛");
 }
-function petSay(text) {
-  if (!text || $("petMini").hidden) return;
-  const b = $("petSay"); b.textContent = text; b.hidden = false;
-  clearTimeout(petSayTimer); petSayTimer = setTimeout(() => { b.hidden = true; }, 3800);
+// ogen en lijfje volgen je vinger, zonder alles opnieuw te tekenen
+let petForce = {};
+function applyPetLook() {
+  [$("petMini"), $("petBig")].forEach((h) => {
+    h.querySelectorAll(".pet-look").forEach((g) => g.setAttribute("transform", "translate(" + (petLook.x * 2.6).toFixed(2) + " " + (petLook.y * 2.6).toFixed(2) + ")"));
+    h.style.setProperty("--lean", (petLook.x * 7).toFixed(1) + "deg");
+  });
 }
+function petHost() { return !$("petMini").hidden ? $("petMini") : $("petBig"); }
+function placeSay() {
+  const b = $("petSay"), r = petHost().getBoundingClientRect(), W = innerWidth;
+  const left = Math.max(10, Math.min(W - 250, r.left + r.width * 0.2));
+  b.style.left = left + "px"; b.style.right = "auto";
+  if (r.top > 190) { b.style.bottom = innerHeight - r.top + 6 + "px"; b.style.top = "auto"; b.classList.remove("below"); }
+  else { b.style.top = r.bottom + 6 + "px"; b.style.bottom = "auto"; b.classList.add("below"); }
+}
+// tekstballon, met eventueel antwoordknoppen
+function petSay(text, opts) {
+  const b = $("petSay"); clearTimeout(petSayTimer);
+  if (!text || !me || (view !== "cal" && view !== "req" && view !== "wij")) { b.hidden = true; return; }
+  b.textContent = ""; b.appendChild(el("div", "saytxt", text));
+  if (opts && opts.length) {
+    const row = el("div", "sayopts");
+    opts.forEach(([label, fn]) => { const c = el("button", null, label); c.type = "button"; c.onclick = (e) => { e.stopPropagation(); fn(); }; row.appendChild(c); });
+    b.appendChild(row);
+  }
+  b.hidden = false; placeSay();
+  petSayTimer = setTimeout(() => { b.hidden = true; if (opts) { petOverride = null; renderPet(); } }, opts ? 14000 : 3800);
+}
+function petAnim(cls, ms) { const m = petHost(); m.classList.remove("hop", "spin", "flip", "big", "hik", "moon", "wiggle"); void m.offsetWidth; m.classList.add(cls); if (ms) setTimeout(() => m.classList.remove(cls), ms); }
 function petReact(mood, say, ms) {
   if (!me || !petReady) return;
   if (petStage() === "ei") mood = "blij";
   petOverride = mood; clearTimeout(petTimer); renderPet(); petSay(say);
-  const m = $("petMini"); m.classList.remove("hop", "spin"); void m.offsetWidth;
-  if (mood === "blij" || mood === "giechel" || mood === "kusje") m.classList.add("hop");
+  if (mood === "blij" || mood === "giechel" || mood === "kusje") petAnim("hop");
   petTimer = setTimeout(() => { petOverride = null; renderPet(); }, ms || 2600);
+}
+// praten: stemming blijft staan tot het gesprek klaar is
+function petTalk(mood, say, opts) {
+  clearTimeout(petTimer); petOverride = mood; renderPet(); petSay(say, opts);
+  if (!opts) petTimer = setTimeout(() => { petOverride = null; renderPet(); }, 3600);
 }
 // nieuw gevoerd, uitgekomen of gegroeid
 function petArrived() {
@@ -403,33 +433,130 @@ function petArrived() {
   }
   ls.set(key, now);
 }
-$("petMini").onclick = () => {
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+
+/* iets geks doen */
+function petTrick() {
+  const tricks = [
+    () => { petTalk("giechel", T("Woeiii!")); petAnim("spin", 900); },
+    () => { petTalk("nieuwsgierig", T("Zo zie ik jullie veel beter.")); petAnim("flip", 2400); },
+    () => { petTalk("blij", T("Kijk! Ik ben een reus!")); petAnim("big", 1800); setTimeout(() => petSay(T("…oeps, te veel gegeten.")), 1900); },
+    () => { petTalk("giechel", T("Hik! Hik! …hik.")); petAnim("hik", 1400); },
+    () => { petTalk("kusje", T("Moonwalk. Niet aan Sofie vertellen.").replace("Sofie", nm(oSlot()))); petAnim("moon", 2600); },
+    () => { petForce = { stage: "ei" }; petTalk("blij", T("Ik oefen even hoe het vroeger was.")); setTimeout(() => { petForce = {}; petTalk("giechel", T("Tadaa! Weer terug.")); petAnim("hop"); }, 2200); },
+    () => { petForce = { hat: true }; petTalk("blij", T("Feestje! Waarom? Daarom.")); burst(12); setTimeout(() => { petForce = {}; renderPet(); }, 4000); },
+    () => { petTalk("slaap", "zzz…"); setTimeout(() => { petTalk("nieuwsgierig", T("Ik sliep niet! Ik dacht na.")); petAnim("hop"); }, 2000); },
+  ];
+  pick(tricks)();
+}
+
+/* een gesprekje: vraag, een paar antwoorden, een reactie */
+function petChat() {
+  const o = nm(oSlot());
+  const more = [[T("Nog een"), petChat], [T("Doe iets geks"), petTrick], [T("Klaar"), () => petTalk("kusje", T("Doei! Mwah!"))]];
+  const end = (mood, say) => () => petTalk(mood, say, more);
+  const samen = events.filter((e) => e.who === "samen" && e.status === "approved");
+  const today = ymd(new Date());
+  const nextDate = samen.filter((e) => e.date >= today).sort(sortEv)[0];
+  const since = specialDays.filter((x) => x.milestones).sort((a, b) => (a.date < b.date ? -1 : 1))[0];
+  const chats = [
+    () => petTalk("nieuwsgierig", T("Wat vind je het liefst aan ") + o + "?", [
+      [T("De lach"), end("blij", T("Aww. Zeg het vanavond eens hardop. Ik luister mee."))],
+      [T("Alles"), end("giechel", T("Slijmbal. Maar wel een lieve."))],
+      [T("Dat zeg ik zelf wel"), end("kusje", T("Goed zo. Ik hou je in de gaten."))]]),
+    () => petTalk("honger", T("Belangrijke vraag. Pizza of sushi?"), [
+      ["🍕", end("blij", T("Goede keuze. Plan het maar, ik lust alles."))],
+      ["🍣", end("blij", T("Chique! Mag ik de gember?"))],
+      [T("Allebei"), end("giechel", T("Jij snapt het leven."))]]),
+    () => petTalk("nieuwsgierig", T("Zal ik een hartje sturen naar ") + o + "?", [
+      [T("Ja, doe maar"), () => { sendLove(); }],
+      [T("Nee, nu niet"), end("tevreden", T("Oké. Ik bewaar hem voor je."))]]),
+    () => petTalk("tevreden", T("Soms droom ik dat ik een aardbei ben."), [
+      [T("Oké…"), end("giechel", T("Je mag er best om lachen. Aardbeien zijn sterk."))],
+      [T("Ik ook"), end("blij", T("Dan zijn we met z'n tweeën. Fijn."))]]),
+    () => petTalk("nieuwsgierig", T("Zal ik iets leuks voor jullie uitzoeken?"), [
+      [T("Verras me"), () => { $("petSay").hidden = true; petOverride = null; setView("wij"); setTimeout(() => $("surpriseBtn").onclick(), 250); }],
+      [T("Straks"), end("tevreden", T("Ik blijf hier. Ik kan nergens heen."))]]),
+    () => petTalk("giechel", T("Ik heb geteld: jullie hebben ") + samen.length + T(" dingen samen gepland. Ik nul. Oneerlijk."), [
+      [T("Sorry"), end("kusje", T("Vergeven. Ik ga wel mee in je broekzak."))],
+      [T("Jij bent een hartje"), end("blij", T("Dat is waar. Ik heb het druk met kloppen."))]]),
+    () => petTalk("kusje", T("Wil je een compliment?"), [
+      [T("Ja graag"), end("blij", pick([T("Je bent iemands lievelingsmens. Ik weet toevallig wie."), T("Jij onthoudt afspraken. Dat is knap."), T("Je ziet er goed uit vanaf hier beneden.")]))],
+      [T("Geef er een aan ") + o, end("giechel", o + T(" heeft er net ook een gehad. Ik ben eerlijk."))]]),
+    () => petTalk("nieuwsgierig", T("Zal ik een geheim vertellen?"), [
+      [T("Ja!"), end("giechel", o + T(" tikt ook wel eens op mij. Meer zeg ik niet."))],
+      [T("Liever niet"), end("tevreden", T("Verstandig. Ik kan slecht geheimen bewaren."))]]),
+  ];
+  if (nextDate) chats.push(() => petTalk("blij", T("Ik kijk uit naar: ") + nextDate.title + T(". Mag ik mee?"), [
+    [T("Natuurlijk"), end("blij", T("Jaaa! Ik neem geen plek in."))],
+    [T("Jij blijft thuis"), end("sip", T("Goed. Ik pas wel op de agenda."))]]));
+  else chats.push(() => petTalk("honger", T("Er staat niks samen gepland. Ik val bijna flauw."), [
+    [T("Ik plan iets"), () => { $("petSay").hidden = true; petOverride = null; setView("cal"); openAdd(); }],
+    [T("Drama"), end("giechel", T("Een klein beetje maar."))]]));
+  if (since) chats.push(() => petTalk("blij", T("Wist je dat jullie al ") + daysBetween(since.date, today).toLocaleString(LOCALE) + T(" dagen bij elkaar horen?"), [
+    [T("Wauw"), end("blij", T("Ik tel elke dag. Ik heb verder weinig te doen."))],
+    [T("Dat wist ik"), end("giechel", T("Opschepper."))]]));
+  pick(chats)();
+}
+function petHello() {
   if (petStage() === "ei") return petReact("blij", T("Tik tik… bijna!"));
   const base = petBaseMood();
-  if (base === "slaap") return petReact("nieuwsgierig", T("Hm? Is er iemand?"));
-  const lines = [["giechel", T("Hihi, dat kietelt!")], ["kusje", T("Mwah!")], ["nieuwsgierig", T("Wat gaan jullie doen?")], ["blij", T("Joepie!")], ["giechel", T("Hik! …sorry.")], ["nieuwsgierig", T("Psst, plan eens iets leuks.")]];
-  if (base === "honger" || base === "sip") lines.push(["honger", T("Ik heb honger… stuur eens een hartje?")], ["honger", T("Wanneer gaan jullie weer iets leuks doen?")]);
-  if (sinceDays(pet.fed[oSlot()]) > 3 && NAME[oSlot()]) lines.push(["nieuwsgierig", nm(oSlot()) + T(" heeft me al even niet gevoerd…")]);
-  const [mood, say] = lines[Math.floor(Math.random() * lines.length)];
-  petReact(mood, say);
-  if (Math.random() < 0.25) { const m = $("petMini"); m.classList.remove("hop"); void m.offsetWidth; m.classList.add("spin"); }
-};
-$("petBig").onclick = $("petMini").onclick;
-// hij kijkt mee naar waar je tikt
-document.addEventListener("pointerdown", (e) => {
-  if (!me || !petReady || (e.target.closest && e.target.closest(".petmini,.petbig"))) return;
-  const host = !$("petMini").hidden ? $("petMini") : $("petBig"); const r = host.getBoundingClientRect(); if (!r.width) return;
-  const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1;
-  petLook = { x: Math.max(-1, Math.min(1, dx / d)), y: Math.max(-1, Math.min(1, dy / d)) }; renderPet();
-  clearTimeout(petLookTimer); petLookTimer = setTimeout(() => { petLook = { x: 0, y: 0 }; renderPet(); }, 1600);
-}, { passive: true });
-// knipperen, en af en toe even rondkijken
+  const hi = base === "slaap" ? T("Hm? Is er iemand?") : base === "honger" || base === "sip" ? pick([T("Ik heb honger… stuur eens een hartje?"), T("Wanneer gaan jullie weer iets leuks doen?")])
+    : pick([T("Hoi! Wat zullen we doen?"), T("Daar ben je! Ik verveelde me."), T("Psst. Ik heb een vraag."), T("Hihi, dat kietelt!")]);
+  petTalk(base === "slaap" ? "nieuwsgierig" : pick(["nieuwsgierig", "blij", "giechel"]), hi, [[T("Praat met me"), petChat], [T("Doe iets geks"), petTrick], [T("Dag!"), () => petTalk("kusje", T("Doei! Mwah!"))]]);
+  petAnim("wiggle", 500);
+}
+
+// tikken = praten; vasthouden en slepen = hem verplaatsen
+(() => {
+  const m = $("petMini"); let start = null, dragged = false;
+  try { const pos = JSON.parse(ls.get("ok-pet-pos") || "null"); if (pos) { m.style.left = Math.min(pos.x, innerWidth - 80) + "px"; m.style.bottom = Math.min(pos.y, innerHeight - 160) + "px"; } } catch {}
+  m.addEventListener("pointerdown", (e) => { start = { x: e.clientX, y: e.clientY, r: m.getBoundingClientRect() }; dragged = false; try { m.setPointerCapture(e.pointerId); } catch {} });
+  m.addEventListener("pointermove", (e) => {
+    if (!start) return;
+    const dx = e.clientX - start.x, dy = e.clientY - start.y;
+    if (!dragged && Math.hypot(dx, dy) < 9) return;
+    if (!dragged) { dragged = true; $("petSay").hidden = true; petOverride = "nieuwsgierig"; renderPet(); m.classList.add("drag"); }
+    const x = Math.max(4, Math.min(innerWidth - start.r.width - 4, start.r.left + dx));
+    const y = Math.max(70, Math.min(innerHeight - start.r.height - 6, start.r.top + dy));
+    m.style.left = x + "px"; m.style.bottom = innerHeight - y - start.r.height + "px";
+  });
+  const up = () => {
+    if (!start) return; start = null; m.classList.remove("drag");
+    if (dragged) { const r = m.getBoundingClientRect(); ls.set("ok-pet-pos", JSON.stringify({ x: Math.round(r.left), y: Math.round(innerHeight - r.bottom) })); petReact("giechel", pick([T("Woeiii!"), T("Hier is het ook leuk."), T("Ik word er duizelig van.")])); }
+  };
+  m.addEventListener("pointerup", up); m.addEventListener("pointercancel", up);
+  m.addEventListener("click", (e) => { if (dragged) { dragged = false; e.preventDefault(); return; } petHello(); });
+})();
+$("petBig").onclick = petHello;
+document.addEventListener("pointerdown", (e) => { if (!$("petSay").hidden && !(e.target.closest && e.target.closest(".petsay,.petmini,.petbig"))) { $("petSay").hidden = true; if (petOverride) { petOverride = null; renderPet(); } } }, { passive: true });
+
+// hij volgt je vinger over het scherm
+let petRaf = 0;
+function petTrack(e) {
+  if (!me || !petReady || petRaf) return;
+  const x = e.clientX, y = e.clientY;
+  petRaf = requestAnimationFrame(() => {
+    petRaf = 0;
+    const r = petHost().getBoundingClientRect(); if (!r.width) return;
+    const dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 60);
+    petLook = { x: (dx / d) * k, y: (dy / d) * k }; applyPetLook();
+    clearTimeout(petLookTimer); petLookTimer = setTimeout(() => { petLook = { x: 0, y: 0 }; applyPetLook(); }, 1800);
+  });
+}
+document.addEventListener("pointerdown", petTrack, { passive: true });
+document.addEventListener("pointermove", petTrack, { passive: true });
+// knipperen, en af en toe even rondkijken of iets mompelen
 setInterval(() => { [$("petMini"), $("petBig")].forEach((h) => { h.classList.add("blink"); setTimeout(() => h.classList.remove("blink"), 170); }); }, 4300);
 setInterval(() => {
   if (!me || !petReady || petOverride || document.hidden || petLook.x || petLook.y) return;
-  petLook = { x: Math.random() * 2 - 1, y: Math.random() * 0.8 - 0.4 }; renderPet();
-  clearTimeout(petLookTimer); petLookTimer = setTimeout(() => { petLook = { x: 0, y: 0 }; renderPet(); }, 1100);
+  petLook = { x: Math.random() * 2 - 1, y: Math.random() * 0.8 - 0.4 }; applyPetLook();
+  clearTimeout(petLookTimer); petLookTimer = setTimeout(() => { petLook = { x: 0, y: 0 }; applyPetLook(); }, 1100);
 }, 9000);
+setInterval(() => {
+  if (!me || !petReady || petOverride || document.hidden || petStage() === "ei" || !$("petSay").hidden || !$("addScrim").hidden || petBaseMood() === "slaap") return;
+  if (Math.random() < 0.5) petSay(pick([T("Tik eens op mij."), T("Ik zag dat."), T("…ladida…"), T("Is het al tijd voor een date?"), T("Je kunt me ook verslepen. Voorzichtig."), T("Ik denk aan jullie. De hele dag eigenlijk.")]));
+}, 45000);
 $("petRename").onclick = () => { $("petNameForm").hidden = !$("petNameForm").hidden; if (!$("petNameForm").hidden) { $("petNameIn").value = pet.name; try { $("petNameIn").focus(); } catch {} } };
 $("petNameForm").onsubmit = async (e) => {
   e.preventDefault();

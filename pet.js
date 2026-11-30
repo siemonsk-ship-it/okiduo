@@ -8,7 +8,8 @@ const INK = "#2b1f3d";
 const heart = (x, y, k, fill = "var(--samen,#ff7a1a)", extra = "") =>
   `<path ${extra} transform="translate(${x} ${y}) scale(${k})" d="M0 3 c-2.600-5.200-10-3-8.400 2.400 C-7.400 9 -3 11.400 0 13.600 c3-2.200 7.400-4.600 8.400-8.200 C10 0 2.600 -2.200 0 3z" fill="${fill}"/>`;
 
-export function petSvg({ stage = "kind", mood = "tevreden", look = { x: 0, y: 0 }, hat = false } = {}) {
+export function petSvg({ stage = "kind", mood = "tevreden", hat = false } = {}) {
+  const look = { x: 0, y: 0 };
   const id = "pg" + (++uidN);
   const g = `url(#${id})`;
   const defs = `<defs><linearGradient id="${id}" x1="0.100" y1="0" x2="0.900" y2="1"><stop offset="0" stop-color="var(--p1,#2f7bf6)"/><stop offset="1" stop-color="var(--p2,#e6409e)"/></linearGradient></defs>`;
@@ -18,7 +19,7 @@ export function petSvg({ stage = "kind", mood = "tevreden", look = { x: 0, y: 0 
     const peek = mood === "slaap" ? "" :
       `<path d="M36 62 l8 -7 7 6 8 -7 8 7 7 -6 9 7 v9 H36z" fill="${INK}" opacity=".85"/>` +
       `<circle cx="${52 + look.x * 2}" cy="${67 + look.y}" r="4" fill="#fff"/><circle cx="${69 + look.x * 2}" cy="${67 + look.y}" r="4" fill="#fff"/>` +
-      `<circle cx="${52.800 + look.x * 3}" cy="${67.400 + look.y * 1.500}" r="2" fill="${INK}"/><circle cx="${69.800 + look.x * 3}" cy="${67.400 + look.y * 1.500}" r="2" fill="${INK}"/>`;
+      `<g class="pet-look"><circle cx="52.800" cy="67.400" r="2" fill="${INK}"/><circle cx="69.800" cy="67.400" r="2" fill="${INK}"/></g>`;
     return `<svg viewBox="0 0 120 120" class="pet pet-ei pet-${mood}" aria-hidden="true">${defs}<ellipse cx="60" cy="111" rx="22" ry="4.500" fill="#000" opacity=".1"/><g class="pet-body"><path d="M60 22 C81 22 93 51 93 74 C93 96 78 108 60 108 C42 108 27 96 27 74 C27 51 39 22 60 22Z" fill="${g}"/><ellipse cx="46" cy="46" rx="6" ry="11" fill="#fff" opacity=".28" transform="rotate(-22 46 46)"/>${heart(74, 84, 0.700, "#fff", 'opacity=".35"')}${heart(46, 90, 0.500, "#fff", 'opacity=".35"')}${heart(72, 40, 0.450, "#fff", 'opacity=".35"')}${peek}</g>${mood === "slaap" ? zz : ""}${mood === "blij" ? `<g class="pet-float">${heart(98, 26, 0.800)}</g>` : ""}</svg>`;
   }
 
@@ -32,8 +33,8 @@ export function petSvg({ stage = "kind", mood = "tevreden", look = { x: 0, y: 0 
   const eye = (cx, big = 1, lid = 0) => {
     const rx = 7.600 * big, ry = 9.400 * big;
     return `<ellipse cx="${cx}" cy="58" rx="${rx}" ry="${ry}" fill="${INK}"/>` +
-      `<circle cx="${cx - 2.400 + lx * 2.200}" cy="${54.200 + ly * 2.200}" r="${3.300 * big}" fill="#fff"/>` +
-      `<circle cx="${cx + 2.800 + lx * 1.400}" cy="${61.800 + ly * 1.400}" r="${1.600 * big}" fill="#fff" opacity=".9"/>` +
+      `<g class="pet-look"><circle cx="${cx - 2.400}" cy="54.200" r="${3.300 * big}" fill="#fff"/>` +
+      `<circle cx="${cx + 2.800}" cy="61.800" r="${1.600 * big}" fill="#fff" opacity=".9"/></g>` +
       (lid ? `<path d="M${cx - rx - 1} ${58 - ry - 1} h${2 * rx + 2} v${ry * lid} q${-rx - 1} ${4} ${-2 * rx - 2} 0z" fill="${g}"/>` : "");
   };
   const arc = (cx, up) => `<path d="M${cx - 7} ${up ? 60 : 57} q7 ${up ? -9 : 8} 14 0" fill="none" stroke="${INK}" stroke-width="3.400" stroke-linecap="round"/>`;

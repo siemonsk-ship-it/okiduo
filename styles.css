@@ -469,3 +469,22 @@ a.mini{text-decoration:none;display:inline-block}
 .tourdots{display:flex;gap:6px;justify-content:center;margin-bottom:14px}
 .tourdots i{width:8px;height:8px;border-radius:50%;background:var(--line);transition:all .2s} .tourdots i.on{width:22px;border-radius:99px;background:var(--accent)}
 .tour .sheetfoot .btn{flex:1}
+
+/* ---------- hartje: praten, kijken en gekke dingen ---------- */
+.petmini{touch-action:none;cursor:grab} .petmini.drag{cursor:grabbing;transition:none}
+.petmini svg,.petbig svg{transform:rotate(var(--lean,0deg));transition:transform .18s ease-out}
+.petsay{right:auto;bottom:auto;max-width:240px;z-index:6}
+.petsay.below{border-radius:4px 16px 16px 16px}
+.petsay .saytxt{white-space:pre-wrap}
+.sayopts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sayopts button{border:0;border-radius:99px;padding:7px 11px;font:inherit;font-weight:800;font-size:12.500px;background:var(--surface-2);color:var(--ink)}
+.sayopts button:first-child{background:var(--accent);color:#fff}
+.petmini.flip,.petbig.flip{animation:petflip 2.4s ease-in-out} .petmini.big,.petbig.big{animation:petbig 1.8s ease-in-out;z-index:7}
+.petmini.hik,.petbig.hik{animation:pethik 1.4s ease-out} .petmini.moon{animation:petmoon 2.6s ease-in-out} .petmini.wiggle,.petbig.wiggle{animation:petwiggle .5s ease-in-out}
+.petbig.hop{animation:pethop .7s ease-out} .petbig.spin{animation:petspin .8s ease-in-out}
+@keyframes petflip{0%,100%{transform:rotate(0)}18%,80%{transform:rotate(180deg)}}
+@keyframes petbig{0%,100%{transform:scale(1)}35%,65%{transform:scale(2.3) translate(18%,-18%)}}
+@keyframes pethik{0%,100%{transform:translateY(0)}12%{transform:translateY(-12px)}24%{transform:translateY(0)}46%{transform:translateY(-12px)}58%{transform:translateY(0)}80%{transform:translateY(-7px)}}
+@keyframes petmoon{0%,100%{transform:translateX(0)}45%{transform:translateX(min(52vw,220px))}55%{transform:translateX(min(52vw,220px)) scaleX(-1)}99%{transform:translateX(0) scaleX(-1)}}
+@keyframes petwiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+@media (prefers-reduced-motion:reduce){.petmini,.petbig{animation:none!important}}
