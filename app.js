@@ -1,7 +1,7 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=24";
-import { petSvg } from "./pet.js?v=24";
-import { LOVE } from "./love.js?v=24";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=25";
+import { petSvg } from "./pet.js?v=25";
+import { LOVE } from "./love.js?v=25";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -431,7 +431,7 @@ function petArrived() {
     petReact("blij", was === "ei" ? T("Hallo! Daar ben ik!") : T("Kijk hoe groot ik ben!"), 4000);
   } else if (first) {
     const mood = petBaseMood();
-    setTimeout(() => petSay(now === "ei" ? "" : mood === "honger" ? T("Ik heb honger…") : mood === "sip" ? T("Ik mis jullie.") : mood === "slaap" ? "zzz…" : ""), 1200);
+    setTimeout(() => { if (now !== "ei" && (mood === "honger" || mood === "sip" || mood === "slaap")) petSay(mood === "honger" ? T("Ik heb honger…") : mood === "sip" ? T("Ik mis jullie.") : "zzz…"); else petDaily(); }, 1400);
   }
   ls.set(key, now);
 }
@@ -441,6 +441,46 @@ const loveLines = () => LOVE[LANG] || LOVE.nl;
 const loveText = (i) => T("Liefde is… ") + loveLines()[((i % loveLines().length) + loveLines().length) % loveLines().length];
 const loveToday = () => loveText(Math.floor(parse(ymd(new Date())).getTime() / 86400000));
 function petLove() { petTalk(pick(["kusje", "blij", "tevreden"]), loveText(Math.floor(Math.random() * loveLines().length)), [[T("Nog een"), petLove], [T("Praat met me"), petChat], [T("Klaar"), () => petTalk("kusje", T("Doei! Mwah!"))]]); }
+
+/* het hartje leest mee in de agenda en heeft overal iets over te zeggen */
+const PET_TOPICS = [
+  [/pizza|sushi|eten|etentje|diner|dinner|restaurant|lunch|ontbijt|brunch|bbq|barbecue|borrel|food|tapas|high tea/i, "blij", ["Lekker, {t} {w}! Neem je een hapje voor mij mee?", "{t} {w}. Ik ruik het nu al."]],
+  [/film|bios|movie|cinema|netflix|serie/i, "nieuwsgierig", ["{t} {w}? Ik wil de popcorn vasthouden.", "{t} {w}. Niet verklappen hoe het afloopt."]],
+  [/sport|gym|hardlop|\brun|fitness|yoga|klim|voetbal|tennis|zwem|padel|fiets|workout/i, "giechel", ["{t} {w}. Ik moedig aan vanaf de bank.", "{t} {w}? Ik krijg het al warm van het kijken."]],
+  [/kapper|hair|knippen/i, "nieuwsgierig", ["{t} {w}? Niet te kort, hè.", "{t} {w}. Ik wil ook een kuifje."]],
+  [/verjaardag|jarig|birthday|feest|party/i, "blij", ["{t} {w}! Mag ik taart?", "{t} {w}. Ik blaas de kaarsjes wel uit."]],
+  [/vakantie|weekend|vlucht|vliegen|trip|reis|holiday|flight|hotel|camping|texel|parijs|paris/i, "blij", ["{t} {w}! Pas ik in de koffer?", "{t} {w}. Ik zit al op de bagageband."]],
+  [/werk|meeting|vergader|overleg|kantoor|work|deadline|presentatie/i, "tevreden", ["{t} {w}. Saai. Daarna weer aan mij denken?", "{t} {w}. Succes. Ik hou hier de boel in de gaten."]],
+  [/dokter|tandarts|huisarts|ziekenhuis|dentist|doctor|fysio/i, "kusje", ["{t} {w}. Dapper zijn. Ik denk aan je.", "{t} {w}. Daarna iets lekkers, afgesproken?"]],
+  [/mama|papa|ouders|oma|opa|familie|schoon|family|\bmum|\bmom|\bdad/i, "tevreden", ["{t} {w}. Doe ze de groeten van een hartje."]],
+  [/concert|festival|theater|musical|show|optreden/i, "giechel", ["{t} {w}! Ik zing mee. Vals."]],
+  [/boodschap|supermarkt|shopping|winkel|groceries/i, "honger", ["{t} {w}? Koekjes. Ik zeg alleen: koekjes."]],
+  [/schoonmak|klus|verhuiz|opruim|clean|ikea|stofzuig/i, "giechel", ["{t} {w}. Ik help mee. Met kijken."]],
+];
+const fWeekday = new Intl.DateTimeFormat(LOCALE, { weekday: "long" });
+function petWhen(k) { const n = daysBetween(ymd(new Date()), k); return n === 0 ? T("vandaag") : n === 1 ? T("morgen") : n === -1 ? T("gisteren") : (LANG === "en" ? "on " : "") + fWeekday.format(parse(k)); }
+function petAbout(e) {
+  const hit = PET_TOPICS.find(([re]) => re.test(e.title));
+  const [mood, lines] = hit ? [hit[1], hit[2]] : e.who === "samen" ? ["blij", ["{t} {w}, samen. Daar leef ik van.", "{t} {w}. Mag ik mee?"]] : ["nieuwsgierig", ["Ik zag {t} staan, {w}. Vertel je me later hoe het was?", "{t} {w}. Ik onthoud het voor je."]];
+  return [mood, T(pick(lines)).replace("{t}", e.title).replace("{w}", petWhen(e.date))];
+}
+const petUpcoming = () => { const t = ymd(new Date()); return events.filter((e) => e.status === "approved" && e.date >= t && e.date <= addDays(t, 6)).sort(sortEv); };
+function petAgenda() {
+  const list = petUpcoming(); if (!list.length) return petTalk("honger", T("De komende week is leeg. Ik verveel me nu al."), [[T("Ik plan iets"), () => { $("petSay").hidden = true; petOverride = null; setView("cal"); openAdd(); }], [T("Klaar"), () => petTalk("kusje", T("Doei! Mwah!"))]]);
+  const [mood, say] = petAbout(pick(list.slice(0, 5)));
+  petTalk(mood, say, [[T("Nog een"), petAgenda], [T("Praat met me"), petChat], [T("Klaar"), () => petTalk("kusje", T("Doei! Mwah!"))]]);
+}
+// één keer per dag begint hij er zelf over: hoe was het gisteren, of wat staat er vandaag
+function petDaily() {
+  if (!me || petStage() === "ei" || petBaseMood() === "slaap" || !$("tourScrim").hidden) return;
+  const t = ymd(new Date()), key = "ok-pet-day-" + uid; if (ls.get(key) === t) return; ls.set(key, t);
+  const past = events.filter((e) => e.who === "samen" && e.status === "approved" && e.date === addDays(t, -1))[0];
+  if (past) return petTalk("nieuwsgierig", T("Hoe was {t} gisteren?").replace("{t}", past.title), [
+    [T("Heel leuk"), () => petTalk("blij", T("Dat dacht ik al. Ik voelde het kloppen."))],
+    [T("Ging wel"), () => petTalk("tevreden", T("Volgende keer kies ik iets uit. Ik heb smaak."))]]);
+  const next = petUpcoming().filter((e) => e.date <= addDays(t, 1))[0];
+  if (next) { const [mood, say] = petAbout(next); petReact(mood, say, 4200); }
+}
 
 /* iets geks doen */
 function petTrick() {
@@ -510,7 +550,7 @@ function petHello() {
   const base = petBaseMood();
   const hi = base === "slaap" ? T("Hm? Is er iemand?") : base === "honger" || base === "sip" ? pick([T("Ik heb honger… stuur eens een hartje?"), T("Wanneer gaan jullie weer iets leuks doen?")])
     : pick([T("Hoi! Wat zullen we doen?"), T("Daar ben je! Ik verveelde me."), T("Psst. Ik heb een vraag."), T("Hihi, dat kietelt!")]);
-  petTalk(base === "slaap" ? "nieuwsgierig" : pick(["nieuwsgierig", "blij", "giechel"]), hi, [[T("Praat met me"), petChat], [T("Liefde is…"), petLove], [T("Doe iets geks"), petTrick]]);
+  petTalk(base === "slaap" ? "nieuwsgierig" : pick(["nieuwsgierig", "blij", "giechel"]), hi, [[T("Praat met me"), petChat], [T("Wat staat er?"), petAgenda], [T("Liefde is…"), petLove], [T("Doe iets geks"), petTrick]]);
   petAnim("wiggle", 500);
 }
 
@@ -562,6 +602,7 @@ setInterval(() => {
 }, 9000);
 setInterval(() => {
   if (!me || !petReady || petOverride || document.hidden || petStage() === "ei" || !$("petSay").hidden || !$("addScrim").hidden || petBaseMood() === "slaap") return;
+  if (Math.random() < 0.3 && petUpcoming().length) return petSay(petAbout(pick(petUpcoming().slice(0, 5)))[1]);
   if (Math.random() < 0.35) return petSay(loveText(Math.floor(Math.random() * loveLines().length)));
   if (Math.random() < 0.5) petSay(pick([T("Tik eens op mij."), T("Ik zag dat."), T("…ladida…"), T("Is het al tijd voor een date?"), T("Je kunt me ook verslepen. Voorzichtig."), T("Ik denk aan jullie. De hele dag eigenlijk.")]));
 }, 45000);
@@ -1243,7 +1284,7 @@ $("addForm").onsubmit = async (e) => {
       if (form.ideaId) { await sb.from("ideas").update({ used_at: new Date().toISOString() }).eq("id", form.ideaId); loadWij(); }
       if (!fields.private && data) notify(data.id, "new");
       closeAdd();
-      petReact(needs ? "blij" : "giechel", needs ? T("Spannend! Nu maar hopen op een ja.") : "");
+      { const [pm, ps] = petAbout({ title, date, who: form.who }); petReact(pm, ps, 4200); }
       if (needs) toast(T("Verstuurd naar ") + oName(), T("Het staat in de agenda zodra ") + oName() + T(" ja zegt."));
       else toast(times > 1 ? T("Staat ") + times + T(" keer in de agenda") : T("Staat in de agenda"), fields.private ? T("Alleen jij ziet dit.") : oName() + T(" krijgt een seintje."));
     }
