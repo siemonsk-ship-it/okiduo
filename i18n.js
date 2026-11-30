@@ -1,5 +1,16 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+" keer": " times",
+"Alleen deze": "Only this one",
+"Deze en volgende": "This and following",
+"Herhalen": "Repeat",
+"Niet herhalen": "Don't repeat",
+"Elke week": "Every week",
+"Elke 2 weken": "Every 2 weeks",
+"Elke maand": "Every month",
+"Aantal keer": "How many times",
+"Staat ": "Added ",
+" keer in de agenda": " times to the calendar",
 "🔒 Alleen voor mij zichtbaar": "🔒 Only visible to me",
 "Alleen jij ziet dit. ": "Only you can see this. ",
 " ziet het niet en krijgt geen melding.": " can't see it and won't be notified.",

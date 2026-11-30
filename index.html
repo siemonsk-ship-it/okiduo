@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Archivo:wght@400;600;700;800&family=Outfit:wght@600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=18">
+<link rel="stylesheet" href="styles.css?v=19">
 </head>
 <body>
 
@@ -350,6 +350,10 @@
         <span class="lbl">Plaatje</span>
         <div class="emos" id="fEmo"></div>
       </div>
+      <div class="row" id="repRow">
+        <div class="field"><label for="fRepeat">Herhalen</label><select id="fRepeat"><option value="">Niet herhalen</option><option value="w1">Elke week</option><option value="w2">Elke 2 weken</option><option value="m1">Elke maand</option></select></div>
+        <div class="field" id="repCountWrap" hidden><label for="fRepCount">Aantal keer</label><select id="fRepCount"></select></div>
+      </div>
       <label class="check" id="privRow" hidden><input type="checkbox" id="fPrivate"> 🔒 Alleen voor mij zichtbaar</label>
       <div class="field"><label for="fNote">Notitie (mag leeg)</label><textarea id="fNote" rows="2" maxlength="300" placeholder="Adres, wat meenemen, tafel om 19:30…"></textarea></div>
       <p class="err" id="formErr" hidden></p>
@@ -361,6 +365,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=18"></script>
+<script type="module" src="app.js?v=19"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=18";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=19";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -489,8 +489,18 @@ $("nextBtn").onclick = () => shiftMonth(1);
 const approved = () => events.filter((e) => e.status === "approved");
 const changeForMe = () => events.filter((e) => e.change && e.change_by !== me);
 function render() { if (!me) return; renderCal(); renderReq(); renderWij(); renderTips(); renderAdmin(); renderBadge(); }
+/* herhaalafspraken: losse afspraken met dezelfde reeks; bij Verzoeken telt een reeks als één voorstel */
+function seriesHeads(list) { const seen = new Set(); return list.filter((e) => { if (!e.series_id) return true; if (seen.has(e.series_id)) return false; seen.add(e.series_id); return true; }); }
+const seriesCount = (list, e) => (e.series_id ? list.filter((x) => x.series_id === e.series_id).length : 1);
+function shiftDate(k, mode, i) {
+  if (!i) return k;
+  if (mode !== "m1") return addDays(k, (mode === "w2" ? 14 : 7) * i);
+  const d = parse(k); const t = new Date(d.getFullYear(), d.getMonth() + i, 1);
+  t.setDate(Math.min(d.getDate(), new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate()));
+  return ymd(t);
+}
 function renderBadge() {
-  const n = events.filter((e) => e.status === "pending" && e.created_by !== me).length + changeForMe().length;
+  const n = seriesHeads(events.filter((e) => e.status === "pending" && e.created_by !== me)).length + changeForMe().length;
   $("badge").hidden = !n; $("badge").textContent = n;
   document.title = (n ? "(" + n + ") " : "") + "Okiduo";
   try { if (navigator.setAppBadge) n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch {}
@@ -536,7 +546,7 @@ function card(e) {
   c.appendChild(el("div", "emo", e.emoji || "💛"));
   const b = el("div", "body");
   b.appendChild(el("div", "t", e.title));
-  const m = el("div", "meta", timeText(e)); m.appendChild(el("span", "chip c-" + (e.who || "samen"), WHO_LABEL[e.who] || T("Samen"))); if (e.private) { const lk = el("span", "lock", "🔒"); lk.title = T("Alleen jij ziet dit."); m.appendChild(lk); } b.appendChild(m);
+  const m = el("div", "meta", timeText(e)); m.appendChild(el("span", "chip c-" + (e.who || "samen"), WHO_LABEL[e.who] || T("Samen"))); if (e.series_id) m.appendChild(el("span", "lock", "🔁")); if (e.private) { const lk = el("span", "lock", "🔒"); lk.title = T("Alleen jij ziet dit."); m.appendChild(lk); } b.appendChild(m);
   if (e.note) b.appendChild(el("div", "txt", e.note));
   c.appendChild(b); return c;
 }
@@ -577,9 +587,11 @@ function renderDay(list) {
     }
     const box = el("div", "evbtns");
     if (confirmDel === e.id) {
-      const y = el("button", "mini danger", T("Ja, weg")); y.type = "button"; y.onclick = () => remove(e.id);
+      const y = el("button", "mini danger", e.series_id ? T("Alleen deze") : T("Ja, weg")); y.type = "button"; y.onclick = () => remove(e.id);
       const n = el("button", "mini", T("Nee")); n.type = "button"; n.onclick = () => { confirmDel = null; renderCal(); };
-      box.append(y, n);
+      box.appendChild(y);
+      if (e.series_id) { const all = el("button", "mini danger", T("Deze en volgende")); all.type = "button"; all.onclick = () => removeSeries(e, "from"); box.appendChild(all); }
+      box.appendChild(n);
     } else {
       if (e.booked === false) {
         const tip = tips.find((t) => t.id === e.tip_id); const u = tip ? bookUrl(tip) : "";
@@ -597,9 +609,12 @@ function renderDay(list) {
 function renderReq() {
   const V = $("viewReq"); V.textContent = "";
   const other = oName();
-  const forMe = events.filter((e) => e.status === "pending" && e.created_by !== me).sort(sortEv);
+  const allForMe = events.filter((e) => e.status === "pending" && e.created_by !== me).sort(sortEv);
+  const forMe = seriesHeads(allForMe);
   const chgForMe = changeForMe().sort(sortEv);
-  const mine = events.filter((e) => e.status === "pending" && e.created_by === me).sort(sortEv);
+  const allMine = events.filter((e) => e.status === "pending" && e.created_by === me).sort(sortEv);
+  const mine = seriesHeads(allMine);
+  const lbl = (list, e) => { const n = seriesCount(list, e); return T("Nieuw voorstel") + (n > 1 ? " · 🔁 " + n + T(" keer") : ""); };
   const chgMine = events.filter((e) => e.change && e.change_by === me).sort(sortEv);
   const decl = events.filter((e) => e.status === "declined" && e.created_by === me).sort(sortEv);
   const btn = (cls, txt, fn) => { const b = el("button", "btn " + cls, txt); b.type = "button"; b.onclick = fn; return b; };
@@ -620,11 +635,11 @@ function renderReq() {
     V.appendChild(L);
   };
   section(T("Wacht op jou"), [
-    ...forMe.map((e) => [e, (x) => [btn("yes", T("Goedkeuren"), () => decide(x.id, "approved")), btn("nope", T("Afwijzen"), () => decide(x.id, "declined"))], T("Nieuw voorstel")]),
+    ...forMe.map((e) => [e, (x) => [btn("yes", T("Goedkeuren"), () => decide(x.id, "approved")), btn("nope", T("Afwijzen"), () => decide(x.id, "declined"))], lbl(allForMe, e)]),
     ...chgForMe.map((e) => [e, (x) => [btn("yes", T("Goedkeuren"), () => resolveChange(x.id, true)), btn("nope", T("Afwijzen"), () => resolveChange(x.id, false))], T("Wijziging")]),
   ], T("Niks te keuren. Lekker rustig."));
   section(T("Wacht op ") + other, [
-    ...mine.map((e) => [e, (x) => [btn("primary", T("Aanpassen"), () => openEdit(x)), btn("nope", T("Intrekken"), () => remove(x.id))], T("Nieuw voorstel")]),
+    ...mine.map((e) => [e, (x) => [btn("primary", T("Aanpassen"), () => openEdit(x)), btn("nope", T("Intrekken"), () => (x.series_id ? removeSeries(x, "status") : remove(x.id)))], lbl(allMine, e)]),
     ...chgMine.map((e) => [e, (x) => [btn("nope", T("Wijziging intrekken"), () => resolveChange(x.id, false))], T("Wijziging")]),
   ], T("Je hebt niks openstaan."));
   if (decl.length) section(T("Afgewezen door ") + other, decl.map((e) => [e, (x) => [btn("primary", T("Opnieuw voorstellen"), () => openAdd(x)), btn("nope", T("Weghalen"), () => remove(x.id))]]), "");
@@ -671,7 +686,9 @@ function processNotices() {
 /* ---------- writes ---------- */
 function notify(event_id, kind, extra) { sb.functions.invoke("okiduo-notify", { body: { event_id, kind, ...(extra || {}) } }).catch(() => {}); }
 async function decide(id, status) {
-  const { error } = await sb.from("plans").update({ status }).eq("id", id);
+  const ev = events.find((e) => e.id === id);
+  const q = sb.from("plans").update({ status });
+  const { error } = await (ev && ev.series_id ? q.eq("series_id", ev.series_id).eq("status", "pending") : q.eq("id", id));
   if (error) return toast(T("Dat lukte niet"), errText(error, T("Controleer je internet en probeer het opnieuw.")));
   notify(id, "decided");
   toast(status === "approved" ? T("Staat in de agenda") : T("Afgewezen"), oName() + T(" krijgt een seintje."));
@@ -682,6 +699,14 @@ async function resolveChange(id, accept) {
   if (error) return toast(T("Dat lukte niet"), errText(error, T("Controleer je internet en probeer het opnieuw.")));
   if (data === "accepted" || data === "declined") notify(id, "change_resolved", { result: data });
   toast(data === "accepted" ? T("Wijziging staat erin") : data === "withdrawn" ? T("Wijziging ingetrokken") : T("Wijziging afgewezen"), data === "withdrawn" ? "" : oName() + T(" krijgt een seintje."));
+  loadEvents();
+}
+async function removeSeries(e, mode) {
+  confirmDel = null;
+  let q = sb.from("plans").delete().eq("series_id", e.series_id);
+  q = mode === "status" ? q.eq("status", e.status) : q.gte("date", e.date);
+  const { error } = await q;
+  if (error) return toast(T("Verwijderen lukte niet"), T("Controleer je internet en probeer het opnieuw."));
   loadEvents();
 }
 async function remove(id) {
@@ -696,6 +721,8 @@ const emoBox = $("fEmo");
 EMOJI.forEach((x) => { const b = el("button", null, x); b.type = "button"; b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-label", T("Plaatje ") + x); b.onclick = () => { form.emoji = x; syncForm(); }; emoBox.appendChild(b); });
 $("fWho").querySelectorAll("button").forEach((b) => (b.onclick = () => { form.who = b.dataset.v; syncForm(); }));
 $("fPrivate").onchange = () => syncForm();
+[2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 26, 52].forEach((n) => { const o = el("option", null, n + "×"); o.value = n; $("fRepCount").appendChild(o); });
+$("fRepeat").onchange = () => { if (!$("fRepCount").dataset.set) { $("fRepCount").value = "8"; $("fRepCount").dataset.set = "1"; } syncForm(); };
 $("fAllDay").onchange = syncForm;
 /* ---------- eigen datumkiezer met puntjes, plus "wat staat er al" ---------- */
 let dpField = null, dpMonth = null;
@@ -780,6 +807,8 @@ const editNeedsApproval = () => form.editEv && form.editEv.status === "approved"
 function syncForm() {
   $("fWho").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === form.who));
   // verbergen voor de ander kan alleen bij iets van jezelf
+  $("repRow").hidden = !!form.editEv || !!form.tipId; if ($("repRow").hidden) $("fRepeat").value = "";
+  $("repCountWrap").hidden = !$("fRepeat").value;
   $("privRow").hidden = form.who !== me; if (form.who !== me) $("fPrivate").checked = false;
   const priv = $("fPrivate").checked;
   emoBox.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.textContent === form.emoji));
@@ -902,14 +931,22 @@ $("addForm").onsubmit = async (e) => {
       toast(data === "requested" ? T("Wijziging verstuurd naar ") + oName() : T("Aangepast"), data === "requested" ? T("Tot ") + oName() + T(" ja zegt, blijft het zoals het was.") : fields.private ? T("Alleen jij ziet dit.") : oName() + T(" krijgt een seintje."));
     } else {
       const needs = form.who === "samen";
-      const { data, error } = await sb.from("plans").insert({ ...fields, created_by: me, status: needs ? "pending" : "approved", ...(form.tipId ? { tip_id: form.tipId } : {}), ...(form.tip && form.tip.needs_booking ? { booked: false } : {}) }).select("id").single();
+      const base = { ...fields, created_by: me, status: needs ? "pending" : "approved", ...(form.tipId ? { tip_id: form.tipId } : {}), ...(form.tip && form.tip.needs_booking ? { booked: false } : {}) };
+      const mode = $("fRepeat").value; const times = mode ? Math.min(52, Number($("fRepCount").value) || 1) : 1;
+      let rows = [base];
+      if (times > 1) {
+        const sid = crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (+c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (+c / 4)))).toString(16)); const span = endDate ? daysBetween(date, endDate) : 0;
+        rows = Array.from({ length: times }, (_, i) => { const d = shiftDate(date, mode, i); return { ...base, date: d, end_date: span ? addDays(d, span) : null, series_id: sid }; });
+      }
+      const ins = await sb.from("plans").insert(rows).select("id");
+      const error = ins.error; const data = ins.data && ins.data[0];
       if (error) return err(T("Opslaan lukte niet. Controleer je internet en probeer het opnieuw."));
       if (form.reofferId) await sb.from("plans").delete().eq("id", form.reofferId);
       if (form.ideaId) { await sb.from("ideas").update({ used_at: new Date().toISOString() }).eq("id", form.ideaId); loadWij(); }
-      if (!fields.private) notify(data.id, "new");
+      if (!fields.private && data) notify(data.id, "new");
       closeAdd();
       if (needs) toast(T("Verstuurd naar ") + oName(), T("Het staat in de agenda zodra ") + oName() + T(" ja zegt."));
-      else toast(T("Staat in de agenda"), fields.private ? T("Alleen jij ziet dit.") : oName() + T(" krijgt een seintje."));
+      else toast(times > 1 ? T("Staat ") + times + T(" keer in de agenda") : T("Staat in de agenda"), fields.private ? T("Alleen jij ziet dit.") : oName() + T(" krijgt een seintje."));
     }
     sel = date; const d = parse(date); cur = new Date(d.getFullYear(), d.getMonth(), 1);
     await loadEvents();
