@@ -1,7 +1,7 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=27";
-import { petSvg } from "./pet.js?v=27";
-import { LOVE } from "./love.js?v=27";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=28";
+import { petSvg } from "./pet.js?v=28";
+import { LOVE } from "./love.js?v=28";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -492,14 +492,16 @@ const petCalm = () => ls.get("ok-pet-calm") === "1";
 document.addEventListener("pointerdown", () => { petLastTouch = Date.now(); }, { passive: true });
 function petFree() {
   return me && petReady && !petCalm() && !document.hidden && petStage() !== "ei" && !petNight() && !$("petMini").hidden && $("petSay").hidden && !petOverride
-    && Date.now() > petBusyUntil && Date.now() - petLastTouch > 7000 && $("menu").hidden && !$("petMini").classList.contains("drag") && !document.querySelector(".scrim:not([hidden])");
+    && Date.now() > petBusyUntil && Date.now() - petLastTouch > 2500 && $("menu").hidden && !$("petMini").classList.contains("drag") && !document.querySelector(".scrim:not([hidden])");
 }
 function petGo(x, bottom, then) {
   const m = $("petMini"), r = m.getBoundingClientRect();
   x = Math.max(4, Math.min(innerWidth - r.width - 4, x)); bottom = Math.max(8, Math.min(innerHeight - r.height - 70, bottom));
   const dist = Math.hypot(x - r.left, innerHeight - bottom - r.height - r.top), ms = Math.round(Math.max(500, Math.min(2800, dist * 7)));
+  // eerst vastzetten in pixels, anders kan de browser niet vloeiend vanaf de startplek lopen
+  m.style.transition = "none"; m.style.left = r.left + "px"; m.style.bottom = (innerHeight - r.bottom) + "px"; void m.offsetWidth;
   m.style.setProperty("--face", x < r.left ? -1 : 1);
-  m.style.transition = "left " + ms + "ms linear, bottom " + ms + "ms linear"; m.classList.add("walk");
+  m.style.setProperty("transition", "left " + ms + "ms linear, bottom " + ms + "ms linear", "important"); m.classList.add("walk");
   m.style.left = x + "px"; m.style.bottom = bottom + "px";
   petBusyUntil = Date.now() + ms + 600;
   setTimeout(() => { m.classList.remove("walk"); m.style.transition = ""; m.style.setProperty("--face", 1); if (then) then(); }, ms + 40);
@@ -576,8 +578,9 @@ function petAskMe(again) {
     [T("Later"), () => petTalk("tevreden", T("Goed. Maar ik vraag het nog een keer."))]]);
 }
 function petLife() {
-  if (!petFree() || Math.random() < 0.35) return;
-  const acts = [petWander, petWander, petDo, petDo, petDo, petVisitToday, petPeek];
+  if (!petFree() || Math.random() < 0.12) return;
+  const walkDo = () => petGo(petFloorX(), 12, petDo);
+  const acts = [petWander, petWander, petWander, walkDo, walkDo, walkDo, petVisitToday, petPeek];
   if (Date.now() - petLastAsk > 240000) {
     const soon = events.some((e) => e.who === "samen" && e.status !== "declined" && e.date >= ymd(new Date()) && e.date <= addDays(ymd(new Date()), 14));
     const asks = [petAskIdea]; if (!soon) asks.push(petAskPlan, petAskPlan); if (sinceDays(pet.fed[me]) > 0.8) asks.push(petAskHeart);
@@ -586,7 +589,9 @@ function petLife() {
   }
   pick(acts)();
 }
-setInterval(petLife, 13000);
+setInterval(petLife, 6000);
+// kort na het openen meteen een eerste wandelingetje
+let petFirstWalk = setInterval(() => { if (petFree()) { clearInterval(petFirstWalk); petWander(); } }, 1500);
 // zit hij ergens bovenop en scrol je, dan stapt hij weer naar beneden
 addEventListener("scroll", () => { if (petPerch && Date.now() > petBusyUntil) petWander(); }, { passive: true });
 $("petCalm").checked = petCalm();
