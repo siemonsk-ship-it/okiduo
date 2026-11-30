@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Archivo:wght@400;600;700;800&family=Outfit:wght@600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=21">
+<link rel="stylesheet" href="styles.css?v=22">
 </head>
 <body>
 
@@ -109,6 +109,7 @@
         <button type="button" id="mLook">Uitstraling kiezen</button>
         <button type="button" id="mAdmin" hidden>Beheer tips</button>
         <button type="button" id="mLang"></button>
+        <button type="button" id="mTour">Rondleiding</button>
         <button type="button" id="mPrivacy">Privacy</button>
         <button type="button" id="mDelete">Account verwijderen</button>
         <button type="button" id="mOut">Uitloggen</button>
@@ -267,6 +268,20 @@
   </div>
 </div>
 
+<div class="scrim tourscrim" id="tourScrim" hidden>
+  <div class="sheet tour" id="tourCard" role="dialog" aria-labelledby="tourH">
+    <button type="button" class="mini tourskip" id="tourSkip">Overslaan</button>
+    <div class="tourpet" id="tourPet"></div>
+    <h2 id="tourH"></h2>
+    <p class="tourtxt" id="tourTxt"></p>
+    <div class="tourdots" id="tourDots"></div>
+    <div class="sheetfoot">
+      <button type="button" class="btn nope" id="tourBack">Terug</button>
+      <button type="button" class="btn primary" id="tourNext">Volgende</button>
+    </div>
+  </div>
+</div>
+
 <div class="scrim" id="pwScrim" hidden>
   <div class="sheet" role="dialog" aria-labelledby="pwH">
     <h2 id="pwH">Kies een nieuw wachtwoord</h2>
@@ -377,6 +392,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=21"></script>
+<script type="module" src="app.js?v=22"></script>
 </body>
 </html>

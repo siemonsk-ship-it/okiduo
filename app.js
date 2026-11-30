@@ -1,6 +1,6 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=21";
-import { petSvg } from "./pet.js?v=21";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=22";
+import { petSvg } from "./pet.js?v=22";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -232,7 +232,7 @@ $("obForm").onsubmit = async (e) => {
     const fresh = !joinMode;
     const { data } = await sb.auth.getSession();
     await startApp(data.session);
-    if (fresh && me) openInvite();
+    if (fresh && me) { if (!$("tourScrim").hidden) tourDone = openInvite; else openInvite(); }
   } catch {
     err(T("Geen verbinding. Controleer je internet."));
   } finally { $("obBtn").disabled = false; }
@@ -299,6 +299,7 @@ async function startApp(session) {
   await loadEvents();
   subscribe();
   refreshPushCard(); syncInstall();
+  if (!ls.get("ok-tour-" + uid)) startTour();
   await loadWij(true);
   loadTips();
 }
@@ -437,6 +438,44 @@ $("petNameForm").onsubmit = async (e) => {
   if (error) return toast(T("Opslaan lukte niet"), T("Controleer je internet."));
   pet.name = n; $("petNameForm").hidden = true; renderPet(); petReact("blij", T("Wat een mooie naam!"));
 };
+
+/* ---------- korte rondleiding bij de eerste keer ---------- */
+const TOUR = [
+  ["blij", "Welkom bij Okiduo!", "Ik ben jullie hartje. Ik laat je in een halve minuut zien wat hier allemaal kan."],
+  ["nieuwsgierig", "Plan iets met de plus", "Kies voor wie het is. Iets voor samen komt pas in de agenda als de ander ja zegt. Je eigen afspraken staan er meteen in."],
+  ["tevreden", "Ieder een eigen kleur", "Jullie hebben elk een kleur, en samen heeft er ook een. Onder Verzoeken zie je wat nog op een ja wacht."],
+  ["kusje", "Het tabblad Wij", "Stuur een hartje, bewaar jullie speciale dagen en vul het date-potje. Weet je het even niet? Tik op Verras me."],
+  ["honger", "Vergeet mij niet", "Ik leef van jullie aandacht voor elkaar. Plan dates en stuur hartjes, dan groei ik met jullie mee."],
+  ["giechel", "Nog twee tips", "Zet Okiduo op je beginscherm en zet meldingen aan via je naam rechtsboven. Dan mis je niets van elkaar."],
+];
+let tourStep = 0, tourDone = null;
+function renderTour() {
+  const [mood, title, text] = TOUR[tourStep];
+  $("tourPet").innerHTML = petSvg({ stage: "kind", mood });
+  $("tourH").textContent = T(title); $("tourTxt").textContent = T(text);
+  const D = $("tourDots"); D.textContent = ""; TOUR.forEach((_, i) => D.appendChild(el("i", i === tourStep ? "on" : null)));
+  const last = tourStep === TOUR.length - 1;
+  $("tourNext").textContent = last ? T("Aan de slag") : T("Volgende");
+  $("tourSkip").hidden = last; $("tourBack").hidden = tourStep === 0;
+}
+function startTour() { tourStep = 0; renderTour(); $("tourScrim").hidden = false; }
+function endTour() {
+  $("tourScrim").hidden = true; if (uid) ls.set("ok-tour-" + uid, "1");
+  const f = tourDone; tourDone = null; if (f) f();
+}
+$("tourNext").onclick = () => { if (tourStep === TOUR.length - 1) return endTour(); tourStep++; renderTour(); };
+$("tourBack").onclick = () => { if (tourStep > 0) { tourStep--; renderTour(); } };
+$("tourSkip").onclick = endTour;
+$("mTour").onclick = () => { $("menu").hidden = true; startTour(); };
+// vegen kan ook
+(() => {
+  let x0 = null;
+  $("tourCard").addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  $("tourCard").addEventListener("touchend", (e) => {
+    if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (dx < -45 && tourStep < TOUR.length - 1) { tourStep++; renderTour(); } else if (dx > 45 && tourStep > 0) { tourStep--; renderTour(); }
+  }, { passive: true });
+})();
 
 /* ---------- Okiduo delen met vrienden ---------- */
 async function shareOkiduo() {
