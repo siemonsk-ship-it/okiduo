@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=12";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=13";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -137,10 +137,36 @@ function setLoginMode(c) {
   $("loginBtn").textContent = c ? T("Account aanmaken") : T("Inloggen");
   $("modeBtn").textContent = c ? T("Ik heb al een account") : T("Nieuw hier? Maak een account");
   $("lPass").autocomplete = c ? "new-password" : "current-password";
+  $("forgotBtn").hidden = c;
   $("loginErr").hidden = true;
 }
 setLoginMode(!!joinCode);
 $("modeBtn").onclick = () => setLoginMode(!createMode);
+/* wachtwoord vergeten: mail met een link, daarna een nieuw wachtwoord kiezen */
+$("forgotBtn").onclick = async () => {
+  const email = $("lEmail").value.trim().toLowerCase();
+  const say = (m) => { $("loginErr").textContent = m; $("loginErr").hidden = false; };
+  if (!email) return say(T("Vul eerst je e-mailadres in en tik dan opnieuw op Wachtwoord vergeten."));
+  $("forgotBtn").disabled = true;
+  try {
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    say(error && /rate|seconds/i.test(error.message) ? T("Je hebt net al een mail aangevraagd. Probeer het over een minuut opnieuw.")
+      : T("Als dit adres bij ons bekend is, krijg je binnen een paar minuten een mail met een link. Kijk ook bij ongewenste mail."));
+  } catch { say(T("Geen verbinding. Controleer je internet.")); }
+  finally { $("forgotBtn").disabled = false; }
+};
+$("pwForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const err = (m) => { $("pwErr").textContent = m; $("pwErr").hidden = false; };
+  if ($("pwNew").value.length < 8) return err(T("Je wachtwoord moet minstens 8 tekens hebben."));
+  $("pwSave").disabled = true;
+  try {
+    const { error } = await sb.auth.updateUser({ password: $("pwNew").value });
+    if (error) return err(T("Opslaan lukte niet. Vraag een nieuwe mail aan en probeer het opnieuw."));
+    $("pwScrim").hidden = true; $("pwNew").value = ""; toast(T("Je nieuwe wachtwoord is opgeslagen"), "");
+  } catch { err(T("Geen verbinding. Controleer je internet.")); }
+  finally { $("pwSave").disabled = false; }
+};
 const fromLand = (create) => { $("landView").dataset.skip = "1"; setLoginMode(create); showView("login"); setTimeout(() => { try { $("lEmail").focus(); } catch {} }, 60); };
 $("landStart").onclick = () => fromLand(true); $("landStart2").onclick = () => fromLand(true); $("landLogin").onclick = () => fromLand(false);
 $("backLand").onclick = () => showView("land");
@@ -276,6 +302,7 @@ async function startApp(session) {
 }
 let started = false;
 sb.auth.onAuthStateChange((evt, session) => {
+  if (evt === "PASSWORD_RECOVERY") { $("pwErr").hidden = true; $("pwScrim").hidden = false; }
   if (evt === "INITIAL_SESSION" || evt === "SIGNED_IN" || evt === "SIGNED_OUT") {
     if (evt === "SIGNED_IN" && started && uid) return;
     started = true;

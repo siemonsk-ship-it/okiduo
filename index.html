@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Archivo:wght@400;600;700;800&family=Outfit:wght@600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=12">
+<link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
 
@@ -65,6 +65,7 @@
     <p class="err" id="loginErr" hidden></p>
     <button class="btn primary" id="loginBtn" type="submit">Inloggen</button>
   </form>
+  <button class="linkbtn quiet" id="forgotBtn" type="button">Wachtwoord vergeten?</button>
   <button class="linkbtn" id="modeBtn" type="button">Nieuw hier? Maak een account</button>
   <button class="linkbtn quiet" id="backLand" type="button">← Terug</button>
   <button class="btn nope" id="installBtn" type="button" hidden>📲 Zet Okiduo op je telefoon</button>
@@ -253,6 +254,17 @@
   </div>
 </div>
 
+<div class="scrim" id="pwScrim" hidden>
+  <div class="sheet" role="dialog" aria-labelledby="pwH">
+    <h2 id="pwH">Kies een nieuw wachtwoord</h2>
+    <form class="form" id="pwForm" novalidate>
+      <div class="field"><label for="pwNew">Nieuw wachtwoord</label><input id="pwNew" type="password" autocomplete="new-password" minlength="8"></div>
+      <p class="err" id="pwErr" hidden></p>
+      <div class="sheetfoot"><button type="submit" class="btn primary" id="pwSave">Opslaan</button></div>
+    </form>
+  </div>
+</div>
+
 <div class="scrim" id="delScrim" hidden>
   <div class="sheet" role="dialog" aria-labelledby="delH">
     <h2 id="delH">Account verwijderen?</h2>
@@ -347,6 +359,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=12"></script>
+<script type="module" src="app.js?v=13"></script>
 </body>
 </html>

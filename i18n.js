@@ -1,5 +1,13 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+"Wachtwoord vergeten?": "Forgot your password?",
+"Kies een nieuw wachtwoord": "Choose a new password",
+"Nieuw wachtwoord": "New password",
+"Vul eerst je e-mailadres in en tik dan opnieuw op Wachtwoord vergeten.": "Enter your email address first, then tap Forgot your password again.",
+"Je hebt net al een mail aangevraagd. Probeer het over een minuut opnieuw.": "You just requested an email. Try again in a minute.",
+"Als dit adres bij ons bekend is, krijg je binnen een paar minuten een mail met een link. Kijk ook bij ongewenste mail.": "If we know this address, you'll get an email with a link within a few minutes. Check your spam folder too.",
+"Opslaan lukte niet. Vraag een nieuwe mail aan en probeer het opnieuw.": "Couldn't save. Request a new email and try again.",
+"Je nieuwe wachtwoord is opgeslagen": "Your new password has been saved",
 "Intiem (18+)": "Intimate (18+)",
 "Intiem (18+): alleen voor stellen die dit zelf aanzetten": "Intimate (18+): only for couples who turn this on themselves",
 "Idee": "Idea",
