@@ -1,7 +1,7 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=28";
-import { petSvg } from "./pet.js?v=28";
-import { LOVE } from "./love.js?v=28";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=29";
+import { petSvg } from "./pet.js?v=29";
+import { LOVE } from "./love.js?v=29";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -408,7 +408,7 @@ function petSay(text, opts) {
     b.appendChild(row);
   }
   b.hidden = false; placeSay();
-  petSayTimer = setTimeout(() => { b.hidden = true; if (opts) { petOverride = null; renderPet(); } }, opts ? 14000 : 3800);
+  petSayTimer = setTimeout(() => { b.hidden = true; document.querySelectorAll(".cell.petpoint").forEach((c) => c.classList.remove("petpoint")); if (opts) { petOverride = null; renderPet(); } }, opts ? 14000 : 3800);
 }
 function petAnim(cls, ms) { const m = petHost(); m.classList.remove("hop", "spin", "flip", "big", "hik", "moon", "wiggle"); void m.offsetWidth; m.classList.add(cls); if (ms) setTimeout(() => m.classList.remove(cls), ms); }
 function petReact(mood, say, ms) {
@@ -537,11 +537,11 @@ function petPeek() {
   const m = $("petMini"); petPerch = false;
   petGo(-40 + 44, 12, () => { m.style.transition = "left .5s"; m.style.left = "-46px"; setTimeout(() => { m.style.left = "6px"; petReact("giechel", T("Kiekeboe!")); setTimeout(() => { m.style.transition = ""; }, 600); }, 1700); petBusyUntil = Date.now() + 3200; });
 }
-const petClose = () => { $("petSay").hidden = true; petOverride = null; renderPet(); };
+const petClose = () => { document.querySelectorAll(".cell.petpoint").forEach((c) => c.classList.remove("petpoint")); $("petSay").hidden = true; petOverride = null; renderPet(); };
 function petAskPlan() {
   const f = $("fab").getBoundingClientRect(); if ($("fab").hidden || !f.width) return petWander();
   petPerch = false;
-  petGo(f.left - 78, innerHeight - f.bottom, () => petTalk("nieuwsgierig", T("Klop klop. Zullen we iets leuks plannen?"), [[T("Ja, kom maar"), () => { petClose(); openAdd(); }], [T("Nu niet"), () => petTalk("tevreden", T("Oké. Ik blijf hier nog even hangen."))]]));
+  petGo(f.left - 78, innerHeight - f.bottom, () => petTalk("nieuwsgierig", T("Klop klop. Zullen we iets leuks plannen?"), [[T("Ja, kom maar"), () => petAskFree()], [T("Nu niet"), () => petTalk("tevreden", T("Oké. Ik blijf hier nog even hangen."))]]));
 }
 function petAskHeart() {
   if (!NAME[oSlot()]) return petWander();
@@ -556,6 +556,50 @@ function petAskIdea() {
     [T("Ander idee"), petAskIdea],
     [T("Nee"), () => petTalk("sip", T("Dan droom ik er wel over."))]]);
 }
+// vrije avonden en weekenddagen aanwijzen, met een idee erbij
+const EVE_IDEAS = [["Samen koken", "🍝"], ["Filmavond met dekentje", "🎬"], ["Spelletjesavond", "🎲"], ["Uit eten", "🍽️"], ["Avondwandeling", "🌙"], ["Borrel in de stad", "🍷"], ["Naar de bioscoop", "🍿"], ["Samen in bad", "🛁"], ["Nieuw recept proberen", "👩‍🍳"], ["Avondje zonder telefoon", "📵"]];
+const DAY_IDEAS = [["Dagje uit", "🚗"], ["Lange wandeling met lunch", "🥾"], ["Museum en koffie", "🖼️"], ["Uitgebreid ontbijten", "🥐"], ["Fietstocht", "🚲"], ["Markt en samen koken", "🧺"], ["Stad ontdekken waar je nog nooit was", "🗺️"], ["Sauna", "🧖"], ["Picknick, binnen of buiten", "🧀"], ["Dagje strand of bos", "🌲"]];
+function petFreeSlots() {
+  const out = [], t = ymd(new Date()), busy = {};
+  events.filter((e) => e.status !== "declined").forEach((e) => daysOf(e).forEach((k) => { (busy[k] = busy[k] || []).push(e); }));
+  for (let i = 1; i <= 21 && out.length < 6; i++) {
+    const k = addDays(t, i), wd = parse(k).getDay(), list = busy[k] || [];
+    if (specialOn(k).length) continue;
+    if ((wd === 6 || wd === 0) && !list.length) out.push({ k, day: true });
+    else if (!list.some((e) => e.all_day || spans(e) || !e.start_time || e.start_time >= "17:00" || (e.end_time && e.end_time > "17:30"))) out.push({ k, day: false });
+  }
+  // weekenddagen en vrijdagavond eerst, dat zijn de mooiste
+  return out.sort((a, b) => (b.day || parse(b.k).getDay() === 5) - (a.day || parse(a.k).getDay() === 5) || (a.k < b.k ? -1 : 1));
+}
+let petSlotI = 0;
+function petSlotIdea(s) {
+  const pool = [...ideas.filter((x) => !x.used_at).map((x) => ["idea", x]), ...cityTips().filter((x) => openOn(x, s.k)).map((x) => ["tip", x]), ...(s.day ? DAY_IDEAS : EVE_IDEAS).map(([title, emoji]) => ["own", { title: T(title), emoji }])];
+  return pick(pool);
+}
+function petAskFree(next) {
+  const slots = petFreeSlots(); if (!slots.length) return petAskIdea();
+  if (next === true) petSlotI++; const s = slots[petSlotI % slots.length];
+  const ask = () => {
+    const [kind, x] = petSlotIdea(s), d = fDay.format(parse(s.k)), D = d.charAt(0).toUpperCase() + d.slice(1);
+    document.querySelectorAll(".cell.petpoint").forEach((c) => c.classList.remove("petpoint"));
+    const cell = view === "cal" && document.querySelector('.cell[data-k="' + s.k + '"]'); if (cell) cell.classList.add("petpoint");
+    petTalk("nieuwsgierig", (s.day ? D + T(" is nog helemaal vrij.") : T("De avond van ") + d + T(" is nog vrij.")) + " " + T("Zullen we: ") + x.title + "?", [
+      [T("Plan het"), () => {
+        petClose(); setView("cal");
+        openAdd({ title: x.title, emoji: x.emoji, who: "samen", date: s.k, all_day: false, start_time: s.day ? "11:00" : "19:00", end_time: "", note: kind === "tip" && x.business ? T("Bij ") + x.business : "" });
+        if (kind === "tip") { form.tipId = x.id; form.tip = x; renderTipWarn(); } else if (kind === "idea") form.ideaId = x.id;
+      }],
+      [T("Ander idee"), ask],
+      [T("Andere dag"), () => petAskFree(true)]]);
+  };
+  // staat de dag in beeld, dan loopt hij ernaartoe en wijst hem aan
+  if (view === "cal") {
+    const p = parse(s.k); if (p.getMonth() !== cur.getMonth() || p.getFullYear() !== cur.getFullYear()) { cur = new Date(p.getFullYear(), p.getMonth(), 1); renderCal(); }
+    const c = document.querySelector('.cell[data-k="' + s.k + '"]'), r = c && c.getBoundingClientRect();
+    if (r && r.top > 150 && r.bottom < innerHeight - 110) { petPerch = true; return petGo(r.left + r.width / 2 - 37, innerHeight - r.top - 16, () => { petAnim("hop"); ask(); }); }
+  }
+  ask();
+}
 // initiatief: wie bedacht de laatste dingen voor samen?
 function petTurn() {
   const last = events.filter((e) => e.who === "samen" && e.status !== "declined").sort((a, b) => (a.created_at < b.created_at ? 1 : -1)).slice(0, 3);
@@ -564,7 +608,7 @@ function petTurn() {
 function petAskTurn() {
   petTalk("nieuwsgierig", nm(oSlot()) + T(" bedacht de laatste drie dingen voor samen. Jouw beurt om te verrassen?"), [
     [T("Ik verzin iets"), () => { petClose(); setView("cal"); openAdd(); }],
-    [T("Help me kiezen"), petAskIdea],
+    [T("Help me kiezen"), petAskFree],
     [T("Straks"), () => petTalk("tevreden", T("Ik hou de stand bij. Geen druk. Een beetje druk."))]]);
 }
 // ook iets leuks voor jezelf
@@ -583,7 +627,7 @@ function petLife() {
   const acts = [petWander, petWander, petWander, walkDo, walkDo, walkDo, petVisitToday, petPeek];
   if (Date.now() - petLastAsk > 240000) {
     const soon = events.some((e) => e.who === "samen" && e.status !== "declined" && e.date >= ymd(new Date()) && e.date <= addDays(ymd(new Date()), 14));
-    const asks = [petAskIdea]; if (!soon) asks.push(petAskPlan, petAskPlan); if (sinceDays(pet.fed[me]) > 0.8) asks.push(petAskHeart);
+    const asks = [petAskIdea, petAskFree, petAskFree]; if (!soon) asks.push(petAskPlan, petAskFree, petAskFree); if (sinceDays(pet.fed[me]) > 0.8) asks.push(petAskHeart);
     if (petTurn()) asks.push(petAskTurn, petAskTurn); if (!petMeSoon()) asks.push(petAskMe, petAskMe);
     if (Math.random() < 0.45) { petLastAsk = Date.now(); return pick(asks)(); }
   }
@@ -649,6 +693,7 @@ function petChat() {
       [T("Ja!"), end("giechel", o + T(" tikt ook wel eens op mij. Meer zeg ik niet."))],
       [T("Liever niet"), end("tevreden", T("Verstandig. Ik kan slecht geheimen bewaren."))]]),
   ];
+  chats.push(petAskFree, petAskFree);
   if (petTurn()) chats.push(petAskTurn);
   if (!petMeSoon()) chats.push(petAskMe);
   if (nextDate) chats.push(() => petTalk("blij", T("Ik kijk uit naar: ") + nextDate.title + T(". Mag ik mee?"), [
@@ -693,7 +738,7 @@ function petHello() {
   m.addEventListener("click", (e) => { if (dragged) { dragged = false; e.preventDefault(); return; } petHello(); });
 })();
 $("petBig").onclick = petHello;
-document.addEventListener("pointerdown", (e) => { if (!$("petSay").hidden && !(e.target.closest && e.target.closest(".petsay,.petmini,.petbig"))) { $("petSay").hidden = true; if (petOverride) { petOverride = null; renderPet(); } } }, { passive: true });
+document.addEventListener("pointerdown", (e) => { if (!$("petSay").hidden && !(e.target.closest && e.target.closest(".petsay,.petmini,.petbig"))) { $("petSay").hidden = true; document.querySelectorAll(".cell.petpoint").forEach((c) => c.classList.remove("petpoint")); if (petOverride) { petOverride = null; renderPet(); } } }, { passive: true });
 
 // hij volgt je vinger over het scherm
 let petRaf = 0;
@@ -946,7 +991,7 @@ function renderCal() {
   const today = ymd(new Date());
   for (let i = 0; i < 42; i++) {
     const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i); const k = ymd(d);
-    const c = el("button", "cell"); c.type = "button";
+    const c = el("button", "cell"); c.type = "button"; c.dataset.k = k;
     if (d.getMonth() !== cur.getMonth()) c.classList.add("out");
     if (k === today) c.classList.add("today"); if (k === sel) c.classList.add("sel");
     c.appendChild(el("span", "n", d.getDate()));
