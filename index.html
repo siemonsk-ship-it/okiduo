@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Archivo:wght@400;600;700;800&family=Outfit:wght@600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=19">
+<link rel="stylesheet" href="styles.css?v=20">
 </head>
 <body>
 
@@ -159,6 +159,16 @@
       <span class="cd-txt"><span class="cd-top" id="cdTop"></span><span class="cd-main" id="cdMain"></span></span>
       <span class="cd-num" id="cdNum"></span>
     </button>
+    <div class="petcard">
+      <button class="petbig" id="petBig" type="button" aria-label="Jullie hartje"></button>
+      <div class="pettxt">
+        <div class="petname"><b id="petName"></b><button class="mini" id="petRename" type="button" aria-label="Naam aanpassen" hidden>✏️</button></div>
+        <span id="petStatus"></span>
+        <div class="petbar"><i id="petBar"></i></div>
+        <small id="petNext"></small>
+      </div>
+    </div>
+    <form class="petnameform" id="petNameForm" hidden><input id="petNameIn" maxlength="20" autocomplete="off" placeholder="Geef jullie hartje een naam"><button class="btn primary small" type="submit">Opslaan</button></form>
     <div class="lovecard">
       <button class="lovebtn" id="loveBtn" type="button" aria-label="Stuur een hartje">💛</button>
       <div class="lovetxt"><b>Denk aan je</b><span id="loveSub">Tik op het hart en de ander krijgt een hartje.</span></div>
@@ -228,6 +238,8 @@
 
 </div>
 
+<button class="petmini" id="petMini" type="button" aria-label="Jullie hartje" hidden></button>
+<div class="petsay" id="petSay" hidden></div>
 <button class="fab" id="fab" type="button" aria-label="Nieuwe afspraak" hidden>+</button>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="hearts" id="hearts" aria-hidden="true"></div>
@@ -365,6 +377,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=19"></script>
+<script type="module" src="app.js?v=20"></script>
 </body>
 </html>

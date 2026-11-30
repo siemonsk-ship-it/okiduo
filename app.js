@@ -1,5 +1,6 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=19";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=20";
+import { petSvg } from "./pet.js?v=20";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -128,7 +129,8 @@ const joinCode = (() => {
 })();
 function showView(v) {
   $("landView").hidden = v !== "land"; $("loginView").hidden = v !== "login"; $("onboardView").hidden = v !== "onboard"; $("appView").hidden = v !== "app";
-  if (v !== "app") $("fab").hidden = true;
+  if (v !== "app") { $("fab").hidden = true; $("petMini").hidden = true; $("petSay").hidden = true; }
+  else $("petMini").hidden = view !== "cal" && view !== "req";
 }
 let createMode = false;
 function setLoginMode(c) {
@@ -339,6 +341,103 @@ $("mLang").onclick = async () => {
 };
 $("mPrivacy").onclick = () => { location.href = "privacy.html"; };
 
+/* ---------- de liefdesmascotte: een hartje dat leeft van aandacht voor elkaar ---------- */
+let pet = { name: "", xp: 0, fed: { p1: null, p2: null } };
+let petOverride = null, petLook = { x: 0, y: 0 }, petTimer = null, petSayTimer = null, petLookTimer = null, petReady = false;
+const PET_STEPS = [5, 30, 100];
+const petStage = () => (pet.xp < 5 ? "ei" : pet.xp < 30 ? "baby" : pet.xp < 100 ? "kind" : "groot");
+const sinceDays = (t) => (t ? (Date.now() - new Date(t).getTime()) / 86400000 : 0);
+function petBaseMood() {
+  const a = sinceDays(pet.fed.p1), b = sinceDays(pet.fed.p2), last = Math.min(a, b);
+  if (last > 14) return "slaap"; if (last > 7) return "sip"; if (last > 3) return "honger";
+  return Math.max(a, b) <= 3 ? "blij" : "tevreden";
+}
+const petName = () => pet.name || T("Jullie hartje");
+function petStatus(mood) {
+  if (petStage() === "ei") return T("Het ei komt bijna uit. Blijf lief voor elkaar, dan gaat het sneller.");
+  if (mood === "blij") return petName() + T(" is dolgelukkig. Jullie zijn allebei lief bezig.");
+  if (mood === "tevreden") { const lazy = sinceDays(pet.fed[me]) > 3 ? null : oSlot(); return petName() + (lazy ? T(" is tevreden, maar mist ") + nm(lazy) + "." : T(" is tevreden, maar mist jou een beetje.")); }
+  if (mood === "honger") return petName() + T(" heeft honger. Stuur een hartje of plan iets leuks.");
+  if (mood === "sip") return petName() + T(" voelt zich een beetje alleen.");
+  return petName() + T(" slaapt. Eén hartje maakt hem wakker.");
+}
+function renderPet() {
+  if (!me) return;
+  const mood = petOverride || petBaseMood(), stage = petStage();
+  $("petMini").innerHTML = petSvg({ stage, mood, look: petLook });
+  $("petBig").innerHTML = petSvg({ stage, mood, look: petLook });
+  $("petName").textContent = stage === "ei" ? T("Jullie ei") : petName();
+  $("petRename").hidden = stage === "ei";
+  $("petStatus").textContent = petStatus(petBaseMood());
+  const next = PET_STEPS.find((n) => pet.xp < n), prev = [0, ...PET_STEPS].filter((n) => n <= pet.xp).pop();
+  $("petBar").style.width = (next ? Math.round(((pet.xp - prev) / (next - prev)) * 100) : 100) + "%";
+  $("petNext").textContent = next ? T("Nog ") + (next - pet.xp) + (next - pet.xp === 1 ? T(" hapje tot de volgende groei") : T(" hapjes tot de volgende groei")) : T("Helemaal volgroeid 💛");
+}
+function petSay(text) {
+  if (!text || $("petMini").hidden) return;
+  const b = $("petSay"); b.textContent = text; b.hidden = false;
+  clearTimeout(petSayTimer); petSayTimer = setTimeout(() => { b.hidden = true; }, 3800);
+}
+function petReact(mood, say, ms) {
+  if (!me || !petReady) return;
+  if (petStage() === "ei") mood = "blij";
+  petOverride = mood; clearTimeout(petTimer); renderPet(); petSay(say);
+  const m = $("petMini"); m.classList.remove("hop", "spin"); void m.offsetWidth;
+  if (mood === "blij" || mood === "giechel" || mood === "kusje") m.classList.add("hop");
+  petTimer = setTimeout(() => { petOverride = null; renderPet(); }, ms || 2600);
+}
+// nieuw gevoerd, uitgekomen of gegroeid
+function petArrived() {
+  const first = !petReady; petReady = true;
+  const key = "ok-pet-stage-" + uid, was = ls.get(key), now = petStage();
+  renderPet();
+  if (was && was !== now && PET_STEPS.length) {
+    burst(26);
+    if (was === "ei") toast(T("Jullie ei is uitgekomen! 🎉"), T("Geef jullie hartje een naam in het tabblad Wij."), null, 9000);
+    else toast(petName() + T(" is gegroeid! 🎉"), "", null, 7000);
+    petReact("blij", was === "ei" ? T("Hallo! Daar ben ik!") : T("Kijk hoe groot ik ben!"), 4000);
+  } else if (first) {
+    const mood = petBaseMood();
+    setTimeout(() => petSay(now === "ei" ? "" : mood === "honger" ? T("Ik heb honger…") : mood === "sip" ? T("Ik mis jullie.") : mood === "slaap" ? "zzz…" : ""), 1200);
+  }
+  ls.set(key, now);
+}
+$("petMini").onclick = () => {
+  if (petStage() === "ei") return petReact("blij", T("Tik tik… bijna!"));
+  const base = petBaseMood();
+  if (base === "slaap") return petReact("nieuwsgierig", T("Hm? Is er iemand?"));
+  const lines = [["giechel", T("Hihi, dat kietelt!")], ["kusje", T("Mwah!")], ["nieuwsgierig", T("Wat gaan jullie doen?")], ["blij", T("Joepie!")], ["giechel", T("Hik! …sorry.")], ["nieuwsgierig", T("Psst, plan eens iets leuks.")]];
+  if (base === "honger" || base === "sip") lines.push(["honger", T("Ik heb honger… stuur eens een hartje?")], ["honger", T("Wanneer gaan jullie weer iets leuks doen?")]);
+  if (sinceDays(pet.fed[oSlot()]) > 3 && NAME[oSlot()]) lines.push(["nieuwsgierig", nm(oSlot()) + T(" heeft me al even niet gevoerd…")]);
+  const [mood, say] = lines[Math.floor(Math.random() * lines.length)];
+  petReact(mood, say);
+  if (Math.random() < 0.25) { const m = $("petMini"); m.classList.remove("hop"); void m.offsetWidth; m.classList.add("spin"); }
+};
+$("petBig").onclick = $("petMini").onclick;
+// hij kijkt mee naar waar je tikt
+document.addEventListener("pointerdown", (e) => {
+  if (!me || !petReady || (e.target.closest && e.target.closest(".petmini,.petbig"))) return;
+  const host = !$("petMini").hidden ? $("petMini") : $("petBig"); const r = host.getBoundingClientRect(); if (!r.width) return;
+  const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1;
+  petLook = { x: Math.max(-1, Math.min(1, dx / d)), y: Math.max(-1, Math.min(1, dy / d)) }; renderPet();
+  clearTimeout(petLookTimer); petLookTimer = setTimeout(() => { petLook = { x: 0, y: 0 }; renderPet(); }, 1600);
+}, { passive: true });
+// knipperen, en af en toe even rondkijken
+setInterval(() => { [$("petMini"), $("petBig")].forEach((h) => { h.classList.add("blink"); setTimeout(() => h.classList.remove("blink"), 170); }); }, 4300);
+setInterval(() => {
+  if (!me || !petReady || petOverride || document.hidden || petLook.x || petLook.y) return;
+  petLook = { x: Math.random() * 2 - 1, y: Math.random() * 0.8 - 0.4 }; renderPet();
+  clearTimeout(petLookTimer); petLookTimer = setTimeout(() => { petLook = { x: 0, y: 0 }; renderPet(); }, 1100);
+}, 9000);
+$("petRename").onclick = () => { $("petNameForm").hidden = !$("petNameForm").hidden; if (!$("petNameForm").hidden) { $("petNameIn").value = pet.name; try { $("petNameIn").focus(); } catch {} } };
+$("petNameForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const n = $("petNameIn").value.trim(); if (!n) return;
+  const { error } = await sb.rpc("set_pet_name", { p_name: n });
+  if (error) return toast(T("Opslaan lukte niet"), T("Controleer je internet."));
+  pet.name = n; $("petNameForm").hidden = true; renderPet(); petReact("blij", T("Wat een mooie naam!"));
+};
+
 /* ---------- Okiduo delen met vrienden ---------- */
 async function shareOkiduo() {
   $("menu").hidden = true;
@@ -451,6 +550,7 @@ function setView(v) {
   for (const [t, name] of [["Cal", "cal"], ["Req", "req"], ["Wij", "wij"]]) { $("tab" + t).setAttribute("aria-selected", v === name); $("view" + t).hidden = v !== name; }
   $("viewAdmin").hidden = v !== "admin";
   if (me) $("fab").hidden = v === "wij" || v === "admin";
+  if (me) { $("petMini").hidden = v !== "cal" && v !== "req"; if ($("petMini").hidden) $("petSay").hidden = true; }
   render();
   if (v === "admin") loadTips();
 }
@@ -692,6 +792,7 @@ async function decide(id, status) {
   if (error) return toast(T("Dat lukte niet"), errText(error, T("Controleer je internet en probeer het opnieuw.")));
   notify(id, "decided");
   toast(status === "approved" ? T("Staat in de agenda") : T("Afgewezen"), oName() + T(" krijgt een seintje."));
+  if (status === "approved") petReact("blij", T("Jaaa, een date!")); else petReact("sip", T("Oh… volgende keer dan."));
   loadEvents();
 }
 async function resolveChange(id, accept) {
@@ -845,6 +946,7 @@ function openAdd(from) {
   fillForm(from);
   form = { who: from ? from.who : "samen", emoji: from ? from.emoji : EMOJI[0], reofferId: from ? from.id : null, editEv: null };
   syncForm(); $("addScrim").hidden = false; setTimeout(() => { try { $("fTitle").focus(); } catch {} }, 60);
+  petReact("nieuwsgierig", "", 4000);
 }
 function openEdit(e) {
   confirmDel = null;
@@ -945,6 +1047,7 @@ $("addForm").onsubmit = async (e) => {
       if (form.ideaId) { await sb.from("ideas").update({ used_at: new Date().toISOString() }).eq("id", form.ideaId); loadWij(); }
       if (!fields.private && data) notify(data.id, "new");
       closeAdd();
+      petReact(needs ? "blij" : "giechel", needs ? T("Spannend! Nu maar hopen op een ja.") : "");
       if (needs) toast(T("Verstuurd naar ") + oName(), T("Het staat in de agenda zodra ") + oName() + T(" ja zegt."));
       else toast(times > 1 ? T("Staat ") + times + T(" keer in de agenda") : T("Staat in de agenda"), fields.private ? T("Alleen jij ziet dit.") : oName() + T(" krijgt een seintje."));
     }
@@ -1186,10 +1289,11 @@ async function sendLove() {
   const { error } = await sb.from("pings").insert({ from_slot: me });
   if (error) return toast(T("Versturen lukte niet"), T("Controleer je internet."));
   notify(null, "love");
+  petReact("kusje", T("Die komt aan!"));
   toast(LOOKS[look].Thing + T(" verstuurd naar ") + oName() + " " + LOOKS[look].emoji, "");
 }
 function receiveLove(from, count) {
-  burst(18);
+  burst(18); petReact("blij", T("Aww!"));
   const L = LOOKS[look];
   from = nm(from);
   toast(count > 1 ? from + T(" dacht ") + count + T("× aan je ") + L.emoji : from + T(" denkt aan je ") + L.emoji, count > 1 ? T("Terwijl de app dicht was.") : "", [["primary", L.Thing + T(" terug"), () => sendLove()]], 8000);
@@ -1219,7 +1323,7 @@ async function loadTips() {
   if (!me) return;
   const [t, c, s, sc, sm] = await Promise.all([
     sb.from("tips").select("*").order("created_at", { ascending: false }),
-    sb.from("couples").select("city,prefs,nudges").maybeSingle(),
+    sb.from("couples").select("city,prefs,nudges,pet_name,pet_xp,pet_fed_p1,pet_fed_p2").maybeSingle(),
     isAdmin ? sb.from("tip_stats").select("*") : Promise.resolve({ data: [] }),
     sb.rpc("ok_tip_scores"),
     isAdmin ? sb.rpc("ok_admin_summary") : Promise.resolve({ data: null }),
@@ -1227,6 +1331,7 @@ async function loadTips() {
   if (!t.error) tips = t.data || [];
   // Engelstalige gebruikers zien de Engelse tekst waar die er is (de beheerder ziet altijd het origineel)
   if (LANG === "en" && !isAdmin) tips.forEach((x) => { if (x.title_en) x.title = x.title_en; if (x.description_en) x.description = x.description_en; });
+  if (!c.error && c.data) { pet = { name: c.data.pet_name || "", xp: c.data.pet_xp || 0, fed: { p1: c.data.pet_fed_p1, p2: c.data.pet_fed_p2 } }; petArrived(); }
   if (!c.error) { city = c.data ? c.data.city : null; prefs = (c.data && c.data.prefs) || []; if (document.activeElement !== $("nudgeChk")) $("nudgeChk").checked = !c.data || c.data.nudges !== false; }
   if (!s.error) tipStats = s.data || [];
   if (!sc.error && Array.isArray(sc.data)) { tipScore = {}; sc.data.forEach((r) => { tipScore[r.tip_id] = r.score; }); }
