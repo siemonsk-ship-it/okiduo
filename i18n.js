@@ -1,5 +1,7 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+"Meer…": "More…",
+"Minder": "Less",
 " hapje tot de volgende groei": " bite until the next growth",
 "Jullie hartje": "Your little heart",
 "Jullie ei": "Your egg",

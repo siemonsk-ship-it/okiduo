@@ -1,6 +1,6 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=20";
-import { petSvg } from "./pet.js?v=20";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=21";
+import { petSvg } from "./pet.js?v=21";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -819,7 +819,28 @@ async function remove(id) {
 
 /* ---------- add / edit sheet ---------- */
 const emoBox = $("fEmo");
-EMOJI.forEach((x) => { const b = el("button", null, x); b.type = "button"; b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-label", T("Plaatje ") + x); b.onclick = () => { form.emoji = x; syncForm(); }; emoBox.appendChild(b); });
+// plaatjes: bovenaan wat jullie het vaakst gebruiken, de rest onder "Meer"
+const EMOJI_MORE = ["❤️", "💕", "😍", "🥰", "💋", "🌹", "💐", "🎁", "💍", "👶",
+  "🍕", "🍣", "🍔", "🌮", "🥗", "🍜", "🧀", "🍰", "🍦", "🍫", "🥐", "🍳", "🍺", "🍸", "🥂", "🫖",
+  "🎭", "🎵", "🎤", "🎸", "🎨", "📚", "🎲", "🎮", "🧩", "🎳", "🎟️", "📸",
+  "⚽", "🏋️", "🚴", "🏊", "🧘", "⛷️", "🎾", "🧗", "⛳", "💃", "🥾",
+  "🏖️", "⛰️", "🌳", "🌅", "⛺", "🚗", "🚆", "🚲", "⛵", "🧳", "🗺️", "🏨", "🎡", "🎄", "🎃", "🎆",
+  "💼", "💻", "📞", "🏫", "🎓", "📝", "💰", "🏦",
+  "🩺", "🦷", "💊", "💇", "💅", "🛁", "😴",
+  "🧹", "🧺", "🔧", "📦", "🛠️", "🪴", "🐶", "🐱", "👪", "👵", "👯", "🤝", "⭐", "❗", "🔔"];
+let emoOpen = false;
+function renderEmo() {
+  const count = {}; events.forEach((e) => { if (e.emoji) count[e.emoji] = (count[e.emoji] || 0) + 1; });
+  const used = Object.keys(count).sort((a, b) => count[b] - count[a]);
+  let top = [...new Set([...used, ...EMOJI])].slice(0, 8);
+  if (form.emoji && !top.includes(form.emoji)) top = [form.emoji, ...top.slice(0, 7)];
+  const mk = (x) => { const b = el("button", null, x); b.type = "button"; b.setAttribute("aria-pressed", x === form.emoji); b.setAttribute("aria-label", T("Plaatje ") + x); b.onclick = () => { form.emoji = x; emoOpen = false; syncForm(); }; return b; };
+  emoBox.textContent = "";
+  top.forEach((x) => emoBox.appendChild(mk(x)));
+  const t = el("button", "emomore", emoOpen ? T("Minder") : T("Meer…")); t.type = "button"; t.setAttribute("aria-expanded", emoOpen);
+  t.onclick = () => { emoOpen = !emoOpen; renderEmo(); }; emoBox.appendChild(t);
+  if (emoOpen) { const g = el("div", "emogrid"); [...new Set([...EMOJI, ...used, ...EMOJI_MORE])].filter((x) => !top.includes(x)).forEach((x) => g.appendChild(mk(x))); emoBox.appendChild(g); }
+}
 $("fWho").querySelectorAll("button").forEach((b) => (b.onclick = () => { form.who = b.dataset.v; syncForm(); }));
 $("fPrivate").onchange = () => syncForm();
 [2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 26, 52].forEach((n) => { const o = el("option", null, n + "×"); o.value = n; $("fRepCount").appendChild(o); });
@@ -912,7 +933,7 @@ function syncForm() {
   $("repCountWrap").hidden = !$("fRepeat").value;
   $("privRow").hidden = form.who !== me; if (form.who !== me) $("fPrivate").checked = false;
   const priv = $("fPrivate").checked;
-  emoBox.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.textContent === form.emoji));
+  renderEmo();
   $("timeRow").hidden = $("fAllDay").checked;
   if ($("fAllDay").checked) closePicker();
   syncTimes();
@@ -934,6 +955,7 @@ function syncForm() {
   $("sendBtn").textContent = needs ? T("Voorstellen") : T("Toevoegen");
 }
 function fillForm(from) {
+  emoOpen = false;
   $("addForm").reset(); $("formErr").hidden = true;
   $("fDate").value = from ? from.date : sel;
   $("fEndDate").value = from && from.end_date ? from.end_date : $("fDate").value;
