@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=17";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=18";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -536,7 +536,7 @@ function card(e) {
   c.appendChild(el("div", "emo", e.emoji || "💛"));
   const b = el("div", "body");
   b.appendChild(el("div", "t", e.title));
-  const m = el("div", "meta", timeText(e)); m.appendChild(el("span", "chip c-" + (e.who || "samen"), WHO_LABEL[e.who] || T("Samen"))); b.appendChild(m);
+  const m = el("div", "meta", timeText(e)); m.appendChild(el("span", "chip c-" + (e.who || "samen"), WHO_LABEL[e.who] || T("Samen"))); if (e.private) { const lk = el("span", "lock", "🔒"); lk.title = T("Alleen jij ziet dit."); m.appendChild(lk); } b.appendChild(m);
   if (e.note) b.appendChild(el("div", "txt", e.note));
   c.appendChild(b); return c;
 }
@@ -695,6 +695,7 @@ async function remove(id) {
 const emoBox = $("fEmo");
 EMOJI.forEach((x) => { const b = el("button", null, x); b.type = "button"; b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-label", T("Plaatje ") + x); b.onclick = () => { form.emoji = x; syncForm(); }; emoBox.appendChild(b); });
 $("fWho").querySelectorAll("button").forEach((b) => (b.onclick = () => { form.who = b.dataset.v; syncForm(); }));
+$("fPrivate").onchange = () => syncForm();
 $("fAllDay").onchange = syncForm;
 /* ---------- eigen datumkiezer met puntjes, plus "wat staat er al" ---------- */
 let dpField = null, dpMonth = null;
@@ -778,6 +779,9 @@ $("dpNext").onclick = () => { dpMonth = new Date(dpMonth.getFullYear(), dpMonth.
 const editNeedsApproval = () => form.editEv && form.editEv.status === "approved" && (form.editEv.who === "samen" || form.who === "samen");
 function syncForm() {
   $("fWho").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === form.who));
+  // verbergen voor de ander kan alleen bij iets van jezelf
+  $("privRow").hidden = form.who !== me; if (form.who !== me) $("fPrivate").checked = false;
+  const priv = $("fPrivate").checked;
   emoBox.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.textContent === form.emoji));
   $("timeRow").hidden = $("fAllDay").checked;
   if ($("fAllDay").checked) closePicker();
@@ -796,14 +800,14 @@ function syncForm() {
   }
   $("addH").textContent = T("Nieuwe afspraak"); $("addHint").hidden = false;
   const needs = form.who === "samen";
-  $("addHint").textContent = needs ? T("Iets voor jullie samen: komt in de agenda zodra ") + oName() + T(" hem goedkeurt.") : T("Alleen voor ") + WHO_LABEL[form.who] + T(": komt meteen in de agenda.");
+  $("addHint").textContent = needs ? T("Iets voor jullie samen: komt in de agenda zodra ") + oName() + T(" hem goedkeurt.") : priv ? T("Alleen jij ziet dit. ") + oName() + T(" ziet het niet en krijgt geen melding.") : T("Alleen voor ") + WHO_LABEL[form.who] + T(": komt meteen in de agenda.");
   $("sendBtn").textContent = needs ? T("Voorstellen") : T("Toevoegen");
 }
 function fillForm(from) {
   $("addForm").reset(); $("formErr").hidden = true;
   $("fDate").value = from ? from.date : sel;
   $("fEndDate").value = from && from.end_date ? from.end_date : $("fDate").value;
-  if (from) { $("fTitle").value = from.title; $("fNote").value = from.note || ""; $("fAllDay").checked = !!from.all_day; }
+  if (from) { $("fTitle").value = from.title; $("fNote").value = from.note || ""; $("fAllDay").checked = !!from.all_day; $("fPrivate").checked = !!from.private; }
   $("fStart").value = from && from.start_time ? from.start_time : "19:00";
   $("fEnd").value = from ? from.end_time || "" : "21:00";
   closePicker(); closeDatePicker();
@@ -886,26 +890,26 @@ $("addForm").onsubmit = async (e) => {
   if (endDate && endDate > addDays(date, 62)) return err(T("Een afspraak mag hooguit 2 maanden duren."));
   if (!allDay && !start) return err(T("Vul een begintijd in, of kies Hele dag."));
   if (!allDay && !endDate && end && end < start) return err(T("De eindtijd ligt voor de begintijd."));
-  const fields = { title, date, end_date: endDate, all_day: allDay, start_time: allDay ? "" : start, end_time: allDay ? "" : end || "", who: form.who, emoji: form.emoji, note: $("fNote").value.trim() };
+  const fields = { title, date, end_date: endDate, all_day: allDay, start_time: allDay ? "" : start, end_time: allDay ? "" : end || "", who: form.who, emoji: form.emoji, note: $("fNote").value.trim(), private: form.who === me && $("fPrivate").checked };
   $("sendBtn").disabled = true;
   try {
     if (form.editEv) {
       const id = form.editEv.id;
       const { data, error } = await sb.rpc("edit_plan", { p_id: id, p_fields: fields });
       if (error) return err(errText(error, T("Opslaan lukte niet. Controleer je internet.")));
-      notify(id, data === "requested" ? "change_request" : "changed");
+      if (!fields.private) notify(id, data === "requested" ? "change_request" : "changed");
       closeAdd();
-      toast(data === "requested" ? T("Wijziging verstuurd naar ") + oName() : T("Aangepast"), data === "requested" ? T("Tot ") + oName() + T(" ja zegt, blijft het zoals het was.") : oName() + T(" krijgt een seintje."));
+      toast(data === "requested" ? T("Wijziging verstuurd naar ") + oName() : T("Aangepast"), data === "requested" ? T("Tot ") + oName() + T(" ja zegt, blijft het zoals het was.") : fields.private ? T("Alleen jij ziet dit.") : oName() + T(" krijgt een seintje."));
     } else {
       const needs = form.who === "samen";
       const { data, error } = await sb.from("plans").insert({ ...fields, created_by: me, status: needs ? "pending" : "approved", ...(form.tipId ? { tip_id: form.tipId } : {}), ...(form.tip && form.tip.needs_booking ? { booked: false } : {}) }).select("id").single();
       if (error) return err(T("Opslaan lukte niet. Controleer je internet en probeer het opnieuw."));
       if (form.reofferId) await sb.from("plans").delete().eq("id", form.reofferId);
       if (form.ideaId) { await sb.from("ideas").update({ used_at: new Date().toISOString() }).eq("id", form.ideaId); loadWij(); }
-      notify(data.id, "new");
+      if (!fields.private) notify(data.id, "new");
       closeAdd();
       if (needs) toast(T("Verstuurd naar ") + oName(), T("Het staat in de agenda zodra ") + oName() + T(" ja zegt."));
-      else toast(T("Staat in de agenda"), oName() + T(" krijgt een seintje."));
+      else toast(T("Staat in de agenda"), fields.private ? T("Alleen jij ziet dit.") : oName() + T(" krijgt een seintje."));
     }
     sel = date; const d = parse(date); cur = new Date(d.getFullYear(), d.getMonth(), 1);
     await loadEvents();

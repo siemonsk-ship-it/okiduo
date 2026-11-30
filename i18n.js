@@ -1,5 +1,9 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+"🔒 Alleen voor mij zichtbaar": "🔒 Only visible to me",
+"Alleen jij ziet dit. ": "Only you can see this. ",
+" ziet het niet en krijgt geen melding.": " can't see it and won't be notified.",
+"Alleen jij ziet dit.": "Only you can see this.",
 "Stuur ons een seintje als er twee weken geen date gepland staat": "Nudge us when no date is planned for two weeks",
 "Wachtwoord vergeten?": "Forgot your password?",
 "Kies een nieuw wachtwoord": "Choose a new password",

@@ -432,3 +432,4 @@ a.mini{text-decoration:none;display:inline-block}
 .cell .ic{font-size:11px;line-height:1;flex:none}
 .cell .more{font-size:10px;font-weight:800;line-height:1;color:var(--muted);flex:none}
 .cell.sel .more{color:var(--accent-ink)}
+.ev .lock{font-size:12px;margin-left:6px}
