@@ -1,7 +1,7 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=38";
-import { petSvg } from "./pet.js?v=38";
-import { LOVE } from "./love.js?v=38";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=39";
+import { petSvg } from "./pet.js?v=39";
+import { LOVE } from "./love.js?v=39";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -1157,7 +1157,7 @@ function subscribe() {
     .on("postgres_changes", { event: "*", schema: "public", table: "couples" }, () => { clearTimeout(tipTimer); tipTimer = setTimeout(loadTips, 250); })
     .on("postgres_changes", { event: "*", schema: "public", table: "partners" }, () => { clearTimeout(partnerTimer); partnerTimer = setTimeout(refreshPartners, 400); })
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "pings" }, (p) => {
-      if (p.new && p.new.from_slot && p.new.from_slot !== me) { ls.set("ok-love-seen-" + uid, p.new.created_at); receiveLove(p.new.from_slot, 1); }
+      if (p.new && p.new.from_slot && p.new.from_slot !== me) { ls.set("ok-love-seen-" + uid, p.new.created_at); receiveLove(p.new.from_slot, 1, p.new.kind); }
     })
     .on("postgres_changes", { event: "*", schema: "public", table: "ext_events" }, () => { clearTimeout(extTimer); extTimer = setTimeout(loadExt, 600); })
     .subscribe();
@@ -1210,7 +1210,7 @@ function setView(v) {
   render();
   if (v === "admin") loadTips();
 }
-$("tabCal").onclick = () => setView("cal"); $("tabReq").onclick = () => setView("req"); $("tabWij").onclick = () => setView("wij");
+$("tabCal").onclick = () => setView("cal"); $("tabReq").onclick = () => setView("req"); $("tabWij").onclick = () => { loveShown = []; return (() => setView("wij"))(); };
 $("todayBtn").onclick = () => { const t = new Date(); cur = new Date(t.getFullYear(), t.getMonth(), 1); sel = ymd(t); renderCal(); };
 if (location.hash === "#verzoeken") setView("req");
 if (location.hash === "#wij") setView("wij");
@@ -1262,7 +1262,6 @@ function renderBadge() {
   try { if (navigator.setAppBadge) n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch {}
 }
 function renderCal() {
-  renderCountdown();
   $("monthTitle").textContent = fMonth.format(cur);
   const byDay = {}; [...approved(), ...extEvents].forEach((e) => daysOf(e).forEach((k) => { (byDay[k] = byDay[k] || []).push(e); }));
   const g = $("grid"); g.textContent = "";
@@ -1772,33 +1771,16 @@ async function loadWij(first) {
   if (first) {
     // hartjes die binnenkwamen terwijl de app dicht was
     const key = "ok-love-seen-" + uid; const since = ls.get(key);
-    const { data: pings } = await sb.from("pings").select("created_at").eq("from_slot", oSlot()).gt("created_at", since || new Date(Date.now() - 86400000).toISOString()).order("created_at");
-    if (pings && pings.length) { ls.set(key, pings[pings.length - 1].created_at); if (since) receiveLove(oSlot(), pings.length); }
+    const { data: pings } = await sb.from("pings").select("created_at,kind").eq("from_slot", oSlot()).gt("created_at", since || new Date(Date.now() - 86400000).toISOString()).order("created_at");
+    if (pings && pings.length) { ls.set(key, pings[pings.length - 1].created_at); if (since) receiveLove(oSlot(), pings.length, pings[pings.length - 1].kind); }
     else if (!since) ls.set(key, new Date().toISOString());
   }
 }
 
-function renderCountdown() {
-  const box = $("countdown"); if (!me) { box.hidden = true; return; }
-  const today = ymd(new Date()); const nowT = new Date().toTimeString().slice(0, 5);
-  const cands = [];
-  approved().filter((e) => e.who === "samen" && e.date >= today && !(e.date === today && !e.all_day && e.start_time && e.start_time < nowT))
-    .forEach((e) => cands.push({ date: e.date, emoji: e.emoji || "💛", title: e.title, time: e.all_day ? "" : e.start_time, go: () => goTo(e) }));
-  specialDays.forEach((x) => { const o = nextOcc(x, today); cands.push({ date: o, emoji: x.emoji, title: sdLabel(x, o), time: "", go: () => goTo({ date: o }) }); });
-  cands.sort((a, b) => a.date.localeCompare(b.date) || (a.time || "").localeCompare(b.time || ""));
-  const c = cands.find((x) => daysBetween(today, x.date) <= 60);
-  if (!c) { box.hidden = true; return; }
-  const n = daysBetween(today, c.date);
-  $("cdEmo").textContent = c.emoji;
-  $("cdTop").textContent = n === 0 ? T("Vandaag") + (c.time ? T(" om ") + c.time : "") : n === 1 ? T("Morgen") + (c.time ? T(" om ") + c.time : "") : T("Nog ") + n + T(" nachtjes tot");
-  $("cdMain").textContent = c.title;
-  $("cdNum").textContent = n >= 2 ? n : n === 1 ? "🌙" : "🎉";
-  box.onclick = c.go; box.hidden = false;
-}
-
 function renderWij() {
   if (!me) return;
-  $("loveSub").textContent = LOOKS[look].how + T(" en ") + oName() + T(" krijgt een berichtje op de telefoon.");
+  $("loveSub").textContent = T("Tik er een aan en ") + oName() + T(" krijgt het meteen.");
+  renderLove();
   const today = ymd(new Date());
   // onze dagen
   const L = $("sdList"); L.textContent = "";
@@ -1962,23 +1944,55 @@ function burst(n) {
     H.appendChild(h); setTimeout(() => h.remove(), 3200);
   }
 }
-async function sendLove() {
-  if (Date.now() < loveCooldown) return toast(LOOKS[look].Thing + T(" is al onderweg ") + LOOKS[look].emoji, T("Over een paar tellen kun je er weer een sturen."));
+// drie wisselende manieren om aan elkaar te denken; sleutels gelijk aan de meldingen op de server
+const LOVE_KINDS = [
+  ["hart", "💛", "Hartje", " denkt aan je 💛"], ["kus", "😘", "Kusje", " stuurt je een kus 😘"], ["knuffel", "🤗", "Knuffel", " geeft je een dikke knuffel 🤗"],
+  ["mis", "🥺", "Ik mis je", " mist je 🥺"], ["trots", "🌟", "Trots op je", " is trots op je 🌟"], ["succes", "🍀", "Succes vandaag", " wenst je succes vandaag 🍀", 6, 15],
+  ["zin", "🥰", "Zin in jou", " heeft zin om je te zien 🥰"], ["dank", "🙏", "Dankjewel", " zegt: dankjewel voor alles 🙏"], ["leuk", "😍", "Jij bent leuk", " vindt jou de leukste 😍"],
+  ["koffie", "☕", "Koffie?", " wil koffie met je drinken ☕", 7, 17], ["boks", "👊", "Boks", " geeft je een boks 👊"], ["lach", "😄", "Lach even", " hoopt dat je even lacht 😄"],
+  ["vanavond", "🍷", "Tot vanavond", " kijkt uit naar vanavond 🍷", 11, 19], ["slaap", "🌙", "Slaap lekker", " wenst je welterusten 🌙", 20, 28], ["morgen", "☀️", "Goedemorgen", " wenst je een mooie dag ☀️", 5, 11],
+  ["kunt", "💪", "Je kunt het", " gelooft in je 💪"], ["thuis", "🏡", "Zin in thuis", " heeft zin om thuis te komen 🏡", 14, 20], ["dans", "💃", "Dansje", " doet een dansje voor je 💃"],
+];
+let loveShown = [], loveCooldown2 = 0;
+function loveFits(k) { if (k[4] == null) return true; let hr = new Date().getHours(); if (hr < 4) hr += 24; return hr >= k[4] && hr < k[5]; }
+function lovePick(keep) {
+  // telkens drie andere; wat bij het moment van de dag past krijgt voorrang
+  const pool = LOVE_KINDS.filter((k) => loveFits(k) && !(keep || []).includes(k[0]));
+  const timed = pool.filter((k) => k[4] != null), rest = pool.filter((k) => k[4] == null);
+  const out = []; const take = (arr) => { if (arr.length) out.push(arr.splice(Math.floor(Math.random() * arr.length), 1)[0]); };
+  if (Math.random() < 0.7) take(timed);
+  while (out.length < 3 && rest.length) take(rest);
+  return out.map((k) => k[0]);
+}
+function renderLove(fresh) {
+  const R = $("loveRow"); if (!R || !me) return;
+  if (fresh || loveShown.length !== 3) loveShown = lovePick(fresh ? loveShown : []);
+  R.textContent = "";
+  loveShown.forEach((key) => {
+    const k = LOVE_KINDS.find((x) => x[0] === key); if (!k) return;
+    const b = el("button", "lovetile"); b.type = "button"; b.appendChild(el("span", "le", k[1])); b.appendChild(el("span", "ll", T(k[2])));
+    b.onclick = () => sendLove(k[0]);
+    R.appendChild(b);
+  });
+}
+async function sendLove(kind) {
+  const k = LOVE_KINDS.find((x) => x[0] === kind) || LOVE_KINDS[0];
+  if (Date.now() < loveCooldown) return toast(T("Er is er al een onderweg ") + k[1], T("Over een paar tellen kun je er weer een sturen."));
   loveCooldown = Date.now() + 8000;
   burst(10);
-  const { error } = await sb.from("pings").insert({ from_slot: me });
+  const { error } = await sb.from("pings").insert({ from_slot: me, kind: k[0] });
   if (error) return toast(T("Versturen lukte niet"), T("Controleer je internet."));
   notify(null, "love");
   petReact("kusje", T("Die komt aan!"));
-  toast(LOOKS[look].Thing + T(" verstuurd naar ") + oName() + " " + LOOKS[look].emoji, "");
+  toast(T(k[2]) + T(" verstuurd naar ") + oName() + " " + k[1], "");
+  renderLove(true); // daarna staan er drie nieuwe
 }
-function receiveLove(from, count) {
+function receiveLove(from, count, kind) {
   burst(18); petReact("blij", T("Aww!"));
-  const L = LOOKS[look];
+  const L = LOOKS[look], k = LOVE_KINDS.find((x) => x[0] === kind);
   from = nm(from);
-  toast(count > 1 ? from + T(" dacht ") + count + T("× aan je ") + L.emoji : from + T(" denkt aan je ") + L.emoji, count > 1 ? T("Terwijl de app dicht was.") : "", [["primary", L.Thing + T(" terug"), () => sendLove()]], 8000);
+  toast(count > 1 ? from + T(" dacht ") + count + T("× aan je ") + L.emoji : from + (k ? T(k[3]) : T(" denkt aan je ") + L.emoji), count > 1 ? T("Terwijl de app dicht was.") : "", [["primary", T("Stuur iets terug"), () => sendLove(k ? k[0] : "hart")]], 8000);
 }
-$("loveBtn").onclick = sendLove;
 $("brandHeart").addEventListener("click", () => { if (me) sendLove(); });
 
 /* ---------- tips in de buurt ---------- */

@@ -546,3 +546,18 @@ a.mini{text-decoration:none;display:inline-block}
 
 .wijfold summary h4{font-family:var(--f-display);font-weight:700}
 .wijfold summary{margin:0 2px}
+
+/* drie wisselende manieren om aan elkaar te denken */
+.lovebox{background:var(--surface);border-radius:22px;padding:14px 14px 16px;box-shadow:var(--shadow);margin-bottom:12px}
+.lovehead{display:flex;flex-direction:column;margin:0 2px 12px}
+.lovehead b{font-family:var(--f-display);font-size:20px;font-weight:700}
+.lovehead span{color:var(--muted);font-weight:600;font-size:13px}
+.loverow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lovetile{border:0;border-radius:18px;padding:12px 4px 10px;background:linear-gradient(150deg,var(--p2-soft),var(--samen-soft));display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;transition:transform .12s;animation:lovein .28s ease-out both}
+.lovetile:nth-child(2){background:linear-gradient(150deg,var(--samen-soft),var(--p1-soft,var(--surface-2)));animation-delay:.05s}
+.lovetile:nth-child(3){background:linear-gradient(150deg,var(--p1-soft,var(--surface-2)),var(--p2-soft));animation-delay:.1s}
+.lovetile:active{transform:scale(.93)}
+.lovetile .le{font-size:34px;line-height:1}
+.lovetile .ll{font-size:12.5px;font-weight:800;color:var(--ink);text-align:center;line-height:1.15;overflow-wrap:anywhere}
+@keyframes lovein{from{opacity:0;transform:translateY(6px) scale(.94)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.lovetile{animation:none}}
