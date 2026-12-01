@@ -515,3 +515,8 @@ a.mini{text-decoration:none;display:inline-block}
 .labchips{display:flex;flex-wrap:wrap;gap:6px} .labchips .prefchip:disabled{opacity:.55} .labchips .prefchip[aria-pressed="true"]:disabled{opacity:1}
 .labprop{display:flex;gap:12px;align-items:center;padding:4px 0 14px} .labprev{width:84px;height:84px;flex:none} .labprev svg{width:100%;height:100%;overflow:visible}
 .labtxt{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:14px} .labbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+
+/* gekoppelde agenda */
+.ev.extev{opacity:.82;border-style:dashed}
+#gcalWrap{margin:12px 0}
+#gcalBox{padding-bottom:12px}

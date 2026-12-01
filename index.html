@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Archivo:wght@400;600;700;800&family=Outfit:wght@600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=31">
+<link rel="stylesheet" href="styles.css?v=32">
 </head>
 <body>
 
@@ -128,6 +128,11 @@
     <button class="mini" id="installLater" type="button">Later</button>
     <button class="btn primary" id="installCardBtn" type="button">Installeren</button>
   </div>
+  <div class="pushcard" id="gcalCard" hidden>
+    <div class="txt">Koppel je Google Agenda, dan ziet Okiduo wanneer je al iets hebt.</div>
+    <button class="mini" id="gcalLater" type="button">Later</button>
+    <button class="btn primary" id="gcalCardBtn" type="button">Koppelen</button>
+  </div>
   <div class="pushcard" id="inviteCard" hidden>
     <div class="txt">Je partner doet nog niet mee.</div>
     <button class="btn primary" id="inviteBtn" type="button">Uitnodigen</button>
@@ -196,6 +201,7 @@
       <button class="btn primary" type="submit">Erbij</button>
     </form>
     <div class="list" id="ideaList"></div>
+    <details class="petlab" id="gcalWrap"><summary>Je eigen agenda koppelen</summary><div id="gcalBox"></div></details>
     <label class="check nudge"><input type="checkbox" id="nudgeChk" checked> Stuur ons een seintje als er twee weken geen date gepland staat</label>
     <div class="sharerow"><span>Ken je een stel dat dit ook leuk vindt?</span><button class="mini" id="wijShare" type="button">Delen</button></div>
   </section>
@@ -395,6 +401,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=31"></script>
+<script type="module" src="app.js?v=32"></script>
 </body>
 </html>

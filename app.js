@@ -1,7 +1,7 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=31";
-import { petSvg } from "./pet.js?v=31";
-import { LOVE } from "./love.js?v=31";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=32";
+import { petSvg } from "./pet.js?v=32";
+import { LOVE } from "./love.js?v=32";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -43,7 +43,7 @@ const ls = {
 
 let me = null;          // "p1" of "p2"
 let uid = null, coupleCode = "";
-let events = [];
+let events = [], extEvents = [];
 let loaded = false;
 const now = new Date();
 let cur = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -273,7 +273,7 @@ async function refreshPartners() {
 }
 async function startApp(session) {
   if (!session) {
-    me = null; uid = null; loaded = false; events = []; NAME.p1 = ""; NAME.p2 = "";
+    me = null; uid = null; loaded = false; events = []; extEvents = []; NAME.p1 = ""; NAME.p2 = "";
     if (channel) { sb.removeChannel(channel); channel = null; }
     // nieuwe bezoekers zien eerst de welkom-pagina; wie hier al eens inlogde of een uitnodiging heeft niet
     showView(joinCode || ls.get("ok-known") || $("landView").dataset.skip ? "login" : "land");
@@ -298,6 +298,7 @@ async function startApp(session) {
   showView("app"); $("fab").hidden = view === "wij" || view === "admin";
   render();
   await loadEvents();
+  loadExt();
   subscribe();
   refreshPushCard(); syncInstall();
   if (!ls.get("ok-tour-" + uid)) startTour();
@@ -566,7 +567,7 @@ const EVE_IDEAS = [["Samen koken", "🍝"], ["Filmavond met dekentje", "🎬"], 
 const DAY_IDEAS = [["Dagje uit", "🚗"], ["Lange wandeling met lunch", "🥾"], ["Museum en koffie", "🖼️"], ["Uitgebreid ontbijten", "🥐"], ["Fietstocht", "🚲"], ["Markt en samen koken", "🧺"], ["Stad ontdekken waar je nog nooit was", "🗺️"], ["Sauna", "🧖"], ["Picknick, binnen of buiten", "🧀"], ["Dagje strand of bos", "🌲"]];
 function petFreeSlots() {
   const out = [], t = ymd(new Date()), busy = {};
-  events.filter((e) => e.status !== "declined").forEach((e) => daysOf(e).forEach((k) => { (busy[k] = busy[k] || []).push(e); }));
+  [...events.filter((e) => e.status !== "declined"), ...extEvents].forEach((e) => daysOf(e).forEach((k) => { (busy[k] = busy[k] || []).push(e); }));
   for (let i = 1; i <= 21 && out.length < 6; i++) {
     const k = addDays(t, i), wd = parse(k).getDay(), list = busy[k] || [];
     if (specialOn(k).length) continue;
@@ -661,6 +662,7 @@ function petLife() {
     const soon = events.some((e) => e.who === "samen" && e.status !== "declined" && e.date >= ymd(new Date()) && e.date <= addDays(ymd(new Date()), 14));
     const asks = []; if (on("ideeen")) { asks.push(petAskIdea, petAskFree, petAskFree); if (!soon) asks.push(petAskPlan, petAskFree, petAskFree); }
     if (sinceDays(pet.fed[me]) > 0.8) asks.push(petAskHeart);
+    if (gcalStale()) asks.push(petAskGcal, petAskGcal, petAskGcal);
     if (on("beurt") && petTurn()) asks.push(petAskTurn, petAskTurn); if (on("jezelf") && !petMeSoon()) asks.push(petAskMe, petAskMe);
     if (asks.length && Math.random() < (en === "druk" ? 0.7 : 0.45)) { petLastAsk = Date.now(); return pick(asks)(); }
   }
@@ -804,6 +806,105 @@ setInterval(() => {
   if (on("spreuk") && Math.random() < 0.35) return petSay(loveText(Math.floor(Math.random() * loveLines().length)));
   if (Math.random() < 0.5) petSay(pick([T("Tik eens op mij."), T("Ik zag dat."), T("…ladida…"), T("Is het al tijd voor een date?"), T("Je kunt me ook verslepen. Voorzichtig."), T("Ik denk aan jullie. De hele dag eigenlijk.")]));
 }, 45000);
+/* ---------- eigen agenda koppelen (Google, alleen lezen) ---------- */
+const GCAL_CLIENT = "658672201207-h1aa19ftvb54fcqgauqjvl8vq0cnfr5n.apps.googleusercontent.com";
+const GCAL_SCOPE = "https://www.googleapis.com/auth/calendar.readonly";
+const gcalOn = () => ls.get("ok-gcal-" + uid) === "1";
+const gcalMode = () => ls.get("ok-gcal-mode-" + uid) || "titel";
+async function loadExt() {
+  if (!me) return;
+  const { data, error } = await sb.from("ext_events").select("*");
+  if (error) return;
+  extEvents = (data || []).map((x) => ({ ...x, id: "x" + x.id, ext: true, who: x.slot, created_by: x.slot, status: "approved", emoji: "📅", note: "" }));
+  renderCal(); renderGcal();
+}
+function gcalScript() {
+  return new Promise((ok, no) => {
+    if (window.google && google.accounts && google.accounts.oauth2) return ok();
+    const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true;
+    s.onload = () => ok(); s.onerror = () => no(new Error("script")); document.head.appendChild(s);
+  });
+}
+const two = (n) => String(n).padStart(2, "0");
+function gcalMap(items) {
+  const busyOnly = gcalMode() === "bezet", out = [];
+  (items || []).forEach((it) => {
+    if (!it || it.status === "cancelled" || !it.start) return;
+    // wie zelf heeft afgezegd, is niet bezet
+    if ((it.attendees || []).some((a) => a.self && a.responseStatus === "declined")) return;
+    const title = busyOnly || it.visibility === "private" ? T("Bezet") : (it.summary || T("Bezet"));
+    if (it.start.date) {
+      const end = it.end && it.end.date ? addDays(it.end.date, -1) : it.start.date;
+      out.push({ id: it.id, title, date: it.start.date, end_date: end > it.start.date ? end : "", all_day: true, start_time: "", end_time: "" });
+    } else if (it.start.dateTime) {
+      const a = new Date(it.start.dateTime), b = it.end && it.end.dateTime ? new Date(it.end.dateTime) : null;
+      const d = ymd(a), e = b ? ymd(b) : d;
+      out.push({ id: it.id, title, date: d, end_date: e > d ? e : "", all_day: false, start_time: two(a.getHours()) + ":" + two(a.getMinutes()), end_time: b ? two(b.getHours()) + ":" + two(b.getMinutes()) : "" });
+    }
+  });
+  return out.slice(0, 500);
+}
+let gcalBusy = false;
+async function gcalSync() {
+  if (gcalBusy) return; gcalBusy = true; renderGcal();
+  const done = (title, sub) => { gcalBusy = false; renderGcal(); if (title) toast(title, sub || ""); };
+  try { await withTimeout(gcalScript(), 12000, "script"); } catch { return done(T("Google is niet bereikbaar"), T("Controleer je internet en probeer het opnieuw.")); }
+  const client = google.accounts.oauth2.initTokenClient({
+    client_id: GCAL_CLIENT, scope: GCAL_SCOPE,
+    error_callback: () => done(T("Koppelen is gestopt"), T("Het venster van Google is gesloten of geblokkeerd.")),
+    callback: async (tok) => {
+      if (!tok || !tok.access_token) return done(T("Koppelen is niet gelukt"), T("Google gaf geen toestemming."));
+      try {
+        const from = new Date(); from.setHours(0, 0, 0, 0); const to = new Date(from); to.setDate(to.getDate() + 90);
+        const u = "https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=500&timeMin=" + encodeURIComponent(from.toISOString()) + "&timeMax=" + encodeURIComponent(to.toISOString());
+        const r = await fetch(u, { headers: { Authorization: "Bearer " + tok.access_token } });
+        if (!r.ok) throw new Error("api " + r.status);
+        const list = gcalMap((await r.json()).items);
+        const { error } = await sb.rpc("ok_ext_sync", { p_events: list });
+        if (error) throw error;
+        ls.set("ok-gcal-" + uid, "1"); ls.set("ok-gcal-at-" + uid, String(Date.now()));
+        await loadExt();
+        done(T("Je Google Agenda is bijgewerkt"), list.length + T(" afspraken voor de komende 3 maanden."));
+        petReact("blij", T("Zo, nu weet ik wanneer je echt niet kunt."), 4000);
+      } catch { done(T("Bijwerken is niet gelukt"), T("Probeer het straks opnieuw.")); }
+    },
+  });
+  client.requestAccessToken({ prompt: "" });
+}
+async function gcalUnlink() {
+  const { error } = await sb.rpc("ok_ext_sync", { p_events: [] });
+  if (error) return toast(T("Dat lukte niet"), T("Controleer je internet."));
+  ls.set("ok-gcal-" + uid, ""); ls.set("ok-gcal-at-" + uid, "");
+  await loadExt(); toast(T("Ontkoppeld"), T("Je Google-afspraken zijn uit Okiduo gehaald."));
+}
+const gcalStale = () => gcalOn() && Date.now() - Number(ls.get("ok-gcal-at-" + uid) || 0) > 20 * 3600000;
+function petAskGcal() {
+  petTalk("nieuwsgierig", T("Je Google Agenda is van gisteren. Zal ik hem even bijwerken?"), [[T("Ja, doe maar"), () => { petClose(); gcalSync(); }], [T("Nu niet"), petClose]]);
+}
+function renderGcal() {
+  const B = $("gcalBox"); if (!B || !me) return; B.textContent = "";
+  const mine = extEvents.filter((e) => e.slot === me).length, at = Number(ls.get("ok-gcal-at-" + uid) || 0);
+  const linked = gcalOn() || mine > 0;
+  B.appendChild(el("p", "labhint", linked
+    ? mine + T(" afspraken uit je Google Agenda staan in Okiduo.") + (at ? " " + T("Laatst bijgewerkt: ") + new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(at)) + "." : "")
+    : T("Laat Okiduo zien wanneer je al iets hebt. We lezen alleen je afspraken van de komende 3 maanden en veranderen niets in je Google Agenda.")));
+  const f = el("div", "labrow"); f.appendChild(el("span", "lablbl", T("Wat ziet ") + (NAME[oSlot()] ? nm(oSlot()) : T("je partner")) + "?"));
+  const row = el("div", "labchips");
+  [["titel", T("Titel en tijd")], ["bezet", T("Alleen dat ik bezet ben")]].forEach(([v, name]) => {
+    const b = el("button", "prefchip", name); b.type = "button"; b.setAttribute("aria-pressed", gcalMode() === v);
+    b.onclick = () => { ls.set("ok-gcal-mode-" + uid, v); renderGcal(); if (linked) toast(T("Geldt vanaf de volgende keer bijwerken"), ""); };
+    row.appendChild(b);
+  });
+  f.appendChild(row); B.appendChild(f);
+  const btns = el("div", "labbtns");
+  const go = el("button", "btn primary small", gcalBusy ? T("Bezig…") : linked ? T("Nu bijwerken") : T("Koppel Google Agenda")); go.type = "button"; go.disabled = gcalBusy; go.onclick = gcalSync; btns.appendChild(go);
+  if (linked) { const u = el("button", "btn small", T("Ontkoppelen")); u.type = "button"; u.onclick = gcalUnlink; btns.appendChild(u); }
+  B.appendChild(btns);
+  $("gcalCard").hidden = !(view === "cal" && !linked && !ls.get("ok-gcal-later-" + uid) && petStage() !== "ei" && $("installCard").hidden && $("inviteCard").hidden);
+}
+$("gcalLater").onclick = () => { ls.set("ok-gcal-later-" + uid, "1"); renderGcal(); };
+$("gcalCardBtn").onclick = gcalSync;
+
 /* ---------- Bumpy samen vormgeven: om de beurt één aanpassing, de ander keurt goed ---------- */
 const PET_OPTS = {
   kleur: ["Kleur", { duo: "Jullie twee kleuren", rood: "Rood", roze: "Roze", goud: "Goud", mint: "Mint", paars: "Paars" }, "duo"],
@@ -952,7 +1053,7 @@ async function loadEvents() {
   events = data || []; loaded = true;
   render(); processNotices();
 }
-let reloadTimer = null, wijTimer = null, tipTimer = null, partnerTimer = null;
+let reloadTimer = null, wijTimer = null, tipTimer = null, partnerTimer = null, extTimer = null;
 function subscribe() {
   if (channel) return;
   channel = sb.channel("okiduo-live")
@@ -967,6 +1068,7 @@ function subscribe() {
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "pings" }, (p) => {
       if (p.new && p.new.from_slot && p.new.from_slot !== me) { ls.set("ok-love-seen-" + uid, p.new.created_at); receiveLove(p.new.from_slot, 1); }
     })
+    .on("postgres_changes", { event: "*", schema: "public", table: "ext_events" }, () => { clearTimeout(extTimer); extTimer = setTimeout(loadExt, 600); })
     .subscribe();
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && me) { loadEvents(); if (!NAME[oSlot()]) refreshPartners(); } });
@@ -1051,7 +1153,7 @@ $("nextBtn").onclick = () => shiftMonth(1);
 /* ---------- rendering ---------- */
 const approved = () => events.filter((e) => e.status === "approved");
 const changeForMe = () => events.filter((e) => e.change && e.change_by !== me);
-function render() { if (!me) return; renderCal(); renderReq(); renderWij(); renderTips(); renderAdmin(); renderBadge(); }
+function render() { if (!me) return; renderCal(); renderReq(); renderWij(); renderTips(); renderAdmin(); renderBadge(); renderGcal(); }
 /* herhaalafspraken: losse afspraken met dezelfde reeks; bij Verzoeken telt een reeks als één voorstel */
 function seriesHeads(list) { const seen = new Set(); return list.filter((e) => { if (!e.series_id) return true; if (seen.has(e.series_id)) return false; seen.add(e.series_id); return true; }); }
 const seriesCount = (list, e) => (e.series_id ? list.filter((x) => x.series_id === e.series_id).length : 1);
@@ -1071,7 +1173,7 @@ function renderBadge() {
 function renderCal() {
   renderCountdown();
   $("monthTitle").textContent = fMonth.format(cur);
-  const byDay = {}; approved().forEach((e) => daysOf(e).forEach((k) => { (byDay[k] = byDay[k] || []).push(e); }));
+  const byDay = {}; [...approved(), ...extEvents].forEach((e) => daysOf(e).forEach((k) => { (byDay[k] = byDay[k] || []).push(e); }));
   const g = $("grid"); g.textContent = "";
   const off = (cur.getDay() + 6) % 7; const start = new Date(cur.getFullYear(), cur.getMonth(), 1 - off);
   const today = ymd(new Date());
@@ -1139,6 +1241,7 @@ function renderDay(list) {
   if (!list.length) { if (!specialOn(sel).length && !milestonesOn(sel).length) L.appendChild(el("div", "empty", T("Nog niks gepland. Tik op + om iets toe te voegen."))); return; }
   list.forEach((e) => {
     const c = card(e); const body = c.querySelector(".body");
+    if (e.ext) { c.classList.add("extev"); body.querySelector(".meta").appendChild(el("span", "lock", T("uit Google Agenda"))); L.appendChild(c); return; }
     if (spans(e)) {
       const all = daysOf(e); const idx = all.indexOf(sel) + 1;
       body.querySelector(".meta").insertBefore(document.createTextNode(T("Dag ") + idx + T(" van ") + all.length + " · "), body.querySelector(".meta").firstChild);
@@ -1816,7 +1919,7 @@ async function loadTips() {
   if (!t.error) tips = t.data || [];
   // Engelstalige gebruikers zien de Engelse tekst waar die er is (de beheerder ziet altijd het origineel)
   if (LANG === "en" && !isAdmin) tips.forEach((x) => { if (x.title_en) x.title = x.title_en; if (x.description_en) x.description = x.description_en; });
-  if (!c.error && c.data) { pet = { name: c.data.pet_name || "", xp: c.data.pet_xp || 0, fed: { p1: c.data.pet_fed_p1, p2: c.data.pet_fed_p2 } }; petStyle = c.data.pet_style || {}; petProposal = c.data.pet_proposal || null; petTurnSlot = c.data.pet_turn && c.data.pet_turn_at && Date.now() - new Date(c.data.pet_turn_at).getTime() < 3 * 86400000 ? c.data.pet_turn : null; petArrived(); renderPetLab(); petProposalAsk(); }
+  if (!c.error && c.data) { pet = { name: c.data.pet_name || "", xp: c.data.pet_xp || 0, fed: { p1: c.data.pet_fed_p1, p2: c.data.pet_fed_p2 } }; petStyle = c.data.pet_style || {}; petProposal = c.data.pet_proposal || null; petTurnSlot = c.data.pet_turn && c.data.pet_turn_at && Date.now() - new Date(c.data.pet_turn_at).getTime() < 3 * 86400000 ? c.data.pet_turn : null; petArrived(); renderPetLab(); petProposalAsk(); renderGcal(); }
   if (!c.error) { city = c.data ? c.data.city : null; prefs = (c.data && c.data.prefs) || []; if (document.activeElement !== $("nudgeChk")) $("nudgeChk").checked = !c.data || c.data.nudges !== false; }
   if (!s.error) tipStats = s.data || [];
   if (!sc.error && Array.isArray(sc.data)) { tipScore = {}; sc.data.forEach((r) => { tipScore[r.tip_id] = r.score; }); }
