@@ -504,3 +504,14 @@ a.mini{text-decoration:none;display:inline-block}
 /* Bumpy botst */
 .petmini.bonk,.petbig.bonk{animation:petbonk .9s cubic-bezier(.3,1.6,.5,1)}
 @keyframes petbonk{0%{transform:scale(.62,1.25)}22%{transform:scale(1.22,.8) translateY(4px)}45%{transform:scale(.9,1.1) translateY(-12px) rotate(-7deg)}68%{transform:scale(1.06,.95) rotate(5deg)}100%{transform:none}}
+
+/* Bumpy samen vormgeven */
+.petlab{background:var(--surface);border-radius:18px;box-shadow:var(--shadow);margin:-4px 0 12px;padding:0 14px}
+.petlab summary{cursor:pointer;font-weight:800;padding:12px 0;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.petlab summary::-webkit-details-marker{display:none}
+.petlab summary::after{content:"＋";color:var(--muted)} .petlab[open] summary::after{content:"－"}
+.petlab .labhint{font-size:13px;color:var(--muted);margin:0 0 10px;line-height:1.35}
+.labrow{padding:8px 0;border-top:1px solid var(--surface-2)} .lablbl{display:block;font-size:12px;font-weight:800;margin-bottom:6px}
+.labchips{display:flex;flex-wrap:wrap;gap:6px} .labchips .prefchip:disabled{opacity:.55} .labchips .prefchip[aria-pressed="true"]:disabled{opacity:1}
+.labprop{display:flex;gap:12px;align-items:center;padding:4px 0 14px} .labprev{width:84px;height:84px;flex:none} .labprev svg{width:100%;height:100%;overflow:visible}
+.labtxt{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:14px} .labbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}

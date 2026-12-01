@@ -8,11 +8,15 @@ const INK = "#2b1f3d";
 const heart = (x, y, k, fill = "var(--samen,#ff7a1a)", extra = "") =>
   `<path ${extra} transform="translate(${x} ${y}) scale(${k})" d="M0 3 c-2.600-5.200-10-3-8.400 2.400 C-7.400 9 -3 11.400 0 13.600 c3-2.200 7.400-4.600 8.400-8.200 C10 0 2.600 -2.200 0 3z" fill="${fill}"/>`;
 
-export function petSvg({ stage = "kind", mood = "tevreden", hat = false } = {}) {
+const COLORS = { rood: ["#ff7a6b", "#d7263d"], roze: ["#ffb3d9", "#f0569f"], goud: ["#ffd45c", "#ff9f1c"], mint: ["#8be8c9", "#1fa99a"], paars: ["#c3a8ff", "#7a4be0"] };
+const ACC = { kroon: ["👑", 60, 30, 30], pet: ["🧢", 62, 32, 34], strik: ["🎀", 86, 40, 22], bloem: ["🌸", 86, 38, 22] };
+export function petSvg({ stage = "kind", mood = "tevreden", hat = false, color = "duo", acc = "geen" } = {}) {
+  if (acc === "feesthoed") hat = true;
+  const col = COLORS[color], onTop = acc === "kroon" || acc === "pet";
   const look = { x: 0, y: 0 };
   const id = "pg" + (++uidN);
   const g = `url(#${id})`;
-  const defs = `<defs><linearGradient id="${id}" x1="0.100" y1="0" x2="0.900" y2="1"><stop offset="0" stop-color="var(--p1,#2f7bf6)"/><stop offset="1" stop-color="var(--p2,#e6409e)"/></linearGradient></defs>`;
+  const defs = `<defs><linearGradient id="${id}" x1="0.100" y1="0" x2="0.900" y2="1"><stop offset="0" stop-color="${col ? col[0] : "var(--p1,#2f7bf6)"}"/><stop offset="1" stop-color="${col ? col[1] : "var(--p2,#e6409e)"}"/></linearGradient></defs>`;
   const zz = `<g class="pet-float"><text x="88" y="30" font-size="15" font-weight="800" fill="var(--muted,#8a84a3)" font-family="system-ui">z</text><text x="99" y="19" font-size="10" font-weight="800" fill="var(--muted,#8a84a3)" font-family="system-ui">z</text></g>`;
 
   if (stage === "ei") {
@@ -65,7 +69,9 @@ export function petSvg({ stage = "kind", mood = "tevreden", hat = false } = {}) 
   const armUp = mood === "blij" || mood === "kusje" || mood === "giechel";
   const arms = `<ellipse cx="19" cy="${armUp ? 50 : 66}" rx="5.500" ry="8.500" fill="${g}" transform="rotate(${armUp ? -38 : 28} 19 ${armUp ? 50 : 66})"/><ellipse cx="101" cy="${armUp ? 50 : 66}" rx="5.500" ry="8.500" fill="${g}" transform="rotate(${armUp ? 38 : -28} 101 ${armUp ? 50 : 66})"/>`;
   const wings = stage === "groot" ? `<g class="pet-wings" fill="#fff" stroke="${INK}" stroke-opacity=".12" stroke-width="1.500"><path d="M24 58 C4 46 2 66 12 70 C6 74 12 82 26 76Z"/><path d="M96 58 C116 46 118 66 108 70 C114 74 108 82 94 76Z"/></g>` : "";
-  const sprout = stage === "baby" || hat ? "" : `<g transform="rotate(${droop} 60 36)"><path d="M60 37 C60 31 60 27 60 23" stroke="${INK}" stroke-width="2.400" stroke-linecap="round" fill="none"/>${heart(60, 9, 0.850)}</g>`;
+  const sprout = stage === "baby" || hat || onTop ? "" : `<g transform="rotate(${droop} 60 36)"><path d="M60 37 C60 31 60 27 60 23" stroke="${INK}" stroke-width="2.400" stroke-linecap="round" fill="none"/>${heart(60, 9, 0.850)}</g>`;
+  const a = !hat && ACC[acc];
+  const wear = a ? `<text x="${a[1]}" y="${a[2]}" font-size="${a[3]}" text-anchor="middle">${a[0]}</text>` : "";
   const party = hat ? `<g transform="rotate(-8 60 30)"><path d="M60 4 L48 34 L72 34Z" fill="var(--samen,#ff7a1a)" stroke="#fff" stroke-width="2.200" stroke-linejoin="round"/><path d="M52 24 l14 -6 M50 30 l20 -8" stroke="#fff" stroke-width="2" opacity=".7"/><circle cx="60" cy="3" r="4.200" fill="#fff"/></g>` : "";
   const extra = {
     blij: `<g class="pet-float">${heart(101, 20, 0.950)}${heart(16, 26, 0.650)}</g>`,
@@ -83,5 +89,5 @@ export function petSvg({ stage = "kind", mood = "tevreden", hat = false } = {}) 
     `<ellipse cx="48" cy="105" rx="9" ry="5" fill="${g}"/><ellipse cx="72" cy="105" rx="9" ry="5" fill="${g}"/>${arms}` +
     `<path d="M60 105 C24 82 13 55 25 38 C35 24 54 26 60 39 C66 26 85 24 95 38 C107 55 96 82 60 105Z" fill="${g}" stroke="${g}" stroke-width="7" stroke-linejoin="round"/>` +
     `<ellipse cx="37" cy="42" rx="5" ry="9" fill="#fff" opacity=".28" transform="rotate(32 37 42)"/>` +
-    `${sprout}${party}${cheeks}<g class="pet-eyes">${eyes}</g>${mouth}</g></g>${extra}</svg>`;
+    `${sprout}${party}${wear}${cheeks}<g class="pet-eyes">${eyes}</g>${mouth}</g></g>${extra}</svg>`;
 }
