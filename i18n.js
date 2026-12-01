@@ -1,5 +1,11 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+"Komen elk jaar terug in de agenda, met een melding een week van tevoren en op de dag zelf.": "They return on the calendar every year, with a notification a week ahead and on the day itself.",
+"Instellingen": "Settings",
+"🧸 Bumpy aanpassen": "🧸 Customise Bumpy",
+"🎯 Tips die bij jullie passen": "🎯 Tips that suit you",
+"📅 Je eigen agenda koppelen": "📅 Link your own calendar",
+"🔔 Seintjes": "🔔 Nudges",
 "uit Outlook": "from Outlook",
 "Het venster van Microsoft is geblokkeerd": "The Microsoft window was blocked",
 "Sta pop-ups toe voor okiduo.com en probeer het opnieuw.": "Allow pop-ups for okiduo.com and try again.",

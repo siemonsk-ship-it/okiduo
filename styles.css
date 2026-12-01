@@ -520,3 +520,16 @@ a.mini{text-decoration:none;display:inline-block}
 .ev.extev{opacity:.82;border-style:dashed}
 #gcalWrap{margin:12px 0}
 #gcalBox{padding-bottom:12px}
+
+/* Wij: eerst wat je dagelijks doet, instellingen onderaan bij elkaar */
+.wij .wijhead{margin-top:22px}
+.wij .wijhead.sethead{margin-top:30px;padding-top:18px;border-top:1px solid var(--surface-2)}
+.wij .wijhead.sethead h4{font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.wij .petlab{margin:0 0 8px}
+.wij .petlab summary span{display:flex;align-items:center;gap:8px}
+.wij .petlab>.hint,.wij .petlab>.cityrow,.wij .petlab>.prefs,.wij .petlab>.check{margin-bottom:12px}
+.wij .petlab>.check{margin-top:0}
+.wij .petlab .check.petcalm{margin:4px 0 14px}
+.wij #gcalWrap{margin:0 0 8px}
+.wij .sharerow{margin-top:14px}
+.wij .lovecard{margin-bottom:12px}

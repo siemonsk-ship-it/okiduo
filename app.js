@@ -1,7 +1,7 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=36";
-import { petSvg } from "./pet.js?v=36";
-import { LOVE } from "./love.js?v=36";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=37";
+import { petSvg } from "./pet.js?v=37";
+import { LOVE } from "./love.js?v=37";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -1032,6 +1032,7 @@ function renderPetLab() {
   const egg = petStage() === "ei"; $("petLabWrap").hidden = egg; if (egg) return;
   const alone = !NAME[oSlot()];
   if (petProposal) {
+    if (petProposal.by !== me) $("petLabWrap").open = true; // een voorstel van de ander meteen laten zien
     const mine = petProposal.by === me, box = el("div", "labprop");
     const pv = el("div", "labprev"); pv.innerHTML = petSvg({ stage: petStage(), mood: "blij", color: petProposal.key === "kleur" ? petProposal.value : petStyle.kleur, acc: petProposal.key === "acc" ? petProposal.value : petStyle.acc }); box.appendChild(pv);
     const tx = el("div", "labtxt"); tx.appendChild(el("b", null, mine ? T("Wacht op ") + nm(oSlot()) : nm(petProposal.by) + T(" stelt voor"))); tx.appendChild(el("span", null, petOptText(petProposal)));

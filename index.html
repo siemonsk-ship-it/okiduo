@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Archivo:wght@400;600;700;800&family=Outfit:wght@600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=36">
+<link rel="stylesheet" href="styles.css?v=37">
 </head>
 <body>
 
@@ -166,6 +166,10 @@
       <span class="cd-txt"><span class="cd-top" id="cdTop"></span><span class="cd-main" id="cdMain"></span></span>
       <span class="cd-num" id="cdNum"></span>
     </button>
+    <div class="lovecard">
+      <button class="lovebtn" id="loveBtn" type="button" aria-label="Stuur een hartje">💛</button>
+      <div class="lovetxt"><b>Denk aan je</b><span id="loveSub">Tik op het hart en de ander krijgt een hartje.</span></div>
+    </div>
     <div class="petcard">
       <button class="petbig" id="petBig" type="button" aria-label="Bumpy"></button>
       <div class="pettxt">
@@ -176,24 +180,9 @@
         <em class="petlove" id="petLove"></em>
       </div>
     </div>
-    <details class="petlab" id="petLabWrap" hidden><summary>Maak Bumpy van jullie samen</summary><div id="petLab"></div></details>
-    <label class="check petcalm"><input type="checkbox" id="petCalm"> Op dit toestel: Bumpy rustig houden</label>
-    
-    <div class="lovecard">
-      <button class="lovebtn" id="loveBtn" type="button" aria-label="Stuur een hartje">💛</button>
-      <div class="lovetxt"><b>Denk aan je</b><span id="loveSub">Tik op het hart en de ander krijgt een hartje.</span></div>
-    </div>
-
-    <div class="wijhead"><h4>Onze dagen</h4><button class="mini" id="addDayBtn" type="button">+ Toevoegen</button></div>
-    <p class="hint">Komen elk jaar terug in de agenda. Een week van tevoren en op de dag zelf krijgen jullie allebei een melding.</p>
-    <div class="list" id="sdList"></div>
 
     <div class="wijhead"><h4>Date-potje</h4></div>
     <p class="hint">Gooi er ideeën in. Weten jullie het even niet? Laat de app er eentje kiezen.</p>
-    <div class="cityrow"><label for="citySel">Jullie plaats</label><select id="citySel"></select></div>
-    <p class="hint">Wat vinden jullie leuk? Dan passen de tips beter bij jullie.</p>
-    <div class="prefs" id="prefList"></div>
-    <p class="hint" id="tipsHint"></p>
     <button class="btn surprise" id="surpriseBtn" type="button">🎲 Verras me</button>
     <div id="surpriseOut"></div>
     <form class="ideaform" id="ideaForm" novalidate>
@@ -202,8 +191,26 @@
       <button class="btn primary" type="submit">Erbij</button>
     </form>
     <div class="list" id="ideaList"></div>
-    <details class="petlab" id="gcalWrap"><summary>Je eigen agenda koppelen</summary><div id="gcalBox"></div></details>
-    <label class="check nudge"><input type="checkbox" id="nudgeChk" checked> Stuur ons een seintje als er twee weken geen date gepland staat</label>
+
+    <div class="wijhead"><h4>Onze dagen</h4><button class="mini" id="addDayBtn" type="button">+ Toevoegen</button></div>
+    <p class="hint">Komen elk jaar terug in de agenda, met een melding een week van tevoren en op de dag zelf.</p>
+    <div class="list" id="sdList"></div>
+
+    <div class="wijhead sethead"><h4>Instellingen</h4></div>
+    <details class="petlab" id="petLabWrap" hidden><summary><span>🧸 Bumpy aanpassen</span></summary>
+      <div id="petLab"></div>
+      <label class="check petcalm"><input type="checkbox" id="petCalm"> Op dit toestel: Bumpy rustig houden</label>
+    </details>
+    <details class="petlab" id="tipsWrap"><summary><span>🎯 Tips die bij jullie passen</span></summary>
+      <div class="cityrow"><label for="citySel">Jullie plaats</label><select id="citySel"></select></div>
+      <p class="hint">Wat vinden jullie leuk? Dan passen de tips beter bij jullie.</p>
+      <div class="prefs" id="prefList"></div>
+      <p class="hint" id="tipsHint"></p>
+    </details>
+    <details class="petlab" id="gcalWrap"><summary><span>📅 Je eigen agenda koppelen</span></summary><div id="gcalBox"></div></details>
+    <details class="petlab" id="notifWrap"><summary><span>🔔 Seintjes</span></summary>
+      <label class="check nudge"><input type="checkbox" id="nudgeChk" checked> Stuur ons een seintje als er twee weken geen date gepland staat</label>
+    </details>
     <div class="sharerow"><span>Ken je een stel dat dit ook leuk vindt?</span><button class="mini" id="wijShare" type="button">Delen</button></div>
   </section>
 
@@ -402,6 +409,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=36"></script>
+<script type="module" src="app.js?v=37"></script>
 </body>
 </html>
