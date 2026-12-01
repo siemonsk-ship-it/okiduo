@@ -1,7 +1,7 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=32";
-import { petSvg } from "./pet.js?v=32";
-import { LOVE } from "./love.js?v=32";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=33";
+import { petSvg } from "./pet.js?v=33";
+import { LOVE } from "./love.js?v=33";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -808,7 +808,7 @@ setInterval(() => {
 }, 45000);
 /* ---------- eigen agenda koppelen (Google, alleen lezen) ---------- */
 const GCAL_CLIENT = "658672201207-h1aa19ftvb54fcqgauqjvl8vq0cnfr5n.apps.googleusercontent.com";
-const GCAL_SCOPE = "https://www.googleapis.com/auth/calendar.readonly";
+const GCAL_SCOPE = "https://www.googleapis.com/auth/calendar.events.readonly";
 const gcalOn = () => ls.get("ok-gcal-" + uid) === "1";
 const gcalMode = () => ls.get("ok-gcal-mode-" + uid) || "titel";
 async function loadExt() {
