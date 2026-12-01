@@ -1,7 +1,7 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=35";
-import { petSvg } from "./pet.js?v=35";
-import { LOVE } from "./love.js?v=35";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=36";
+import { petSvg } from "./pet.js?v=36";
+import { LOVE } from "./love.js?v=36";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -1011,7 +1011,7 @@ const petOptText = (pr) => { const o = PET_OPTS[pr.key]; return o ? T(o[0]) + ":
 async function petPropose(key, value) {
   const { data, error } = await sb.rpc("ok_pet_propose", { p_key: key, p_value: value });
   if (error) { toast(/not_your_turn/.test(error.message) ? nm(oSlot()) + T(" is aan de beurt") : /pending/.test(error.message) ? T("Er staat al een voorstel open") : T("Dat lukte niet"), /not_your_turn|pending/.test(error.message) ? "" : T("Controleer je internet.")); return loadTips(); }
-  if (data && data.applied) toast(T("Aangepast"), ""); else toast(T("Voorgesteld aan ") + nm(oSlot()), T("Zodra het goedgekeurd is, verandert Bumpy."));
+  if (data && data.applied) toast(T("Aangepast"), ""); else { toast(T("Voorgesteld aan ") + nm(oSlot()), T("Zodra het goedgekeurd is, verandert Bumpy.")); sb.functions.invoke("okiduo-notify", { body: { kind: "pet" } }).catch(() => {}); }
   loadTips();
 }
 async function petDecide(ok) {
