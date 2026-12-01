@@ -1,7 +1,7 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=33";
-import { petSvg } from "./pet.js?v=33";
-import { LOVE } from "./love.js?v=33";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=34";
+import { petSvg } from "./pet.js?v=34";
+import { LOVE } from "./love.js?v=34";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -869,7 +869,8 @@ async function gcalSync() {
       } catch { done(T("Bijwerken is niet gelukt"), T("Probeer het straks opnieuw.")); }
     },
   });
-  client.requestAccessToken({ prompt: "" });
+  // bij de eerste keer koppelen altijd het toestemmingsscherm van Google tonen
+  client.requestAccessToken({ prompt: gcalOn() ? "" : "consent" });
 }
 async function gcalUnlink() {
   const { error } = await sb.rpc("ok_ext_sync", { p_events: [] });
