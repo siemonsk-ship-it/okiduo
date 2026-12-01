@@ -1,7 +1,7 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=34";
-import { petSvg } from "./pet.js?v=34";
-import { LOVE } from "./love.js?v=34";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=35";
+import { petSvg } from "./pet.js?v=35";
+import { LOVE } from "./love.js?v=35";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -663,6 +663,7 @@ function petLife() {
     const asks = []; if (on("ideeen")) { asks.push(petAskIdea, petAskFree, petAskFree); if (!soon) asks.push(petAskPlan, petAskFree, petAskFree); }
     if (sinceDays(pet.fed[me]) > 0.8) asks.push(petAskHeart);
     if (gcalStale()) asks.push(petAskGcal, petAskGcal, petAskGcal);
+    if (msStale()) asks.push(petAskMs, petAskMs, petAskMs);
     if (on("beurt") && petTurn()) asks.push(petAskTurn, petAskTurn); if (on("jezelf") && !petMeSoon()) asks.push(petAskMe, petAskMe);
     if (asks.length && Math.random() < (en === "druk" ? 0.7 : 0.45)) { petLastAsk = Date.now(); return pick(asks)(); }
   }
@@ -860,7 +861,7 @@ async function gcalSync() {
         const r = await fetch(u, { headers: { Authorization: "Bearer " + tok.access_token } });
         if (!r.ok) throw new Error("api " + r.status);
         const list = gcalMap((await r.json()).items);
-        const { error } = await sb.rpc("ok_ext_sync", { p_events: list });
+        const { error } = await sb.rpc("ok_ext_sync", { p_events: list, p_source: "google" });
         if (error) throw error;
         ls.set("ok-gcal-" + uid, "1"); ls.set("ok-gcal-at-" + uid, String(Date.now()));
         await loadExt();
@@ -873,10 +874,90 @@ async function gcalSync() {
   client.requestAccessToken({ prompt: gcalOn() ? "" : "consent" });
 }
 async function gcalUnlink() {
-  const { error } = await sb.rpc("ok_ext_sync", { p_events: [] });
+  const { error } = await sb.rpc("ok_ext_sync", { p_events: [], p_source: "google" });
   if (error) return toast(T("Dat lukte niet"), T("Controleer je internet."));
   ls.set("ok-gcal-" + uid, ""); ls.set("ok-gcal-at-" + uid, "");
   await loadExt(); toast(T("Ontkoppeld"), T("Je Google-afspraken zijn uit Okiduo gehaald."));
+}
+/* Outlook (Microsoft): zelfde idee, alleen lezen. Inloggen via een klein venster, zonder dat wij een code bewaren. */
+const MS_CLIENT = "6f60c0eb-60e1-41d1-a47e-37ed963cc33a";
+const msOn = () => ls.get("ok-ms-" + uid) === "1";
+const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const rnd = (n) => b64url(crypto.getRandomValues(new Uint8Array(n)));
+function msMap(items) {
+  const busyOnly = gcalMode() === "bezet", out = [];
+  (items || []).forEach((it) => {
+    if (!it || it.isCancelled || !it.start || !it.start.dateTime) return;
+    if (it.responseStatus && it.responseStatus.response === "declined") return;
+    const title = busyOnly || it.sensitivity === "private" || it.sensitivity === "confidential" ? T("Bezet") : (it.subject || T("Bezet"));
+    if (it.isAllDay) {
+      const d = it.start.dateTime.slice(0, 10), e = it.end && it.end.dateTime ? addDays(it.end.dateTime.slice(0, 10), -1) : d;
+      out.push({ id: it.id, title, date: d, end_date: e > d ? e : "", all_day: true, start_time: "", end_time: "" });
+    } else {
+      // Graph geeft de tijd in UTC (zonder Z)
+      const a = new Date(it.start.dateTime.slice(0, 19) + "Z"), b = it.end && it.end.dateTime ? new Date(it.end.dateTime.slice(0, 19) + "Z") : null;
+      const d = ymd(a), e = b ? ymd(b) : d;
+      out.push({ id: it.id, title, date: d, end_date: e > d ? e : "", all_day: false, start_time: two(a.getHours()) + ":" + two(a.getMinutes()), end_time: b ? two(b.getHours()) + ":" + two(b.getMinutes()) : "" });
+    }
+  });
+  return out.slice(0, 500);
+}
+let msBusy = false;
+async function msSync() {
+  if (msBusy) return;
+  // het venster moet meteen bij de tik open, anders houdt de browser het tegen
+  const w = window.open("", "okms", "width=480,height=680");
+  if (!w) return toast(T("Het venster van Microsoft is geblokkeerd"), T("Sta pop-ups toe voor okiduo.com en probeer het opnieuw."));
+  msBusy = true; renderGcal();
+  const done = (title, sub) => { msBusy = false; renderGcal(); try { w.close(); } catch {} if (title) toast(title, sub || ""); };
+  try {
+    const redirect = location.origin + "/ms.html", verifier = rnd(48), state = rnd(12);
+    const challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+    const q = new URLSearchParams({ client_id: MS_CLIENT, response_type: "code", redirect_uri: redirect, response_mode: "query", scope: "Calendars.Read", state, code_challenge: challenge, code_challenge_method: "S256", prompt: "select_account" });
+    w.location.href = "https://login.microsoftonline.com/common/oauth2/v2.0/authorize?" + q;
+    const opened = Date.now();
+    const params = await new Promise((ok, no) => {
+      const got = (s) => { if (typeof s !== "string") return; clean(); ok(new URLSearchParams(s)); };
+      const onMsg = (ev) => { if (ev.origin === location.origin && ev.data) got(ev.data.okms); };
+      const onStore = (ev) => { if (ev.key === "ok-ms-result" && ev.newValue) got(ev.newValue.split("|t=")[0]); };
+      let bc = null; try { bc = new BroadcastChannel("okms"); bc.onmessage = (ev) => got(ev.data && ev.data.okms); } catch {}
+      // sommige browsers melden het venster meteen als gesloten zodra het naar Microsoft gaat; dan wachten we gewoon op het antwoord
+      let trustClosed = true;
+      const poll = setInterval(() => { let closed = false; try { closed = w.closed; } catch {} if (!closed) return; if (Date.now() - opened < 4000) { trustClosed = false; return; } if (trustClosed) setTimeout(() => { clean(); no(new Error("closed")); }, 1500); }, 700);
+      const timer = setTimeout(() => { clean(); no(new Error("timeout")); }, 180000);
+      const clean = () => { removeEventListener("message", onMsg); removeEventListener("storage", onStore); clearInterval(poll); clearTimeout(timer); try { bc && bc.close(); } catch {} };
+      addEventListener("message", onMsg); addEventListener("storage", onStore);
+    });
+    if (params.get("state") !== state || !params.get("code")) throw new Error(params.get("error") || "state");
+    const tr = await fetch("https://login.microsoftonline.com/common/oauth2/v2.0/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ client_id: MS_CLIENT, grant_type: "authorization_code", code: params.get("code"), redirect_uri: redirect, code_verifier: verifier, scope: "Calendars.Read" }) });
+    const tok = await tr.json(); if (!tr.ok || !tok.access_token) throw new Error("token");
+    const from = new Date(); from.setHours(0, 0, 0, 0); const to = new Date(from); to.setDate(to.getDate() + 90);
+    const u = "https://graph.microsoft.com/v1.0/me/calendarView?startDateTime=" + encodeURIComponent(from.toISOString()) + "&endDateTime=" + encodeURIComponent(to.toISOString()) + "&$top=500&$orderby=start/dateTime&$select=id,subject,start,end,isAllDay,isCancelled,sensitivity,responseStatus";
+    const r = await fetch(u, { headers: { Authorization: "Bearer " + tok.access_token, Prefer: 'outlook.timezone="UTC"' } });
+    if (!r.ok) throw new Error("api " + r.status);
+    const list = msMap((await r.json()).value);
+    const { error } = await sb.rpc("ok_ext_sync", { p_events: list, p_source: "ms" });
+    if (error) throw error;
+    ls.set("ok-ms-" + uid, "1"); ls.set("ok-ms-at-" + uid, String(Date.now()));
+    await loadExt();
+    done(T("Je Outlook-agenda is bijgewerkt"), list.length + T(" afspraken voor de komende 3 maanden."));
+    petReact("blij", T("Zo, nu weet ik wanneer je echt niet kunt."), 4000);
+  } catch (e) {
+    const m = String((e && e.message) || "");
+    if (m === "closed" || m === "timeout" || m === "access_denied") done(T("Koppelen is gestopt"), T("Het venster van Microsoft is gesloten."));
+    else done(T("Koppelen met Outlook is niet gelukt"), m === "consent_required" || m === "interaction_required" ? T("Je organisatie moet Okiduo eerst toestaan.") : T("Probeer het straks opnieuw."));
+  }
+}
+async function msUnlink() {
+  const { error } = await sb.rpc("ok_ext_sync", { p_events: [], p_source: "ms" });
+  if (error) return toast(T("Dat lukte niet"), T("Controleer je internet."));
+  ls.set("ok-ms-" + uid, ""); ls.set("ok-ms-at-" + uid, "");
+  await loadExt(); toast(T("Ontkoppeld"), T("Je Outlook-afspraken zijn uit Okiduo gehaald."));
+}
+const msStale = () => msOn() && Date.now() - Number(ls.get("ok-ms-at-" + uid) || 0) > 20 * 3600000;
+function petAskMs() {
+  petTalk("nieuwsgierig", T("Je Outlook-agenda is van gisteren. Zal ik hem even bijwerken?"), [[T("Ja, doe maar"), () => { petClose(); msSync(); }], [T("Nu niet"), petClose]]);
 }
 const gcalStale = () => gcalOn() && Date.now() - Number(ls.get("ok-gcal-at-" + uid) || 0) > 20 * 3600000;
 function petAskGcal() {
@@ -884,27 +965,35 @@ function petAskGcal() {
 }
 function renderGcal() {
   const B = $("gcalBox"); if (!B || !me) return; B.textContent = "";
-  const mine = extEvents.filter((e) => e.slot === me).length, at = Number(ls.get("ok-gcal-at-" + uid) || 0);
-  const linked = gcalOn() || mine > 0;
-  B.appendChild(el("p", "labhint", linked
-    ? mine + T(" afspraken uit je Google Agenda staan in Okiduo.") + (at ? " " + T("Laatst bijgewerkt: ") + new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(at)) + "." : "")
-    : T("Laat Okiduo zien wanneer je al iets hebt. We lezen alleen je afspraken van de komende 3 maanden en veranderen niets in je Google Agenda.")));
+  const fmt = (at) => new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(at));
+  const mineOf = (src) => extEvents.filter((e) => e.slot === me && (e.source || "google") === src).length;
+  const PROV = [
+    { src: "google", name: T("Google Agenda"), on: gcalOn(), at: Number(ls.get("ok-gcal-at-" + uid) || 0), busy: gcalBusy, sync: gcalSync, unlink: gcalUnlink },
+    { src: "ms", name: T("Outlook"), on: msOn(), at: Number(ls.get("ok-ms-at-" + uid) || 0), busy: msBusy, sync: msSync, unlink: msUnlink },
+  ];
+  PROV.forEach((p) => { p.n = mineOf(p.src); p.linked = p.on || p.n > 0; });
+  const anyLinked = PROV.some((p) => p.linked);
+  B.appendChild(el("p", "labhint", T("Laat Okiduo zien wanneer je al iets hebt. We lezen alleen je afspraken van de komende 3 maanden en veranderen niets in je eigen agenda.")));
   const f = el("div", "labrow"); f.appendChild(el("span", "lablbl", T("Wat ziet ") + (NAME[oSlot()] ? nm(oSlot()) : T("je partner")) + "?"));
   const row = el("div", "labchips");
   [["titel", T("Titel en tijd")], ["bezet", T("Alleen dat ik bezet ben")]].forEach(([v, name]) => {
     const b = el("button", "prefchip", name); b.type = "button"; b.setAttribute("aria-pressed", gcalMode() === v);
-    b.onclick = () => { ls.set("ok-gcal-mode-" + uid, v); renderGcal(); if (linked) toast(T("Geldt vanaf de volgende keer bijwerken"), ""); };
+    b.onclick = () => { ls.set("ok-gcal-mode-" + uid, v); renderGcal(); if (anyLinked) toast(T("Geldt vanaf de volgende keer bijwerken"), ""); };
     row.appendChild(b);
   });
   f.appendChild(row); B.appendChild(f);
-  const btns = el("div", "labbtns");
-  const go = el("button", "btn primary small", gcalBusy ? T("Bezig…") : linked ? T("Nu bijwerken") : T("Koppel Google Agenda")); go.type = "button"; go.disabled = gcalBusy; go.onclick = gcalSync; btns.appendChild(go);
-  if (linked) { const u = el("button", "btn small", T("Ontkoppelen")); u.type = "button"; u.onclick = gcalUnlink; btns.appendChild(u); }
-  B.appendChild(btns);
-  $("gcalCard").hidden = !(view === "cal" && !linked && !ls.get("ok-gcal-later-" + uid) && petStage() !== "ei" && $("installCard").hidden && $("inviteCard").hidden);
+  PROV.forEach((p) => {
+    const r = el("div", "labrow"); r.appendChild(el("span", "lablbl", p.name));
+    if (p.linked) r.appendChild(el("p", "labhint", p.n + T(" afspraken staan in Okiduo.") + (p.at ? " " + T("Laatst bijgewerkt: ") + fmt(p.at) + "." : "")));
+    const btns = el("div", "labbtns");
+    const go = el("button", "btn primary small", p.busy ? T("Bezig…") : p.linked ? T("Nu bijwerken") : T("Koppel ") + p.name); go.type = "button"; go.disabled = p.busy; go.onclick = p.sync; btns.appendChild(go);
+    if (p.linked) { const u = el("button", "btn small", T("Ontkoppelen")); u.type = "button"; u.onclick = p.unlink; btns.appendChild(u); }
+    r.appendChild(btns); B.appendChild(r);
+  });
+  $("gcalCard").hidden = !(view === "cal" && !anyLinked && !ls.get("ok-gcal-later-" + uid) && petStage() !== "ei" && $("installCard").hidden && $("inviteCard").hidden);
 }
 $("gcalLater").onclick = () => { ls.set("ok-gcal-later-" + uid, "1"); renderGcal(); };
-$("gcalCardBtn").onclick = gcalSync;
+$("gcalCardBtn").onclick = gcalSync; $("msCardBtn").onclick = msSync;
 
 /* ---------- Bumpy samen vormgeven: om de beurt één aanpassing, de ander keurt goed ---------- */
 const PET_OPTS = {
@@ -1242,7 +1331,7 @@ function renderDay(list) {
   if (!list.length) { if (!specialOn(sel).length && !milestonesOn(sel).length) L.appendChild(el("div", "empty", T("Nog niks gepland. Tik op + om iets toe te voegen."))); return; }
   list.forEach((e) => {
     const c = card(e); const body = c.querySelector(".body");
-    if (e.ext) { c.classList.add("extev"); body.querySelector(".meta").appendChild(el("span", "lock", T("uit Google Agenda"))); L.appendChild(c); return; }
+    if (e.ext) { c.classList.add("extev"); body.querySelector(".meta").appendChild(el("span", "lock", e.source === "ms" ? T("uit Outlook") : T("uit Google Agenda"))); L.appendChild(c); return; }
     if (spans(e)) {
       const all = daysOf(e); const idx = all.indexOf(sel) + 1;
       body.querySelector(".meta").insertBefore(document.createTextNode(T("Dag ") + idx + T(" van ") + all.length + " · "), body.querySelector(".meta").firstChild);
