@@ -561,3 +561,5 @@ a.mini{text-decoration:none;display:inline-block}
 .lovetile .ll{font-size:12.5px;font-weight:800;color:var(--ink);text-align:center;line-height:1.15;overflow-wrap:anywhere}
 @keyframes lovein{from{opacity:0;transform:translateY(6px) scale(.94)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.lovetile{animation:none}}
+
+.wijfold .foldadd{margin-top:10px}

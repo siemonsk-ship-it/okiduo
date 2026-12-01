@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Archivo:wght@400;600;700;800&family=Outfit:wght@600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=39">
+<link rel="stylesheet" href="styles.css?v=40">
 </head>
 <body>
 
@@ -189,9 +189,12 @@
       <div class="list" id="ideaList"></div>
     </details>
 
-    <div class="wijhead"><h4>Onze dagen</h4><button class="mini" id="addDayBtn" type="button">+ Toevoegen</button></div>
-    <p class="hint">Komen elk jaar terug in de agenda, met een melding een week van tevoren en op de dag zelf.</p>
-    <div class="list" id="sdList"></div>
+    <details class="wijfold" id="daysWrap" open>
+      <summary><h4>Onze dagen</h4><span class="foldn" id="daysCount"></span></summary>
+      <p class="hint">Komen elk jaar terug in de agenda, met een melding een week van tevoren en op de dag zelf.</p>
+      <div class="list" id="sdList"></div>
+      <button class="btn small foldadd" id="addDayBtn" type="button">+ Dag toevoegen</button>
+    </details>
 
     <div class="wijhead sethead"><h4>Instellingen</h4></div>
     <details class="petlab" id="petLabWrap" hidden><summary><span>🧸 Bumpy aanpassen</span></summary>
@@ -406,6 +409,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=39"></script>
+<script type="module" src="app.js?v=40"></script>
 </body>
 </html>

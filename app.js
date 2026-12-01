@@ -1,7 +1,7 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=39";
-import { petSvg } from "./pet.js?v=39";
-import { LOVE } from "./love.js?v=39";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=40";
+import { petSvg } from "./pet.js?v=40";
+import { LOVE } from "./love.js?v=40";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -1784,6 +1784,7 @@ function renderWij() {
   const today = ymd(new Date());
   // onze dagen
   const L = $("sdList"); L.textContent = "";
+  $("daysCount").textContent = specialDays.length === 1 ? T("1 dag") : specialDays.length + T(" dagen");
   if (!wijLoaded) L.appendChild(el("div", "empty", T("Laden…")));
   else if (!specialDays.length) {
     const e = el("div", "empty", T("Nog geen speciale dagen. Begin met de dag dat jullie samen zijn, of jullie verjaardagen."));
@@ -2322,4 +2323,6 @@ async function unsubscribePush() {
 
 // het date-potje onthoudt of het open of dicht stond
 try { if (ls.get("ok-jar-closed") === "1") $("jarWrap").open = false; } catch {}
+try { if (ls.get("ok-days-closed") === "1") $("daysWrap").open = false; } catch {}
+$("daysWrap").addEventListener("toggle", () => ls.set("ok-days-closed", $("daysWrap").open ? "" : "1"));
 $("jarWrap").addEventListener("toggle", () => ls.set("ok-jar-closed", $("jarWrap").open ? "" : "1"));

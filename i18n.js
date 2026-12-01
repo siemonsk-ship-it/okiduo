@@ -1,5 +1,7 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+"1 dag": "1 day",
+"+ Dag toevoegen": "+ Add a day",
 "Tik er een aan en ": "Tap one and ",
 " krijgt het meteen.": " gets it right away.",
 "Er is er al een onderweg ": "One is already on its way ",
