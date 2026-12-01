@@ -1,5 +1,7 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+"1 idee": "1 idea",
+" ideeën": " ideas",
 "Komen elk jaar terug in de agenda, met een melding een week van tevoren en op de dag zelf.": "They return on the calendar every year, with a notification a week ahead and on the day itself.",
 "Instellingen": "Settings",
 "🧸 Bumpy aanpassen": "🧸 Customise Bumpy",

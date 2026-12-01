@@ -533,3 +533,16 @@ a.mini{text-decoration:none;display:inline-block}
 .wij #gcalWrap{margin:0 0 8px}
 .wij .sharerow{margin-top:14px}
 .wij .lovecard{margin-bottom:12px}
+
+/* inklapbaar date-potje */
+.wijfold{margin-top:22px}
+.wijfold summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:4px 0 8px}
+.wijfold summary::-webkit-details-marker{display:none}
+.wijfold summary h4{margin:0;font-size:20px}
+.wijfold summary .foldn{font-size:13px;font-weight:700;color:var(--muted)}
+.wijfold summary::after{content:"－";margin-left:auto;color:var(--muted);font-weight:800;width:34px;height:34px;display:grid;place-items:center;border-radius:999px;background:var(--surface)}
+.wijfold:not([open]) summary::after{content:"＋"}
+.wijfold .surprise{width:100%}
+
+.wijfold summary h4{font-family:var(--f-display);font-weight:700}
+.wijfold summary{margin:0 2px}

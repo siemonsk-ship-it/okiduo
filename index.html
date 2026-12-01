@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Archivo:wght@400;600;700;800&family=Outfit:wght@600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=37">
+<link rel="stylesheet" href="styles.css?v=38">
 </head>
 <body>
 
@@ -181,16 +181,18 @@
       </div>
     </div>
 
-    <div class="wijhead"><h4>Date-potje</h4></div>
-    <p class="hint">Gooi er ideeën in. Weten jullie het even niet? Laat de app er eentje kiezen.</p>
-    <button class="btn surprise" id="surpriseBtn" type="button">🎲 Verras me</button>
-    <div id="surpriseOut"></div>
-    <form class="ideaform" id="ideaForm" novalidate>
-      <label class="sr" for="ideaTitle">Nieuw idee</label>
-      <input id="ideaTitle" maxlength="80" placeholder="Nieuw idee, bijv. samen sushi maken" autocomplete="off">
-      <button class="btn primary" type="submit">Erbij</button>
-    </form>
-    <div class="list" id="ideaList"></div>
+    <details class="wijfold" id="jarWrap" open>
+      <summary><h4>Date-potje</h4><span class="foldn" id="jarCount"></span></summary>
+      <p class="hint">Gooi er ideeën in. Weten jullie het even niet? Laat de app er eentje kiezen.</p>
+      <button class="btn surprise" id="surpriseBtn" type="button">🎲 Verras me</button>
+      <div id="surpriseOut"></div>
+      <form class="ideaform" id="ideaForm" novalidate>
+        <label class="sr" for="ideaTitle">Nieuw idee</label>
+        <input id="ideaTitle" maxlength="80" placeholder="Nieuw idee, bijv. samen sushi maken" autocomplete="off">
+        <button class="btn primary" type="submit">Erbij</button>
+      </form>
+      <div class="list" id="ideaList"></div>
+    </details>
 
     <div class="wijhead"><h4>Onze dagen</h4><button class="mini" id="addDayBtn" type="button">+ Toevoegen</button></div>
     <p class="hint">Komen elk jaar terug in de agenda, met een melding een week van tevoren en op de dag zelf.</p>
@@ -409,6 +411,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=37"></script>
+<script type="module" src="app.js?v=38"></script>
 </body>
 </html>

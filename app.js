@@ -1,7 +1,7 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=37";
-import { petSvg } from "./pet.js?v=37";
-import { LOVE } from "./love.js?v=37";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=38";
+import { petSvg } from "./pet.js?v=38";
+import { LOVE } from "./love.js?v=38";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -1857,6 +1857,7 @@ function tipRow(x) {
 function renderPotje() {
   if (!me) return;
   const I = $("ideaList"); I.textContent = "";
+  { const open = ideas.filter((x) => !x.used_at).length; $("jarCount").textContent = open === 1 ? T("1 idee") : open + T(" ideeën"); }
   const open = ideas.filter((x) => !x.used_at), done = ideas.filter((x) => x.used_at);
   const mine = cityTips();
   $("surpriseBtn").disabled = !(ideas.length || mine.length);
@@ -2304,3 +2305,7 @@ async function unsubscribePush() {
   const sub = await currentSub();
   if (sub) { try { await sb.from("devices").delete().eq("endpoint", sub.endpoint); await sub.unsubscribe(); } catch {} }
 }
+
+// het date-potje onthoudt of het open of dicht stond
+try { if (ls.get("ok-jar-closed") === "1") $("jarWrap").open = false; } catch {}
+$("jarWrap").addEventListener("toggle", () => ls.set("ok-jar-closed", $("jarWrap").open ? "" : "1"));
