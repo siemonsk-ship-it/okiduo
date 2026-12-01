@@ -1,6 +1,6 @@
 // Service worker: offline shell + push notifications
-const CACHE = "okiduo-v40";
-const SHELL = ["./", "index.html", "styles.css?v=40", "app.js?v=40", "i18n.js?v=40", "pet.js?v=40", "love.js?v=40", "privacy.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
+const CACHE = "okiduo-v41";
+const SHELL = ["./", "index.html", "styles.css?v=41", "app.js?v=41", "i18n.js?v=41", "pet.js?v=41", "love.js?v=41", "privacy.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

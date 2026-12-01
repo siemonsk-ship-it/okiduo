@@ -1,7 +1,7 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=40";
-import { petSvg } from "./pet.js?v=40";
-import { LOVE } from "./love.js?v=40";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=41";
+import { petSvg } from "./pet.js?v=41";
+import { LOVE } from "./love.js?v=41";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -963,6 +963,44 @@ const gcalStale = () => gcalOn() && Date.now() - Number(ls.get("ok-gcal-at-" + u
 function petAskGcal() {
   petTalk("nieuwsgierig", T("Je Google Agenda is van gisteren. Zal ik hem even bijwerken?"), [[T("Ja, doe maar"), () => { petClose(); gcalSync(); }], [T("Nu niet"), petClose]]);
 }
+/* Okiduo delen als iCal-feed: een geheime link per persoon, om te abonneren in een andere agenda-app */
+let icalToken = "", icalBusy = false;
+const icalUrl = () => SUPABASE_URL + "/functions/v1/okiduo-ical?t=" + icalToken + ".ics";
+async function icalLoad(rotate) {
+  if (icalBusy) return; icalBusy = true;
+  const { data, error } = await sb.rpc("ok_ical_token", { p_rotate: !!rotate });
+  icalBusy = false;
+  if (error || !data) return toast(T("Dat lukte niet"), T("Controleer je internet."));
+  icalToken = data; ls.set("ok-ical-" + uid, "1"); renderGcal();
+  if (rotate) toast(T("Nieuwe link gemaakt"), T("De oude link werkt niet meer."));
+}
+async function icalOff() {
+  const { error } = await sb.rpc("ok_ical_off");
+  if (error) return toast(T("Dat lukte niet"), T("Controleer je internet."));
+  icalToken = ""; ls.set("ok-ical-" + uid, ""); renderGcal(); toast(T("Delen is uitgezet"), T("De link werkt niet meer."));
+}
+async function icalCopy() {
+  const text = icalUrl();
+  try { await navigator.clipboard.writeText(text); toast(T("Link gekopieerd"), T("Plak hem in je agenda-app bij 'Agenda toevoegen via URL'.")); }
+  catch { const i = $("icalField"); if (i) { i.focus(); i.select(); } toast(T("Kopieer de link hierboven"), ""); }
+}
+function renderIcal(B) {
+  const r = el("div", "labrow"); r.appendChild(el("span", "lablbl", T("Okiduo in je eigen agenda-app")));
+  r.appendChild(el("p", "labhint", T("Met een persoonlijke link (iCal) zie je jullie Okiduo-afspraken in Google Agenda, Apple Agenda of Outlook. Alleen lezen; de andere app ververst zelf, meestal een paar keer per dag.")));
+  const btns = el("div", "labbtns");
+  if (!icalToken) {
+    if (ls.get("ok-ical-" + uid) === "1" && !icalBusy) icalLoad(false);
+    const b = el("button", "btn primary small", T("Maak mijn link")); b.type = "button"; b.onclick = () => icalLoad(false); btns.appendChild(b);
+  } else {
+    const inp = el("input", "icalfield"); inp.id = "icalField"; inp.readOnly = true; inp.value = icalUrl(); inp.setAttribute("aria-label", T("Jouw iCal-link")); inp.onclick = () => inp.select(); r.appendChild(inp);
+    const c = el("button", "btn primary small", T("Kopieer link")); c.type = "button"; c.onclick = icalCopy; btns.appendChild(c);
+    const o = el("a", "btn small", T("Open in agenda-app")); o.href = icalUrl().replace(/^https:/, "webcal:"); btns.appendChild(o);
+    const n = el("button", "btn small", T("Nieuwe link")); n.type = "button"; n.onclick = () => icalLoad(true); btns.appendChild(n);
+    const x = el("button", "btn small", T("Zet uit")); x.type = "button"; x.onclick = icalOff; btns.appendChild(x);
+    r.appendChild(el("p", "labhint", T("Deel deze link met niemand: wie hem heeft, kan jullie afspraken lezen. Uitgelekt? Maak een nieuwe link.")));
+  }
+  r.appendChild(btns); B.appendChild(r);
+}
 function renderGcal() {
   const B = $("gcalBox"); if (!B || !me) return; B.textContent = "";
   const fmt = (at) => new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(at));
@@ -990,6 +1028,7 @@ function renderGcal() {
     if (p.linked) { const u = el("button", "btn small", T("Ontkoppelen")); u.type = "button"; u.onclick = p.unlink; btns.appendChild(u); }
     r.appendChild(btns); B.appendChild(r);
   });
+  renderIcal(B);
   $("gcalCard").hidden = !(view === "cal" && !anyLinked && !ls.get("ok-gcal-later-" + uid) && petStage() !== "ei" && $("installCard").hidden && $("inviteCard").hidden);
 }
 $("gcalLater").onclick = () => { ls.set("ok-gcal-later-" + uid, "1"); renderGcal(); };

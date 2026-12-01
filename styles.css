@@ -563,3 +563,9 @@ a.mini{text-decoration:none;display:inline-block}
 @media (prefers-reduced-motion:reduce){.lovetile{animation:none}}
 
 .wijfold .foldadd{margin-top:10px}
+
+.icalfield{width:100%;font:inherit;font-size:12px;padding:9px 10px;border-radius:12px;border:1.5px solid var(--surface-2);background:var(--surface-2);color:var(--muted);margin:0 0 8px;text-overflow:ellipsis}
+.labbtns a.btn{text-decoration:none;display:inline-flex;align-items:center}
+
+.labbtns a.btn{background:#efeff0;color:#1a1a1a;font-size:13.3333px}
+@media (prefers-color-scheme:dark){.labbtns a.btn{background:#6b6b6b;color:#fff}}
