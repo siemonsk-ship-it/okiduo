@@ -569,3 +569,16 @@ a.mini{text-decoration:none;display:inline-block}
 
 .labbtns a.btn{background:#efeff0;color:#1a1a1a;font-size:13.3333px}
 @media (prefers-color-scheme:dark){.labbtns a.btn{background:#6b6b6b;color:#fff}}
+
+/* zelf te kiezen kleuren voor de stipjes: per thema een eigen tint */
+:root{--c-blauw:#2F7BF5;--c-roze:#E6409E;--c-oranje:#FF7A1A;--c-rood:#D93636;--c-groen:#14995B;--c-turquoise:#0B98A6;--c-paars:#7B4BE0;--c-geel:#C99700;--c-bruin:#8B5E3C;--c-grijs:#5B6B8C}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--c-blauw:#6EA6FF;--c-roze:#FF7CC8;--c-oranje:#FF9A4D;--c-rood:#FF7373;--c-groen:#3DD18A;--c-turquoise:#3CCFDB;--c-paars:#A98BFF;--c-geel:#FFD24D;--c-bruin:#C79A72;--c-grijs:#9FB0D6}}
+:root[data-theme="dark"]{--c-blauw:#6EA6FF;--c-roze:#FF7CC8;--c-oranje:#FF9A4D;--c-rood:#FF7373;--c-groen:#3DD18A;--c-turquoise:#3CCFDB;--c-paars:#A98BFF;--c-geel:#FFD24D;--c-bruin:#C79A72;--c-grijs:#9FB0D6}
+.swrow{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 4px}
+.sw{width:38px;height:38px;border-radius:999px;border:3px solid var(--surface);box-shadow:0 0 0 2px var(--line);padding:0;position:relative;flex:none}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
+.sw[aria-pressed="true"]::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:900;font-size:17px;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.sw:disabled{opacity:.28}
+.sw:disabled::after{content:"";position:absolute;left:4px;right:4px;top:50%;height:3px;background:var(--ink);transform:rotate(-45deg);border-radius:2px}
+.swother{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted)}
+.swother i{width:16px;height:16px;border-radius:999px;display:inline-block}

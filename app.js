@@ -1,6 +1,6 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=42";
-import { petSvg } from "./pet.js?v=42";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=43";
+import { petSvg } from "./pet.js?v=43";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -241,15 +241,17 @@ $("obForm").onsubmit = async (e) => {
 /* ---------- session ---------- */
 async function loadPartners() {
   const [p, c] = await Promise.all([
-    sb.from("partners").select("user_id,slot,name,look,lang,is_admin"),
-    sb.from("couples").select("code,city").maybeSingle(),
+    sb.from("partners").select("user_id,slot,name,look,lang,is_admin,color"),
+    sb.from("couples").select("code,city,samen_color").maybeSingle(),
   ]);
   if (p.error) return null;
   const mine = (p.data || []).find((x) => x.user_id === uid) || null;
   if (mine) {
     NAME.p1 = ""; NAME.p2 = "";
-    p.data.forEach((x) => { NAME[x.slot] = x.name; });
-    if (!c.error && c.data) { coupleCode = c.data.code; city = c.data.city; }
+    COLOR.p1 = ""; COLOR.p2 = ""; COLOR.samen = "";
+    p.data.forEach((x) => { NAME[x.slot] = x.name; COLOR[x.slot] = x.color || ""; });
+    if (!c.error && c.data) { coupleCode = c.data.code; city = c.data.city; COLOR.samen = c.data.samen_color || ""; }
+    applyColors(); renderColors();
   }
   return { mine };
 }
@@ -799,6 +801,59 @@ setInterval(() => {
   if (Math.random() < 0.3 && petUpcoming().length) return petSay(petAbout(pick(petUpcoming().slice(0, 5)))[1]);
   if (Math.random() < 0.5) petSay(pick([T("Tik eens op mij."), T("Ik zag dat."), T("…ladida…"), T("Is het al tijd voor een date?"), T("Je kunt me ook verslepen. Voorzichtig."), T("Ik denk aan jullie. De hele dag eigenlijk.")]));
 }, 45000);
+/* ---------- zelf de kleur van de stipjes kiezen ---------- */
+const COLORS = [["blauw", "Blauw"], ["roze", "Roze"], ["oranje", "Oranje"], ["rood", "Rood"], ["groen", "Groen"], ["turquoise", "Turquoise"], ["paars", "Paars"], ["geel", "Geel"], ["bruin", "Bruin"], ["grijs", "Grijsblauw"]];
+const COLOR = { p1: "", p2: "", samen: "" };
+const COLOR_DEF = { p1: "blauw", p2: "roze", samen: "oranje" };
+// wat er echt getoond wordt: de keuze, anders de standaardkleur; bij een dubbele schuift de laatste op naar een vrije kleur
+function colorsNow() {
+  const out = {}, used = new Set(), ok = (k) => COLORS.some((c) => c[0] === k);
+  ["p1", "p2", "samen"].forEach((w) => {
+    let k = ok(COLOR[w]) ? COLOR[w] : COLOR_DEF[w];
+    if (used.has(k)) k = (COLORS.find((c) => !used.has(c[0])) || COLORS[0])[0];
+    used.add(k); out[w] = k;
+  });
+  return out;
+}
+function applyColors() {
+  const now = colorsNow(), st = document.documentElement.style;
+  ["p1", "p2", "samen"].forEach((w) => {
+    st.setProperty("--" + w, "var(--c-" + now[w] + ")");
+    st.setProperty("--" + w + "-soft", "color-mix(in srgb, var(--c-" + now[w] + ") 20%, var(--surface))");
+  });
+  try { ls.set("ok-colors", JSON.stringify(now)); } catch {}
+}
+// meteen bij het opstarten de laatst bekende kleuren, zodat het scherm niet verspringt
+try { const sv = JSON.parse(localStorage.getItem("ok-colors") || "null"); if (sv) { Object.assign(COLOR, sv); applyColors(); } } catch {}
+async function setColor(which, key) {
+  const { error } = await sb.rpc("set_colors", which === "samen" ? { p_samen: key } : { p_mine: key });
+  if (error) return toast(/E_TAKEN/.test(error.message) ? T("Die kleur is al in gebruik") : T("Dat lukte niet"), /E_TAKEN/.test(error.message) ? T("Kies er een die nog vrij is.") : T("Controleer je internet."));
+  COLOR[which === "samen" ? "samen" : me] = key; applyColors(); renderColors(); render();
+}
+function renderColors() {
+  const B = document.getElementById("colorBox"); if (!B || !me) return; B.textContent = "";
+  const now = colorsNow(), o = oSlot(), nameOf = (k) => T((COLORS.find((c) => c[0] === k) || ["", k])[1]);
+  B.appendChild(el("p", "labhint", T("Kies de kleur van jouw stipjes en van wat jullie samen doen. Elke kleur kan maar één keer.")));
+  [[me, T("Jouw kleur")], ["samen", T("Samen")]].forEach(([w, label]) => {
+    const r = el("div", "labrow"); r.appendChild(el("span", "lablbl", label));
+    const row = el("div", "swrow");
+    COLORS.forEach(([k, name]) => {
+      const taken = Object.entries(now).some(([x, v]) => x !== w && v === k);
+      const b = el("button", "sw"); b.type = "button"; b.style.background = "var(--c-" + k + ")";
+      b.setAttribute("aria-label", T(name) + (taken ? " · " + T("al in gebruik") : "")); b.title = T(name);
+      b.setAttribute("aria-pressed", now[w] === k); b.disabled = taken;
+      b.onclick = () => { if (now[w] !== k) setColor(w, k); };
+      row.appendChild(b);
+    });
+    r.appendChild(row); B.appendChild(r);
+  });
+  if (NAME[o]) {
+    const r = el("div", "labrow"), s = el("span", "swother"), dot = el("i"); dot.style.background = "var(--c-" + now[o] + ")";
+    s.appendChild(dot); s.appendChild(document.createTextNode(nm(o) + T(" kiest zelf · nu ") + nameOf(now[o]).toLowerCase()));
+    r.appendChild(s); B.appendChild(r);
+  }
+}
+
 /* ---------- eigen agenda koppelen (Google, alleen lezen) ---------- */
 const GCAL_CLIENT = "658672201207-h1aa19ftvb54fcqgauqjvl8vq0cnfr5n.apps.googleusercontent.com";
 const GCAL_SCOPE = "https://www.googleapis.com/auth/calendar.events.readonly";
@@ -1184,7 +1239,7 @@ function subscribe() {
     .on("postgres_changes", { event: "*", schema: "public", table: "days" }, () => { clearTimeout(wijTimer); wijTimer = setTimeout(loadWij, 250); })
     .on("postgres_changes", { event: "*", schema: "public", table: "ideas" }, () => { clearTimeout(wijTimer); wijTimer = setTimeout(loadWij, 250); })
     .on("postgres_changes", { event: "*", schema: "public", table: "tips" }, () => { clearTimeout(tipTimer); tipTimer = setTimeout(loadTips, 250); })
-    .on("postgres_changes", { event: "*", schema: "public", table: "couples" }, () => { clearTimeout(tipTimer); tipTimer = setTimeout(loadTips, 250); })
+    .on("postgres_changes", { event: "*", schema: "public", table: "couples" }, () => { clearTimeout(tipTimer); tipTimer = setTimeout(loadTips, 250); clearTimeout(partnerTimer); partnerTimer = setTimeout(refreshPartners, 400); })
     .on("postgres_changes", { event: "*", schema: "public", table: "partners" }, () => { clearTimeout(partnerTimer); partnerTimer = setTimeout(refreshPartners, 400); })
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "pings" }, (p) => {
       if (p.new && p.new.from_slot && p.new.from_slot !== me) { ls.set("ok-love-seen-" + uid, p.new.created_at); receiveLove(p.new.from_slot, 1, p.new.kind); }
@@ -1274,7 +1329,7 @@ $("nextBtn").onclick = () => shiftMonth(1);
 /* ---------- rendering ---------- */
 const approved = () => events.filter((e) => e.status === "approved");
 const changeForMe = () => events.filter((e) => e.change && e.change_by !== me);
-function render() { if (!me) return; renderCal(); renderReq(); renderWij(); renderTips(); renderAdmin(); renderBadge(); renderGcal(); }
+function render() { if (!me) return; renderColors(); renderCal(); renderReq(); renderWij(); renderTips(); renderAdmin(); renderBadge(); renderGcal(); }
 /* herhaalafspraken: losse afspraken met dezelfde reeks; bij Verzoeken telt een reeks als één voorstel */
 function seriesHeads(list) { const seen = new Set(); return list.filter((e) => { if (!e.series_id) return true; if (seen.has(e.series_id)) return false; seen.add(e.series_id); return true; }); }
 const seriesCount = (list, e) => (e.series_id ? list.filter((x) => x.series_id === e.series_id).length : 1);
