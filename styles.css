@@ -618,3 +618,5 @@ a.mini{text-decoration:none;display:inline-block}
 /* alleen verder: alles wat om een partner draait valt weg */
 :root[data-solo="1"] #tabReq,:root[data-solo="1"] .lovebox,:root[data-solo="1"] .check.nudge{display:none!important}
 .obkind{margin-bottom:6px} .obkind button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.famname{display:flex;flex-direction:column} .famname small{color:var(--muted);font-weight:600;font-size:12px}
+#leaveShare .check{margin:6px 0}
