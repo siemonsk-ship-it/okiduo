@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Archivo:wght@400;600;700;800&family=Outfit:wght@600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=54">
+<link rel="stylesheet" href="styles.css?v=55">
 </head>
 <body>
 
@@ -29,31 +29,52 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--samen)" d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.6 1.2 5.4 3.1C13.8 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg>
     <span class="s">duo</span>
   </div>
-  <h1>De vrolijke agenda voor jullie twee</h1>
-  <p class="lead">Jullie eigen afspraken en alles wat jullie samen doen, in één agenda. Met kinderen, huisdieren en een hartje dat meegroeit.</p>
+  <h1>Had jij vrijdag nou iets?</h1>
+  <p class="lead">Okiduo is de agenda voor jullie twee. Je ziet wat de ander heeft en plant dingen samen, zonder er eerst over te appen.</p>
   <button class="btn primary" id="landStart" type="button">Maak jullie agenda</button>
-  <p class="free">Altijd gratis. Ook als je alleen bent, met of zonder kind of huisdier.</p>
+  <p class="free">Altijd gratis.</p>
   <button class="btn nope" id="landInstall" type="button" hidden>📲 Zet Okiduo op je telefoon</button>
   <button class="linkbtn" id="landLogin" type="button">Ik heb al een account</button>
-  <div class="feats">
-    <div class="feat"><span aria-hidden="true">💛</span><div><b>Samen beslissen</b><p>Alleen wat jullie samen gaan doen vraagt een ja van de ander. Je eigen afspraken staan er meteen in.</p></div></div>
-    <div class="feat"><span aria-hidden="true">🧒</span><div><b>Kinderen en huisdieren doen mee</b><p>Geef ze een eigen stipje en kleur. Plan zwemles of de dierenarts, alleen voor hen of samen met een van jullie.</p></div></div>
-    <div class="feat"><span aria-hidden="true">📅</span><div><b>Je andere agenda erbij</b><p>Koppel Google Agenda of Outlook en zie meteen wanneer je al iets hebt. Of zet Okiduo in je eigen agenda-app.</p></div></div>
-    <div class="feat"><span aria-hidden="true">🔔</span><div><b>Herinneringen zoals jij wilt</b><p>Kies zelf wanneer je een seintje krijgt: een kwartier, een uur of een dag van tevoren. Met de plek erbij.</p></div></div>
-    <div class="feat"><span aria-hidden="true">🎲</span><div><b>Ideeën als je het even niet weet</b><p>Vul jullie potje en laat de app jullie verrassen, met tips uit jullie stad.</p></div></div>
-    <div class="feat"><span aria-hidden="true">💜</span><div><b>Bumpy, jullie hartje</b><p>Hij groeit als jullie lief zijn voor elkaar, wijst op vrije avonden en komt zelf met ideeën.</p></div></div>
+
+  <div class="lp-demo" aria-hidden="true">
+    <div class="lp-week">
+      <div><i>ma</i><b>7</b></div>
+      <div><i>di</i><b>8</b><span class="dot d-lpm"></span></div>
+      <div><i>wo</i><b>9</b></div>
+      <div><i>do</i><b>10</b><span class="dot d-p2"></span></div>
+      <div class="on"><i>vr</i><b>11</b><span class="dot d-samen"></span></div>
+      <div><i>za</i><b>12</b><span class="dot d-p1"></span></div>
+      <div><i>zo</i><b>13</b></div>
+    </div>
+    <div class="lp-row"><span class="dot d-samen"></span><div><b>Sushi</b><small>vrijdag 19:00</small></div><em class="wait">wacht op een ja</em></div>
+    <div class="lp-row"><span class="dot d-p1"></span><div><b>Kapper</b><small>zaterdag 10:00</small></div></div>
+    <div class="lp-row"><span class="dot d-lpm"></span><div><b>Dierenarts</b><small>dinsdag 16:30</small></div></div>
+    <div class="lp-bumpy"><div id="landPet"></div><p>Vrijdag zijn jullie allebei vrij. Sushi?</p></div>
   </div>
-  <h2>Ook voor jou alleen</h2>
-  <div class="feats">
-    <div class="feat"><span aria-hidden="true">🌱</span><div><b>Je eigen agenda, zonder gedoe</b><p>Geen partner? Alles staat meteen in je agenda, met of zonder kind of huisdier. Bumpy let erop dat je ook iets leuks voor jezelf plant.</p></div></div>
-    <div class="feat"><span aria-hidden="true">🤝</span><div><b>Uit elkaar, toch samen zorgen</b><p>Ieder houdt een eigen agenda. De afspraken van een kind of huisdier kunnen jullie blijven delen, alleen als jullie dat allebei willen.</p></div></div>
-  </div>
-  <h2>Zo werkt het</h2>
+
+  <h2>Wat je ermee doet</h2>
+  <ul class="lp-list">
+    <li><span class="dot d-samen"></span><div><b>Samen iets plannen.</b><span>Jij stelt voor, de ander zegt ja. Dan pas staat het erin. Je eigen dingen zet je er gewoon zelf in.</span></div></li>
+    <li><span class="dot d-lpm"></span><div><b>De kinderen en de hond erbij.</b><span>Ieder een eigen kleur. Zwemles, oppas, dierenarts: je ziet in één blik wie waar moet zijn.</span></div></li>
+    <li><span class="dot d-p1"></span><div><b>Je werkagenda kijkt mee.</b><span>Koppel Google of Outlook, dan weet Okiduo wanneer je al bezet bent.</span></div></li>
+    <li><span class="dot d-p2"></span><div><b>Op tijd een seintje.</b><span>Een kwartier, een uur of een dag van tevoren. Jij kiest.</span></div></li>
+    <li><span class="dot d-samen"></span><div><b>Geen inspiratie?</b><span>Gooi ideeën in het potje en laat de app er een kiezen.</span></div></li>
+  </ul>
+
+  <h2>En dan is er Bumpy</h2>
+  <p class="lp-p">Bumpy is jullie hartje. Hij groeit als jullie dingen samen doen, botst af en toe tegen de rand van je scherm en wijst een vrije avond aan als het te lang stil is.</p>
+
+  <h2>Alleen? Ook goed.</h2>
+  <p class="lp-p">Okiduo werkt net zo goed voor jou alleen, met of zonder kind of huisdier.</p>
+  <p class="lp-p">Ga je uit elkaar, dan houdt ieder een eigen agenda. Wat er voor de kinderen of de hond gepland staat kun je blijven delen, als jullie dat allebei willen.</p>
+
+  <h2>Zo begin je</h2>
   <ol class="how">
-    <li>Maak een account en kies: met z'n tweeën of voor jezelf.</li>
-    <li>Met z'n tweeën? Stuur de uitnodiging naar je geliefde.</li>
-    <li>Plan je eerste afspraak met de plus.</li>
+    <li>Maak een account. Duurt een minuut.</li>
+    <li>Stuur je lief de uitnodiging.</li>
+    <li>Plan iets.</li>
   </ol>
+  <p class="lp-sign">We maakten Okiduo eerst voor onszelf. Nu is hij ook van jullie.</p>
   <button class="btn primary" id="landStart2" type="button">Maak jullie agenda</button>
   <button class="linkbtn quiet" id="landLang" type="button"></button>
   <a class="linkbtn quiet" href="privacy.html">Privacy</a>
@@ -452,6 +473,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=54"></script>
+<script type="module" src="app.js?v=55"></script>
 </body>
 </html>

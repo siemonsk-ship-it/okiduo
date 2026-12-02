@@ -624,3 +624,29 @@ a.mini{text-decoration:none;display:inline-block}
 .famcodeout{font-family:var(--f-display);font-size:26px;font-weight:700;letter-spacing:.14em;text-align:center;background:var(--bg);border:2px dashed var(--line);border-radius:14px;padding:12px;margin:6px 0 10px;user-select:all}
 .calsync{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 2px 0;font-size:12.5px;font-weight:700;color:var(--muted)} .calsync span{min-width:0;overflow-wrap:anywhere}
 .calsync .mini{flex:none}
+/* welkom-pagina: laat de app zien in plaats van erover te vertellen */
+.landing h1{text-align:left;font-size:clamp(32px,9.5vw,42px);margin-top:14px}
+.landing p.lead{text-align:left;font-size:16px;color:var(--ink);font-weight:600}
+.landing .free{text-align:left;margin:-8px 0 0}
+.landing #landLogin{align-self:flex-start;padding-left:0}
+.landing h2{font-size:24px;margin:26px 0 0}
+.d-lpm{background:#8A5A2B}
+.lp-demo{background:var(--surface);border-radius:24px;padding:14px 14px 12px;box-shadow:var(--shadow);transform:rotate(-1.2deg);margin:14px 4px 0;display:flex;flex-direction:column;gap:8px}
+.lp-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px}
+.lp-week>div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 8px;border-radius:12px;min-height:58px}
+.lp-week i{font-style:normal;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase}
+.lp-week b{font-family:var(--f-display);font-size:17px;color:var(--ink)}
+.lp-week .on{background:var(--surface-2)}
+.lp-week .dot,.lp-row .dot,.lp-list .dot{width:8px;height:8px;border-radius:999px;flex:none;display:block}
+.lp-row{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:9px 12px}
+.lp-row .dot{width:10px;height:10px}
+.lp-row div{display:flex;flex-direction:column;min-width:0;flex:1} .lp-row b{color:var(--ink);font-size:15px} .lp-row small{color:var(--muted);font-weight:700;font-size:12px}
+.lp-row .wait{font-style:normal;font-size:11px;font-weight:800;color:var(--samen);background:var(--samen-soft);border-radius:999px;padding:3px 8px;white-space:nowrap}
+.lp-bumpy{display:flex;align-items:center;gap:8px;margin-top:2px}
+.lp-bumpy #landPet{width:58px;flex:none} .lp-bumpy #landPet svg{width:100%;height:auto;display:block}
+.lp-bumpy p{margin:0;background:var(--surface-2);border-radius:16px 16px 16px 4px;padding:9px 12px;font-weight:700;font-size:14px;color:var(--ink)}
+.lp-list{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:16px}
+.lp-list li{display:flex;gap:12px;align-items:flex-start} .lp-list .dot{width:12px;height:12px;margin-top:6px}
+.lp-list div{display:flex;flex-direction:column;gap:1px} .lp-list b{color:var(--ink);font-size:17px;font-family:var(--f-display)} .lp-list span:not(.dot){color:var(--muted);font-weight:600;font-size:15px}
+.lp-p{margin:0;color:var(--muted);font-weight:600;font-size:15px}
+.lp-sign{margin:18px 0 0;font-family:var(--f-display);font-size:18px;color:var(--ink);font-weight:700}
