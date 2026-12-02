@@ -1,5 +1,6 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+"Met (mag leeg)": "With (optional)",
 "🧒 Kinderen en huisdieren": "🧒 Kids and pets",
 "Geef kinderen of huisdieren een eigen stipje. Ze krijgen geen account: jullie plannen voor ze in.": "Give kids or pets their own dot. They don't get an account: you plan for them.",
 "+ Kind of huisdier toevoegen": "+ Add a kid or pet",

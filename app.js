@@ -1,6 +1,6 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=45";
-import { petSvg } from "./pet.js?v=45";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=46";
+import { petSvg } from "./pet.js?v=46";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -47,7 +47,7 @@ let loaded = false;
 const now = new Date();
 let cur = new Date(now.getFullYear(), now.getMonth(), 1);
 let sel = ymd(now);
-let form = { who: "samen", emoji: EMOJI[0] };
+let form = { who: "samen", plus: [], emoji: EMOJI[0] };
 let confirmDel = null;
 let channel = null;
 let isAdmin = false, tips = [], tipStats = [], city = null, tipsLoaded = false, confirmTip = null, tipEditId = null;
@@ -865,6 +865,10 @@ function renderColors() {
 }
 
 /* ---------- gezinsleden: kinderen en huisdieren met een eigen stipje ---------- */
+// wie er nog meer bij is: gezinsleden die bij een afspraak zijn aangetikt
+const plusOf = (e) => (Array.isArray(e && e.plus) ? e.plus : []).filter((x) => x !== e.who && FAMILY.some((m) => m.slot === x));
+const whoText = (e) => [WHO_LABEL[e.who] || T("Samen")].concat(plusOf(e).map((x) => WHO_LABEL[x])).join(" + ");
+const whoDots = (e, extra) => [e.who || "samen"].concat(plusOf(e)).map((w) => el("span", "dot d-" + w + (extra || "")));
 const FAM_ICONS = ["👶", "🧒", "👧", "👦", "🧑", "🐶", "🐱", "🐰", "🐹", "🐦", "🐴", "🐟"];
 let famEdit = null; // null = lijst, anders { slot, name, icon, color, ask }
 async function famSave() {
@@ -1446,7 +1450,7 @@ function renderCal() {
     if (sds.length || miles.length) c.classList.add("special");
     const list = (byDay[k] || []).slice().sort(sortEv);
     c.setAttribute("aria-label", fDay.format(d) + sds.map((x) => ", " + sdLabel(x, k)).join("") + (hol ? ", " + hol.full : "") + (list.length ? ", " + list.length + T(" afspraken") : ""));
-    list.forEach((e) => marks.push(el("span", "dot d-" + (e.who || "samen"))));
+    list.forEach((e) => whoDots(e).forEach((d) => marks.push(d)));
     if (marks.length) {
       const row = el("span", "dots");
       marks.slice(0, marks.length > 3 ? 2 : 3).forEach((m) => row.appendChild(m));
@@ -1463,7 +1467,7 @@ function card(e) {
   c.appendChild(el("div", "emo", e.emoji || "💛"));
   const b = el("div", "body");
   b.appendChild(el("div", "t", e.title));
-  const m = el("div", "meta", timeText(e)); m.appendChild(el("span", "chip c-" + (e.who || "samen"), WHO_LABEL[e.who] || T("Samen"))); if (e.series_id) m.appendChild(el("span", "lock", "🔁")); if (e.private) { const lk = el("span", "lock", "🔒"); lk.title = T("Alleen jij ziet dit."); m.appendChild(lk); } b.appendChild(m);
+  const m = el("div", "meta", timeText(e)); m.appendChild(el("span", "chip c-" + (e.who || "samen"), WHO_LABEL[e.who] || T("Samen"))); plusOf(e).forEach((x) => m.appendChild(el("span", "chip c-" + x, WHO_LABEL[x]))); if (e.series_id) m.appendChild(el("span", "lock", "🔁")); if (e.private) { const lk = el("span", "lock", "🔒"); lk.title = T("Alleen jij ziet dit."); m.appendChild(lk); } b.appendChild(m);
   if (e.note) b.appendChild(el("div", "txt", e.note));
   c.appendChild(b); return c;
 }
@@ -1592,7 +1596,7 @@ function processNotices() {
   if (newReq.length > 2) toast(other + T(" heeft ") + newReq.length + T(" nieuwe voorstellen"), T("Bekijk ze en keur goed of af."), [["primary", T("Bekijken"), () => setView("req")]]);
   else newReq.forEach((e) => toast(other + T(" wil iets in de agenda zetten"), line(e), [["yes", T("Goedkeuren"), () => decide(e.id, "approved")], ["nope", T("Afwijzen"), () => decide(e.id, "declined")]]));
   if (added.length > 2) toast(other + T(" heeft ") + added.length + T(" dingen toegevoegd"), T("Kijk in de agenda."));
-  else added.forEach((e) => toast(other + T(" heeft iets toegevoegd"), line(e) + T(" · voor ") + WHO_LABEL[e.who], [["primary", T("Bekijken"), () => goTo(e)]]));
+  else added.forEach((e) => toast(other + T(" heeft iets toegevoegd"), line(e) + T(" · voor ") + whoText(e), [["primary", T("Bekijken"), () => goTo(e)]]));
   decided.forEach((e) => { const ok = e.status === "approved"; const act = ok ? shareNudge() : null; toast(ok ? other + T(" zegt ja! 🎉") : other + T(" heeft afgewezen"), e.title + " · " + whenText(e), act, act ? 10000 : 6000); });
   chgReq.forEach((e) => toast(other + T(" wil iets aanpassen"), line({ ...e, ...e.change }), [["yes", T("Goedkeuren"), () => resolveChange(e.id, true)], ["nope", T("Bekijken"), () => setView("req")]]));
   chgDone.forEach((e) => {
@@ -1692,9 +1696,9 @@ function renderBusy() {
   B.appendChild(el("div", "busyh", multi ? T("In deze periode staat al:") : T("Op deze dag staat al:")));
   rows.forEach((ev) => {
     const r = el("div", "busyrow");
-    r.appendChild(el("span", "dot d-" + (ev.who || "samen")));
+    { const dw = el("span", "dotcol"); whoDots(ev).forEach((d) => dw.appendChild(d)); r.appendChild(dw); }
     const t = el("span", "bt"); t.appendChild(el("b", null, (ev.emoji ? ev.emoji + " " : "") + ev.title));
-    t.appendChild(el("small", null, (multi || spans(ev) ? whenText(ev) : timeText(ev)) + " · " + (WHO_LABEL[ev.who] || T("Samen")) + (ev.status === "pending" ? T(" · wacht op goedkeuring") : "")));
+    t.appendChild(el("small", null, (multi || spans(ev) ? whenText(ev) : timeText(ev)) + " · " + whoText(ev) + (ev.status === "pending" ? T(" · wacht op goedkeuring") : "")));
     r.appendChild(t); B.appendChild(r);
   });
 }
@@ -1716,7 +1720,7 @@ function renderDatePicker() {
     c.appendChild(el("span", "n", day.getDate()));
     const list = map[k] || [];
     const dots = el("span", "dots");
-    list.slice(0, 3).forEach((ev) => dots.appendChild(el("span", "dot d-" + (ev.who || "samen") + (ev.status === "pending" ? " pend" : ""))));
+    list.slice(0, 3).forEach((ev) => whoDots(ev, ev.status === "pending" ? " pend" : "").forEach((d) => dots.appendChild(d)));
     c.appendChild(dots);
     c.setAttribute("aria-label", fDay.format(day) + (list.length ? ", " + (list.length === 1 ? T("1 afspraak") : list.length + T(" afspraken")) : T(", nog vrij")));
     c.onclick = () => setDate(dpField, k);
@@ -1746,6 +1750,11 @@ $("dpNext").onclick = () => { dpMonth = new Date(dpMonth.getFullYear(), dpMonth.
 const editNeedsApproval = () => form.editEv && form.editEv.status === "approved" && (form.editEv.who === "samen" || form.who === "samen");
 function syncForm() {
   $("fWho").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === form.who));
+  // erbij: de gezinsleden die niet zelf de hoofdkeuze zijn
+  form.plus = (form.plus || []).filter((x) => x !== form.who && FAMILY.some((m) => m.slot === x));
+  const others = FAMILY.filter((m) => m.slot !== form.who), PW = $("fPlus");
+  $("plusRow").hidden = !others.length; PW.textContent = "";
+  others.forEach((m) => { const b = el("button", "o-" + m.slot, WHO_LABEL[m.slot]); b.type = "button"; b.setAttribute("aria-pressed", form.plus.includes(m.slot)); b.onclick = () => { form.plus = form.plus.includes(m.slot) ? form.plus.filter((x) => x !== m.slot) : form.plus.concat(m.slot); syncForm(); }; PW.appendChild(b); });
   // verbergen voor de ander kan alleen bij iets van jezelf
   $("repRow").hidden = !!form.editEv || !!form.tipId; if ($("repRow").hidden) $("fRepeat").value = "";
   $("repCountWrap").hidden = !$("fRepeat").value;
@@ -1769,7 +1778,7 @@ function syncForm() {
   }
   $("addH").textContent = T("Nieuwe afspraak"); $("addHint").hidden = false;
   const needs = form.who === "samen";
-  $("addHint").textContent = needs ? T("Iets voor jullie samen: komt in de agenda zodra ") + oName() + T(" hem goedkeurt.") : priv ? T("Alleen jij ziet dit. ") + oName() + T(" ziet het niet en krijgt geen melding.") : (/^m/.test(form.who) ? T("Voor ") : T("Alleen voor ")) + (WHO_LABEL[form.who] || "") + T(": komt meteen in de agenda.");
+  $("addHint").textContent = needs ? T("Iets voor jullie samen: komt in de agenda zodra ") + oName() + T(" hem goedkeurt.") : priv ? T("Alleen jij ziet dit. ") + oName() + T(" ziet het niet en krijgt geen melding.") : (/^m/.test(form.who) || (form.plus || []).length ? T("Voor ") : T("Alleen voor ")) + whoText(form) + T(": komt meteen in de agenda.");
   $("sendBtn").textContent = needs ? T("Voorstellen") : T("Toevoegen");
 }
 function fillForm(from) {
@@ -1784,14 +1793,14 @@ function fillForm(from) {
 }
 function openAdd(from) {
   fillForm(from);
-  form = { who: from ? from.who : "samen", emoji: from ? from.emoji : EMOJI[0], reofferId: from ? from.id : null, editEv: null };
+  form = { who: from ? from.who : "samen", plus: from ? plusOf(from) : [], emoji: from ? from.emoji : EMOJI[0], reofferId: from ? from.id : null, editEv: null };
   syncForm(); $("addScrim").hidden = false; setTimeout(() => { try { $("fTitle").focus(); } catch {} }, 60);
   petReact("nieuwsgierig", "", 4000);
 }
 function openEdit(e) {
   confirmDel = null;
   fillForm(e);
-  form = { who: e.who, emoji: e.emoji || EMOJI[0], reofferId: null, editEv: e };
+  form = { who: e.who, plus: plusOf(e), emoji: e.emoji || EMOJI[0], reofferId: null, editEv: e };
   syncForm(); $("addScrim").hidden = false;
 }
 /* ---------- eigen tijdkiezer ---------- */
@@ -1861,7 +1870,7 @@ $("addForm").onsubmit = async (e) => {
   if (endDate && endDate > addDays(date, 62)) return err(T("Een afspraak mag hooguit 2 maanden duren."));
   if (!allDay && !start) return err(T("Vul een begintijd in, of kies Hele dag."));
   if (!allDay && !endDate && end && end < start) return err(T("De eindtijd ligt voor de begintijd."));
-  const fields = { title, date, end_date: endDate, all_day: allDay, start_time: allDay ? "" : start, end_time: allDay ? "" : end || "", who: form.who, emoji: form.emoji, note: $("fNote").value.trim(), private: form.who === me && $("fPrivate").checked };
+  const fields = { title, date, end_date: endDate, all_day: allDay, start_time: allDay ? "" : start, end_time: allDay ? "" : end || "", who: form.who, plus: (form.plus || []).slice().sort(), emoji: form.emoji, note: $("fNote").value.trim(), private: form.who === me && $("fPrivate").checked };
   $("sendBtn").disabled = true;
   try {
     if (form.editEv) {

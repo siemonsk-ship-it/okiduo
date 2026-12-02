@@ -598,3 +598,6 @@ a.mini{text-decoration:none;display:inline-block}
 .famic{width:42px;height:42px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:22px;padding:0;flex:none}
 .famic[aria-pressed="true"]{border-color:var(--accent);background:var(--surface-2)}
 .fambtns{margin:6px 0 14px;align-items:center} .famdel{margin-left:auto;color:var(--muted)}
+.dotcol{display:inline-flex;flex-direction:column;gap:3px;flex:none;align-self:flex-start;margin-top:6px}
+.ev .meta .chip+.chip{margin-left:4px}
+.busyrow .dotcol .dot{margin-top:0}
