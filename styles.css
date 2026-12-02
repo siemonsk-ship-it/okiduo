@@ -650,3 +650,5 @@ a.mini{text-decoration:none;display:inline-block}
 .lp-list div{display:flex;flex-direction:column;gap:1px} .lp-list b{color:var(--ink);font-size:17px;font-family:var(--f-display)} .lp-list span:not(.dot){color:var(--muted);font-weight:600;font-size:15px}
 .lp-p{margin:0;color:var(--muted);font-weight:600;font-size:15px}
 .lp-sign{margin:18px 0 0;font-family:var(--f-display);font-size:18px;color:var(--ink);font-weight:700}
+.ideawrap{display:flex;flex-direction:column;gap:4px} .ideanote{margin:0 4px 8px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.tipnew{display:block;color:var(--samen);font-weight:800}

@@ -1,10 +1,10 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T as TT, setLang, langExplicit, translateDom } from "./i18n.js?v=58";
+import { LANG, LOCALE, T as TT, setLang, langExplicit, translateDom } from "./i18n.js?v=59";
 let SOLO = false; // alleen verder: geen partner, dus ook geen goedkeuring
 // teksten die over 'jullie' gaan krijgen in de solo-stand een eigen versie
 const SOLO_NL = {"Jullie ei is uitgekomen! 🎉": "Je ei is uitgekomen! 🎉", "Ik mis jullie.": "Ik mis je.", "Ik lees een boek over jullie. Spannend.": "Ik lees een boek over jou. Spannend.", "Ik zie een date aankomen! Ik zwaai alvast.": "Ik zie iets leuks aankomen! Ik zwaai alvast.", "Ik zoek jullie volgende date. Nog niks te zien.": "Ik zoek je volgende uitje. Nog niks te zien.", ". Jullie ook?": ". Jij ook?", "Misschien iets voor jullie: ": "Misschien iets voor jou: ", "Ik rende op jullie af. De muur was eerder.": "Ik rende op je af. De muur was eerder.", "Ik viel bijna. Voor jullie.": "Ik viel bijna. Voor jou.", "Zo zie ik jullie veel beter.": "Zo zie ik je veel beter.", "Zal ik iets leuks voor jullie uitzoeken?": "Zal ik iets leuks voor je uitzoeken?", "Ik heb geteld: jullie hebben ": "Ik heb geteld: je hebt ", " dingen samen gepland. Ik nul. Oneerlijk.": " leuke dingen gepland. Ik nul. Oneerlijk.", "Ik bots overal tegenaan. Vooral tegen jullie. Uit liefde.": "Ik bots overal tegenaan. Vooral tegen jou. Uit liefde.", "Er staat niks samen gepland. Ik val bijna flauw.": "Er staat niks leuks gepland. Ik val bijna flauw.", "Ik heb honger… stuur eens een hartje?": "Ik heb honger… plan eens iets leuks?", "Wanneer gaan jullie weer iets leuks doen?": "Wanneer ga je weer iets leuks doen?", "Ik denk aan jullie. De hele dag eigenlijk.": "Ik denk aan je. De hele dag eigenlijk.", "Kies de kleur van jouw stipjes en van wat jullie samen doen. Elke kleur kan maar één keer.": "Kies de kleur van je stipjes. Elke kleur kan maar één keer.", "Geef kinderen of huisdieren een eigen stipje. Ze krijgen geen account: jullie plannen voor ze in.": "Geef kinderen of huisdieren een eigen stipje. Ze krijgen geen account: jij plant voor ze in.", "Met een persoonlijke link (iCal) zie je jullie Okiduo-afspraken in Google Agenda, Apple Agenda of Outlook. Alleen lezen. De andere app haalt de link zelf op en dat kan uren duren: Google Agenda doet er soms een dag over. Vernieuwen daar helpt niet.": "Met een persoonlijke link (iCal) zie je je Okiduo-afspraken in Google Agenda, Apple Agenda of Outlook. Alleen lezen. De andere app haalt de link zelf op en dat kan uren duren: Google Agenda doet er soms een dag over. Vernieuwen daar helpt niet.", "Deel deze link met niemand: wie hem heeft, kan jullie afspraken lezen. Uitgelekt? Maak een nieuwe link.": "Deel deze link met niemand: wie hem heeft, kan je afspraken lezen. Uitgelekt? Maak een nieuwe link.", "Kies wat je wilt aanpassen. Zodra jullie met z'n tweeën zijn, doen jullie dit om de beurt.": "Kies wat je wilt aanpassen.", "Wij plannen onze dates met Okiduo. Gratis en erg leuk voor stellen: ": "Ik plan mijn leuke dingen met Okiduo. Gratis en erg handig: ", "Nog geen speciale dagen. Begin met de dag dat jullie samen zijn, of jullie verjaardagen.": "Nog geen speciale dagen. Begin met een verjaardag of een dag die je niet wilt vergeten.", "Nog geen eigen ideeën. Wat zouden jullie graag eens samen doen?": "Nog geen eigen ideeën. Wat zou je graag eens doen?", "Het potje is nog leeg. Wat zouden jullie graag eens samen doen?": "Het potje is nog leeg. Wat zou je graag eens doen?", "Wat dachten jullie van…": "Wat dacht je van…", "Kies jullie plaats…": "Kies je plaats…", "Kies jullie plaats, dan komen er ook date-tips uit de buurt in het potje.": "Kies je plaats, dan komen er ook tips uit de buurt in het potje.", "Hiervoor moet je reserveren. Doe dat eerst, zodat jullie niet voor niets gaan.": "Hiervoor moet je reserveren. Doe dat eerst, zodat je niet voor niets gaat.", "🎯 Tips die bij jullie passen": "🎯 Tips die bij je passen", "Jullie plaats": "Je plaats", "Wat vinden jullie leuk? Dan passen de tips beter bij jullie.": "Wat vind je leuk? Dan passen de tips beter bij je.", "Wij": "Voor mij", "Jullie twee kleuren": "Twee kleuren", "Date-ideeën en vrije dagen aanwijzen": "Ideeën en vrije dagen aanwijzen"};
 const T = (s) => TT(SOLO && SOLO_NL[s] ? SOLO_NL[s] : s);
-import { petSvg } from "./pet.js?v=58";
+import { petSvg } from "./pet.js?v=59";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -2215,8 +2215,19 @@ function renderWij() {
 
 /* date-potje: eigen ideeën met de tips uit de buurt ertussendoor */
 function cityTips() {
-  const list = tips.filter((x) => x.active && (SOLO ? x.audience === "solo" || x.audience === "both" : x.audience !== "solo") && (!x.adult || prefs.includes("intiem")) && (x.everywhere || (city && x.city === city)) && !expired(x) && inSeason(x, ymd(new Date())));
+  const list = tips.filter((x) => x.active && (SOLO ? x.audience === "solo" || x.audience === "both" : x.audience !== "solo") && (!x.needs || (x.needs === "kid" ? hasKid() : hasDog())) && (!x.adult || prefs.includes("intiem")) && (x.everywhere || (city && x.city === city)) && !expired(x) && inSeason(x, ymd(new Date())));
   return list.sort((p, q) => (q.sponsored - p.sponsored) || p.title.localeCompare(q.title, LANG));
+}
+// kind of hond in huis: bepaalt welke tips passen (aan het gekozen icoon te zien)
+const hasKid = () => FAMILY.some((m) => ["👶", "🧒", "👧", "👦", "🧑"].includes(m.icon));
+const hasDog = () => FAMILY.some((m) => m.icon === "🐶");
+let ideaShare = null;
+async function suggestIdea(x) {
+  const { data, error } = await sb.rpc("ok_idea_suggest", { p_id: x.id });
+  ideaShare = null;
+  if (error) { renderPotje(); return toast(/E_LIMIT/.test(error.message) ? T("Drie per dag is genoeg") : T("Dat lukte niet"), /E_LIMIT/.test(error.message) ? T("Morgen kun je weer ideeën insturen.") : T("Controleer je internet.")); }
+  x.suggested_at = new Date().toISOString(); renderPotje();
+  toast(T("Bedankt voor je idee!"), data === "known" ? T("Dit idee kenden we al, maar leuk dat je meedenkt.") : T("We kijken ernaar. Past het, dan komt het bij anderen in het potje."));
 }
 function ideaRow(x) {
   const r = el("div", "idea" + (x.used_at ? " done" : ""));
@@ -2228,6 +2239,15 @@ function ideaRow(x) {
     const n = el("button", "mini", T("Nee")); n.type = "button"; n.onclick = () => { confirmIdea = null; renderPotje(); };
     a.append(y, n);
   } else {
+    if (ideaShare === x.id) {
+      const y = el("button", "mini", T("Ja, insturen")); y.type = "button"; y.onclick = () => suggestIdea(x);
+      const n = el("button", "mini", T("Nee")); n.type = "button"; n.onclick = () => { ideaShare = null; renderPotje(); };
+      a.append(y, n); r.appendChild(a);
+      const w = el("div", "ideawrap"); w.appendChild(r);
+      w.appendChild(el("p", "ideanote", T("Dit idee anoniem insturen als tip voor anderen? We kijken er eerst naar. Zet er geen namen of adressen in.")));
+      return w;
+    }
+    if (!x.suggested_at) { const sh = el("button", "mini", "💌"); sh.type = "button"; sh.setAttribute("aria-label", T("Idee insturen voor anderen")); sh.title = T("Idee insturen voor anderen"); sh.onclick = () => { ideaShare = x.id; confirmIdea = null; renderPotje(); }; a.appendChild(sh); }
     const p = el("button", "mini", T("Plannen")); p.type = "button"; p.onclick = () => planIdea(x);
     const d = el("button", "mini", "×"); d.type = "button"; d.setAttribute("aria-label", T("Idee verwijderen")); d.onclick = () => { confirmIdea = x.id; renderPotje(); };
     a.append(p, d);
@@ -2545,7 +2565,8 @@ function renderAdmin() {
     t.appendChild(sm);
     const rate = s.total.shown ? Math.round((s.total.planned / s.total.shown) * 100) + "%" : "–";
     const pay = !x.sponsored ? T("gratis vermelding") : !x.paid_until ? T("betaald, geen einddatum") : (expired(x) ? T("verlopen op ") : T("betaald t/m ")) + fDM.format(parse(x.paid_until));
-    t.appendChild(el("small", null, (x.adult ? CATS.intiem[1] : CATS[x.category] ? CATS[x.category][1] : T("Overig")) + " · " + T("ingepland na tonen: ") + rate + " · " + pay));
+    if (x.community && !x.active) t.appendChild(el("small", "tipnew", T("💌 Ingestuurd door een gebruiker. Kijk het na en zet het aan met Weer tonen.")));
+    t.appendChild(el("small", null, (x.audience === "solo" ? T("Alleen") : x.audience === "both" ? T("Allebei") : T("Stellen")) + (x.needs === "kid" ? " · " + T("met kind") : x.needs === "dog" ? " · " + T("met hond") : "") + " · " + (x.adult ? CATS.intiem[1] : CATS[x.category] ? CATS[x.category][1] : T("Overig")) + " · " + T("ingepland na tonen: ") + rate + " · " + pay));
     if (expired(x)) c.classList.add("off");
     head.appendChild(t); c.appendChild(head);
     const g = el("div", "statgrid");
@@ -2575,7 +2596,7 @@ function resetTipForm() {
 }
 function editTip(x) {
   tipEditId = x.id; $("tTitle").value = x.title; $("tBusiness").value = x.business; $("tCity").value = x.city; $("tDesc").value = x.description; $("tUrl").value = x.url; $("tSponsored").checked = x.sponsored; $("tCat").value = x.category || "overig"; $("tPaid").value = x.paid_until || "";
-  $("tEvery").checked = !!x.everywhere; $("tAdult").checked = !!x.adult; $("tAud").value = x.audience || "duo"; $("tTitleEn").value = x.title_en || ""; if (x.everywhere) $("tCity").value = "";
+  $("tEvery").checked = !!x.everywhere; $("tAdult").checked = !!x.adult; $("tAud").value = x.audience || "duo"; $("tNeeds").value = x.needs || ""; $("tTitleEn").value = x.title_en || ""; if (x.everywhere) $("tCity").value = "";
   $("tBook").checked = !!x.needs_booking; $("tBookUrl").value = x.booking_url || ""; $("tFrom").value = x.season_from || ""; $("tTo").value = x.season_to || ""; tipDays = x.open_days && x.open_days.length ? x.open_days.slice() : [0, 1, 2, 3, 4, 5, 6]; syncTipDays();
   $("tipFormH").textContent = T("Tip aanpassen"); $("tipSave").textContent = T("Opslaan"); $("tipCancel").hidden = false; $("tipErr").hidden = true;
   try { $("tipForm").scrollIntoView({ block: "start", behavior: "smooth" }); } catch {}
@@ -2595,7 +2616,7 @@ $("tipForm").onsubmit = async (e) => {
   if (!tipDays.length) return err(T("Kies minstens één dag waarop het kan."));
   const sf = Number($("tFrom").value) || null, st = Number($("tTo").value) || null;
   if (!!sf !== !!st) return err(T("Kies bij het seizoen een begin- en een eindmaand, of laat beide leeg."));
-  const row = { title, city: every ? "*" : cityV, everywhere: every, adult: $("tAdult").checked, audience: $("tAud").value, title_en: $("tTitleEn").value.trim(), business: $("tBusiness").value.trim(), description: $("tDesc").value.trim(), url, sponsored: $("tSponsored").checked, category: $("tCat").value, paid_until: $("tSponsored").checked && $("tPaid").value ? $("tPaid").value : null,
+  const row = { title, city: every ? "*" : cityV, everywhere: every, adult: $("tAdult").checked, audience: $("tAud").value, needs: $("tNeeds").value || null, title_en: $("tTitleEn").value.trim(), business: $("tBusiness").value.trim(), description: $("tDesc").value.trim(), url, sponsored: $("tSponsored").checked, category: $("tCat").value, paid_until: $("tSponsored").checked && $("tPaid").value ? $("tPaid").value : null,
     needs_booking: $("tBook").checked, booking_url: bUrl, open_days: tipDays.length === 7 ? null : tipDays.slice().sort(), season_from: sf, season_to: st };
   $("tipSave").disabled = true;
   const q = tipEditId ? sb.from("tips").update(row).eq("id", tipEditId) : sb.from("tips").insert({ ...row, emoji: ideaEmoji(title + " " + row.description) });
