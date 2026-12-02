@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Archivo:wght@400;600;700;800&family=Outfit:wght@600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=64">
+<link rel="stylesheet" href="styles.css?v=65">
 </head>
 <body>
 
@@ -243,6 +243,7 @@
     <details class="petlab" id="famWrap"><summary><span>🧒 Kinderen en huisdieren</span></summary><div id="famBox"></div></details>
     <details class="petlab" id="tipsWrap"><summary><span id="tipsTitle">🎯 Tips die bij jullie passen</span></summary>
       <div class="cityrow"><label for="citySel" id="cityLbl">Jullie plaats</label><select id="citySel"></select></div>
+      <div class="cityrow" id="cityOtherRow" hidden><input id="cityOther" maxlength="60" placeholder="Typ je plaats" autocomplete="off"><button type="button" class="btn small primary" id="cityOtherSave">Opslaan</button></div>
       <p class="hint" id="tipsLead">Wat vinden jullie leuk? Dan passen de tips beter bij jullie.</p>
       <div class="prefs" id="prefList"></div>
       <p class="hint" id="tipsHint"></p>
@@ -497,6 +498,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=64"></script>
+<script type="module" src="app.js?v=65"></script>
 </body>
 </html>

@@ -1,5 +1,14 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+"in ": "in ",
+"Andere plaats…": "Another place…",
+"Typ je plaats": "Type your town",
+" We hebben het doorgegeven en gaan op zoek. Tot die tijd krijg je de algemene ideeën.": " We've passed it on and will go looking. Until then you get the general ideas.",
+", vlak bij ": ", close to ",
+", in het potje. Ze komen voorbij als je op Verras me tikt.": ", in the jar. They come up when you tap Surprise me.",
+"Nog zonder tips in de buurt: ": "No tips nearby yet: ",
+"Waar woon je eigenlijk? Dan zoek ik ideeën bij jou in de buurt.": "Where do you live, actually? Then I'll look for ideas near you.",
+"Plaats kiezen": "Choose place",
 "Gratis.": "Free.",
 "De agenda is altijd gratis. Later komen er betaalde extra's bij.": "The calendar is always free. Paid extras will be added later.",
 "Dank je wel!": "Thank you!",

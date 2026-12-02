@@ -1,10 +1,10 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T as TT, setLang, langExplicit, translateDom } from "./i18n.js?v=64";
+import { LANG, LOCALE, T as TT, setLang, langExplicit, translateDom } from "./i18n.js?v=65";
 let SOLO = false; // alleen verder: geen partner, dus ook geen goedkeuring
 // teksten die over 'jullie' gaan krijgen in de solo-stand een eigen versie
 const SOLO_NL = {"Jullie ei is uitgekomen! 🎉": "Je ei is uitgekomen! 🎉", "Ik mis jullie.": "Ik mis je.", "Ik lees een boek over jullie. Spannend.": "Ik lees een boek over jou. Spannend.", "Ik zie een date aankomen! Ik zwaai alvast.": "Ik zie iets leuks aankomen! Ik zwaai alvast.", "Ik zoek jullie volgende date. Nog niks te zien.": "Ik zoek je volgende uitje. Nog niks te zien.", ". Jullie ook?": ". Jij ook?", "Misschien iets voor jullie: ": "Misschien iets voor jou: ", "Ik rende op jullie af. De muur was eerder.": "Ik rende op je af. De muur was eerder.", "Ik viel bijna. Voor jullie.": "Ik viel bijna. Voor jou.", "Zo zie ik jullie veel beter.": "Zo zie ik je veel beter.", "Zal ik iets leuks voor jullie uitzoeken?": "Zal ik iets leuks voor je uitzoeken?", "Ik heb geteld: jullie hebben ": "Ik heb geteld: je hebt ", " dingen samen gepland. Ik nul. Oneerlijk.": " leuke dingen gepland. Ik nul. Oneerlijk.", "Ik bots overal tegenaan. Vooral tegen jullie. Uit liefde.": "Ik bots overal tegenaan. Vooral tegen jou. Uit liefde.", "Er staat niks samen gepland. Ik val bijna flauw.": "Er staat niks leuks gepland. Ik val bijna flauw.", "Ik heb honger… stuur eens een hartje?": "Ik heb honger… plan eens iets leuks?", "Wanneer gaan jullie weer iets leuks doen?": "Wanneer ga je weer iets leuks doen?", "Ik denk aan jullie. De hele dag eigenlijk.": "Ik denk aan je. De hele dag eigenlijk.", "Kies de kleur van jouw stipjes en van wat jullie samen doen. Elke kleur kan maar één keer.": "Kies de kleur van je stipjes. Elke kleur kan maar één keer.", "Geef kinderen of huisdieren een eigen stipje. Ze krijgen geen account: jullie plannen voor ze in.": "Geef kinderen of huisdieren een eigen stipje. Ze krijgen geen account: jij plant voor ze in.", "Met een persoonlijke link (iCal) zie je jullie Okiduo-afspraken in Google Agenda, Apple Agenda of Outlook. Alleen lezen. De andere app haalt de link zelf op en dat kan uren duren: Google Agenda doet er soms een dag over. Vernieuwen daar helpt niet.": "Met een persoonlijke link (iCal) zie je je Okiduo-afspraken in Google Agenda, Apple Agenda of Outlook. Alleen lezen. De andere app haalt de link zelf op en dat kan uren duren: Google Agenda doet er soms een dag over. Vernieuwen daar helpt niet.", "Deel deze link met niemand: wie hem heeft, kan jullie afspraken lezen. Uitgelekt? Maak een nieuwe link.": "Deel deze link met niemand: wie hem heeft, kan je afspraken lezen. Uitgelekt? Maak een nieuwe link.", "Kies wat je wilt aanpassen. Zodra jullie met z'n tweeën zijn, doen jullie dit om de beurt.": "Kies wat je wilt aanpassen.", "Wij plannen onze dates met Okiduo. Gratis en erg leuk voor stellen: ": "Ik plan mijn leuke dingen met Okiduo. Gratis en erg handig: ", "Nog geen speciale dagen. Begin met de dag dat jullie samen zijn, of jullie verjaardagen.": "Nog geen speciale dagen. Begin met een verjaardag of een dag die je niet wilt vergeten.", "Nog geen eigen ideeën. Wat zouden jullie graag eens samen doen?": "Nog geen eigen ideeën. Wat zou je graag eens doen?", "Het potje is nog leeg. Wat zouden jullie graag eens samen doen?": "Het potje is nog leeg. Wat zou je graag eens doen?", "Wat dachten jullie van…": "Wat dacht je van…", "Kies jullie plaats…": "Kies je plaats…", "Kies jullie plaats, dan komen er ook date-tips uit de buurt in het potje.": "Kies je plaats, dan komen er ook tips uit de buurt in het potje.", "Hiervoor moet je reserveren. Doe dat eerst, zodat jullie niet voor niets gaan.": "Hiervoor moet je reserveren. Doe dat eerst, zodat je niet voor niets gaat.", "🎯 Tips die bij jullie passen": "🎯 Tips die bij je passen", "Jullie plaats": "Je plaats", "Wat vinden jullie leuk? Dan passen de tips beter bij jullie.": "Wat vind je leuk? Dan passen de tips beter bij je.", "Wij": "Voor mij", "Jullie twee kleuren": "Twee kleuren", "Date-ideeën en vrije dagen aanwijzen": "Ideeën en vrije dagen aanwijzen"};
 const T = (s) => TT(SOLO && SOLO_NL[s] ? SOLO_NL[s] : s);
-import { petSvg } from "./pet.js?v=64";
+import { petSvg } from "./pet.js?v=65";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -749,6 +749,7 @@ function petLife() {
     const soon = events.some((e) => (SOLO || e.who === "samen") && e.status !== "declined" && e.date >= ymd(new Date()) && e.date <= addDays(ymd(new Date()), 14));
     const asks = []; if (on("ideeen")) { asks.push(petAskIdea, petAskFree, petAskFree); if (!soon) asks.push(...(SOLO ? [] : [petAskPlan]), petAskFree, petAskFree); }
     if (!SOLO && sinceDays(pet.fed[me]) > 0.8) asks.push(petAskHeart);
+    if (tipsLoaded && !city && Date.now() - Number(ls.get("ok-city-asked") || 0) > 4 * 86400000) asks.push(petAskCity, petAskCity);
     if (gcalStale()) asks.push(petAskGcal, petAskGcal, petAskGcal);
     if (msStale()) asks.push(petAskMs, petAskMs, petAskMs);
     if (!SOLO && on("beurt") && petTurn()) asks.push(petAskTurn, petAskTurn); if ((SOLO || on("jezelf")) && !petMeSoon()) asks.push(petAskMe, petAskMe); if (SOLO) asks.push(petAskMe);
@@ -1272,6 +1273,10 @@ function petAskMs() {
   petTalk("nieuwsgierig", T("Je Outlook-agenda is van gisteren. Zal ik hem even bijwerken?"), [[T("Ja, doe maar"), () => { petClose(); msSync(); }], [T("Nu niet"), petClose]]);
 }
 const gcalStale = () => gcalOn() && Date.now() - Number(ls.get("ok-gcal-at-" + uid) || 0) > 20 * 3600000;
+function petAskCity() {
+  ls.set("ok-city-asked", String(Date.now()));
+  petTalk("nieuwsgierig", T("Waar woon je eigenlijk? Dan zoek ik ideeën bij jou in de buurt."), [[T("Plaats kiezen"), () => { petClose(); setView("wij"); $("tipsWrap").open = true; setTimeout(() => $("tipsWrap").scrollIntoView({ behavior: "smooth", block: "start" }), 250); }], [T("Nu niet"), petClose]]);
+}
 function petAskGcal() {
   petTalk("nieuwsgierig", T("Je Google Agenda is van gisteren. Zal ik hem even bijwerken?"), [[T("Ja, doe maar"), () => { petClose(); gcalSync(); }], [T("Nu niet"), petClose]]);
 }
@@ -2216,7 +2221,7 @@ function renderWij() {
 
 /* date-potje: eigen ideeën met de tips uit de buurt ertussendoor */
 function cityTips() {
-  const list = tips.filter((x) => x.active && (SOLO ? x.audience === "solo" || x.audience === "both" : x.audience !== "solo") && (!x.needs || (x.needs === "kid" ? hasKid() : hasDog())) && (!x.adult || prefs.includes("intiem")) && (x.everywhere || (city && x.city === city)) && !expired(x) && inSeason(x, ymd(new Date())));
+  const list = tips.filter((x) => x.active && (SOLO ? x.audience === "solo" || x.audience === "both" : x.audience !== "solo") && (!x.needs || (x.needs === "kid" ? hasKid() : hasDog())) && (!x.adult || prefs.includes("intiem")) && (x.everywhere || (city && (x.city === city || x.city === nearCity()))) && !expired(x) && inSeason(x, ymd(new Date())));
   return list.sort((p, q) => (q.sponsored - p.sponsored) || p.title.localeCompare(q.title, LANG));
 }
 // kind of hond in huis: bepaalt welke tips passen (aan het gekozen icoon te zien)
@@ -2243,7 +2248,7 @@ function tipRow(x) {
   const r = el("div", "idea tiprow");
   r.appendChild(el("span", "ie", x.emoji));
   const t = el("span", "it"); t.appendChild(el("span", null, x.title));
-  const sm = el("small", null, x.business ? x.business + " " : ""); sm.appendChild(tipLabel(x)); t.appendChild(sm);
+  const sm = el("small", null, (x.business ? x.business + " " : "") + (!x.everywhere && city && x.city !== city ? T("in ") + x.city + " " : "")); sm.appendChild(tipLabel(x)); t.appendChild(sm);
   if (x.description) t.appendChild(el("small", null, x.description));
   r.appendChild(t);
   const a = el("span", "ia");
@@ -2341,7 +2346,7 @@ $("surpriseBtn").onclick = () => {
   const c = el("div", "surprisecard");
   c.appendChild(el("div", "se", x.emoji));
   const t = el("div", "st"); t.appendChild(el("small", null, T("Wat dachten jullie van…"))); t.appendChild(el("b", null, x.title));
-  if (isTip) { const sm = el("small", null, x.business ? x.business + " " : ""); sm.appendChild(tipLabel(x)); t.appendChild(sm); }
+  if (isTip) { const sm = el("small", null, (x.business ? x.business + " " : "") + (!x.everywhere && city && x.city !== city ? T("in ") + x.city + " " : "")); sm.appendChild(tipLabel(x)); t.appendChild(sm); }
   c.appendChild(t);
   const a = el("div", "actions");
   const p = el("button", "btn as-samen", T("Plannen")); p.type = "button"; p.onclick = () => { O.textContent = ""; isTip ? planTip(x) : planIdea(x); };
@@ -2413,6 +2418,9 @@ $("brandHeart").addEventListener("click", () => { if (me) sendLove(); });
 
 /* ---------- tips in de buurt ---------- */
 const DEFAULT_CITIES = ["Amsterdam"];
+// plaatsen in de buurt van een stad met tips: die krijgen de tips van die stad erbij
+let REGION = {}, adminMissing = [];
+const nearCity = () => (city && REGION[city]) || null;
 const CATS = { eten: ["🍝", T("Eten & drinken")], actief: ["🏃", T("Actief")], cultuur: ["🎭", T("Cultuur")], buiten: ["🌳", T("Buiten")], creatief: ["🎨", T("Creatief")], uitgaan: ["🎲", T("Uitgaan & spel")], intiem: ["🔥", T("Intiem (18+)")] };
 let prefs = [], tipScore = {}, adminSum = null, adminIdeas = [];
 // toestemming: mogen jouw ideeën anoniem gebruikt worden om tips te verbeteren? null = nog niet gevraagd
@@ -2447,13 +2455,15 @@ function renderPrefs() {
 }
 async function loadTips() {
   if (!me) return;
-  const [t, c, s, sc, sm, ai] = await Promise.all([
+  const [t, c, s, sc, sm, ai, rg, mp] = await Promise.all([
     sb.from("tips").select("*").order("created_at", { ascending: false }),
     sb.from("couples").select("city,prefs,nudges,pet_name,pet_xp,pet_fed_p1,pet_fed_p2,pet_style,pet_proposal,pet_turn,pet_turn_at").maybeSingle(),
     isAdmin ? sb.from("tip_stats").select("*") : Promise.resolve({ data: [] }),
     sb.rpc("ok_tip_scores"),
     isAdmin ? sb.rpc("ok_admin_summary") : Promise.resolve({ data: null }),
     isAdmin ? sb.rpc("ok_admin_ideas") : Promise.resolve({ data: [] }),
+    sb.from("regions").select("place,city"),
+    isAdmin ? sb.rpc("ok_admin_missing_places") : Promise.resolve({ data: [] }),
   ]);
   if (!t.error) tips = t.data || [];
   // Engelstalige gebruikers zien de Engelse tekst waar die er is (de beheerder ziet altijd het origineel)
@@ -2464,18 +2474,34 @@ async function loadTips() {
   if (!sc.error && Array.isArray(sc.data)) { tipScore = {}; sc.data.forEach((r) => { tipScore[r.tip_id] = r.score; }); }
   if (!sm.error && sm.data && typeof sm.data === "object") adminSum = sm.data;
   adminIdeas = !ai.error && Array.isArray(ai.data) ? ai.data : [];
+  if (!rg.error && Array.isArray(rg.data)) { REGION = {}; rg.data.forEach((r) => { REGION[r.place] = r.city; }); }
+  adminMissing = !mp.error && Array.isArray(mp.data) ? mp.data : [];
   tipsLoaded = true;
   renderTips(); renderAdmin(); if (view === "cal") renderCal();
 }
 function cityList() {
-  const set = new Set(DEFAULT_CITIES); tips.filter((x) => x.active && !x.everywhere).forEach((x) => set.add(x.city)); if (city) set.add(city);
+  const set = new Set(DEFAULT_CITIES); tips.filter((x) => x.active && !x.everywhere).forEach((x) => set.add(x.city)); Object.keys(REGION).forEach((p) => set.add(p)); if (city) set.add(city);
   return [...set].sort((a, b) => a.localeCompare(b, LANG));
 }
-$("citySel").onchange = async () => {
-  const v = $("citySel").value || null;
+async function saveCity(v) {
   const { error } = await sb.rpc("set_city", { p_city: v || "" });
   if (error) return toast(T("Opslaan lukte niet"), T("Controleer je internet."));
-  city = v; renderTips();
+  city = v; $("cityOtherRow").hidden = true; renderTips();
+  // nog geen tips hier of in de buurt: de beheerder krijgt een seintje met alleen de plaatsnaam
+  if (v && !tips.some((x) => x.active && !x.everywhere && (x.city === v || x.city === REGION[v]))) sb.functions.invoke("okiduo-place", { body: {} }).catch(() => {});
+}
+$("citySel").onchange = () => {
+  const v = $("citySel").value;
+  if (v === "__other") { $("cityOtherRow").hidden = false; $("cityOther").value = ""; $("cityOther").focus(); return; }
+  saveCity(v || null);
+};
+$("cityOtherSave").onclick = () => {
+  let v = $("cityOther").value.trim().replace(/\s+/g, " ").slice(0, 60);
+  if (!v) return;
+  v = v.charAt(0).toUpperCase() + v.slice(1);
+  // staat de plaats al in de lijst (ook met andere hoofdletters), neem dan die schrijfwijze
+  const known = cityList().find((c) => c.toLowerCase() === v.toLowerCase());
+  saveCity(known || v);
 };
 function markShown(list) {
   if (view !== "wij" || !list.length) return;
@@ -2494,13 +2520,15 @@ function renderTips() {
     S.textContent = "";
     const o0 = el("option", null, T("Kies jullie plaats…")); o0.value = ""; S.appendChild(o0);
     cityList().forEach((c) => { const o = el("option", null, c); o.value = c; S.appendChild(o); });
+    const oo = el("option", null, T("Andere plaats…")); oo.value = "__other"; S.appendChild(oo);
     S.value = city || "";
   }
   renderPrefs();
   const mine = cityTips().filter((x) => !x.everywhere);
   $("tipsHint").textContent = !tipsLoaded ? ""
     : !city ? T("Kies jullie plaats, dan komen er ook date-tips uit de buurt in het potje.")
-    : !mine.length ? T("Voor ") + city + T(" staan er nog geen tips.") + (isAdmin ? T(" Voeg ze toe via je naam rechtsboven, onder Beheer tips.") : "")
+    : !mine.length ? T("Voor ") + city + T(" staan er nog geen tips.") + (isAdmin ? T(" Voeg ze toe via je naam rechtsboven, onder Beheer tips.") : T(" We hebben het doorgegeven en gaan op zoek. Tot die tijd krijg je de algemene ideeën."))
+    : nearCity() && !mine.some((x) => x.city === city) ? T("Er ") + (mine.length === 1 ? T("zit 1 tip") : T("zitten ") + mine.length + T(" tips")) + T(" uit ") + nearCity() + T(", vlak bij ") + city + T(", in het potje. Ze komen voorbij als je op Verras me tikt.")
     : T("Er ") + (mine.length === 1 ? T("zit 1 tip") : T("zitten ") + mine.length + T(" tips")) + T(" uit ") + city + T(" in het potje. Ze komen voorbij als je op Verras me tikt.");
   renderPotje();
 }
@@ -2561,7 +2589,7 @@ function renderAdmin() {
   if (adminSum) {
     const sc = (a, label) => { const d = el("div", "stat"); d.appendChild(el("b", null, a)); d.appendChild(el("span", null, label)); return d; };
     S.append(sc(adminSum.couples, T("stellen")), sc(adminSum.full, T("compleet, met partner")), sc(adminSum.tip_plans, T("tips ingepland deze maand")), sc(tips.filter((x) => x.sponsored && x.active && !expired(x)).length, T("betaalde plekken")), sc(adminSum.shares || 0, T("keer gedeeld deze maand")), sc(adminSum.share_signups || 0, T("nieuwe stellen via delen")));
-    $("adminCities").textContent = (adminSum.cities || []).map((x) => x.city + " " + x.n).join(" · ");
+    $("adminCities").textContent = (adminSum.cities || []).map((x) => x.city + " " + x.n).join(" · ") + (adminMissing.length ? " — " + T("Nog zonder tips in de buurt: ") + adminMissing.map((x) => x.place + " " + x.n).join(" · ") : "");
   }
   const L = $("adminList"); L.textContent = "";
   if (!tipsLoaded) { L.appendChild(el("div", "empty", T("Laden…"))); return; }
