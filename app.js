@@ -1,10 +1,10 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T as TT, setLang, langExplicit, translateDom } from "./i18n.js?v=51";
+import { LANG, LOCALE, T as TT, setLang, langExplicit, translateDom } from "./i18n.js?v=52";
 let SOLO = false; // alleen verder: geen partner, dus ook geen goedkeuring
 // teksten die over 'jullie' gaan krijgen in de solo-stand een eigen versie
 const SOLO_NL = {"Jullie ei is uitgekomen! 🎉": "Je ei is uitgekomen! 🎉", "Ik mis jullie.": "Ik mis je.", "Ik lees een boek over jullie. Spannend.": "Ik lees een boek over jou. Spannend.", "Ik zie een date aankomen! Ik zwaai alvast.": "Ik zie iets leuks aankomen! Ik zwaai alvast.", "Ik zoek jullie volgende date. Nog niks te zien.": "Ik zoek je volgende uitje. Nog niks te zien.", ". Jullie ook?": ". Jij ook?", "Misschien iets voor jullie: ": "Misschien iets voor jou: ", "Ik rende op jullie af. De muur was eerder.": "Ik rende op je af. De muur was eerder.", "Ik viel bijna. Voor jullie.": "Ik viel bijna. Voor jou.", "Zo zie ik jullie veel beter.": "Zo zie ik je veel beter.", "Zal ik iets leuks voor jullie uitzoeken?": "Zal ik iets leuks voor je uitzoeken?", "Ik heb geteld: jullie hebben ": "Ik heb geteld: je hebt ", " dingen samen gepland. Ik nul. Oneerlijk.": " leuke dingen gepland. Ik nul. Oneerlijk.", "Ik bots overal tegenaan. Vooral tegen jullie. Uit liefde.": "Ik bots overal tegenaan. Vooral tegen jou. Uit liefde.", "Er staat niks samen gepland. Ik val bijna flauw.": "Er staat niks leuks gepland. Ik val bijna flauw.", "Ik heb honger… stuur eens een hartje?": "Ik heb honger… plan eens iets leuks?", "Wanneer gaan jullie weer iets leuks doen?": "Wanneer ga je weer iets leuks doen?", "Ik denk aan jullie. De hele dag eigenlijk.": "Ik denk aan je. De hele dag eigenlijk.", "Kies de kleur van jouw stipjes en van wat jullie samen doen. Elke kleur kan maar één keer.": "Kies de kleur van je stipjes. Elke kleur kan maar één keer.", "Geef kinderen of huisdieren een eigen stipje. Ze krijgen geen account: jullie plannen voor ze in.": "Geef kinderen of huisdieren een eigen stipje. Ze krijgen geen account: jij plant voor ze in.", "Met een persoonlijke link (iCal) zie je jullie Okiduo-afspraken in Google Agenda, Apple Agenda of Outlook. Alleen lezen; de andere app ververst zelf, meestal een paar keer per dag.": "Met een persoonlijke link (iCal) zie je je Okiduo-afspraken in Google Agenda, Apple Agenda of Outlook. Alleen lezen; de andere app ververst zelf, meestal een paar keer per dag.", "Deel deze link met niemand: wie hem heeft, kan jullie afspraken lezen. Uitgelekt? Maak een nieuwe link.": "Deel deze link met niemand: wie hem heeft, kan je afspraken lezen. Uitgelekt? Maak een nieuwe link.", "Kies wat je wilt aanpassen. Zodra jullie met z'n tweeën zijn, doen jullie dit om de beurt.": "Kies wat je wilt aanpassen.", "Wij plannen onze dates met Okiduo. Gratis en erg leuk voor stellen: ": "Ik plan mijn leuke dingen met Okiduo. Gratis en erg handig: ", "Nog geen speciale dagen. Begin met de dag dat jullie samen zijn, of jullie verjaardagen.": "Nog geen speciale dagen. Begin met een verjaardag of een dag die je niet wilt vergeten.", "Nog geen eigen ideeën. Wat zouden jullie graag eens samen doen?": "Nog geen eigen ideeën. Wat zou je graag eens doen?", "Het potje is nog leeg. Wat zouden jullie graag eens samen doen?": "Het potje is nog leeg. Wat zou je graag eens doen?", "Wat dachten jullie van…": "Wat dacht je van…", "Kies jullie plaats…": "Kies je plaats…", "Kies jullie plaats, dan komen er ook date-tips uit de buurt in het potje.": "Kies je plaats, dan komen er ook tips uit de buurt in het potje.", "Hiervoor moet je reserveren. Doe dat eerst, zodat jullie niet voor niets gaan.": "Hiervoor moet je reserveren. Doe dat eerst, zodat je niet voor niets gaat.", "🎯 Tips die bij jullie passen": "🎯 Tips die bij je passen", "Jullie plaats": "Je plaats", "Wat vinden jullie leuk? Dan passen de tips beter bij jullie.": "Wat vind je leuk? Dan passen de tips beter bij je.", "Wij": "Voor mij", "Jullie twee kleuren": "Twee kleuren", "Date-ideeën en vrije dagen aanwijzen": "Ideeën en vrije dagen aanwijzen"};
 const T = (s) => TT(SOLO && SOLO_NL[s] ? SOLO_NL[s] : s);
-import { petSvg } from "./pet.js?v=51";
+import { petSvg } from "./pet.js?v=52";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -959,9 +959,46 @@ function renderFamily() {
       add.onclick = () => { const used = new Set(Object.values(now)); famEdit = { slot: "", name: "", icon: FAM_ICONS[1], color: (COLORS.find((c) => !used.has(c[0])) || COLORS[0])[0] }; renderFamily(); };
       B.appendChild(add);
     } else B.appendChild(el("p", "labhint", T("Zes is het maximum.")));
+    const cb = el("button", "mini famcode", T("Ik heb een deelcode")); cb.type = "button"; cb.onclick = () => { famEdit = { mode: "code", code: "" }; renderFamily(); };
+    B.appendChild(cb);
     return;
   }
   const f = famEdit;
+  const shErr = (error) => { const m = (error && error.message) || ""; toast(/E_CODE/.test(m) ? T("Deze code klopt niet of is verlopen") : /E_SELF/.test(m) ? T("Dit is je eigen code") : /E_SHARED/.test(m) ? T("Dit wordt al met iemand gedeeld") : /E_FULL/.test(m) ? T("Zes is het maximum") : T("Dat lukte niet"), /E_CODE/.test(m) ? T("Vraag om een nieuwe code.") : /E_SELF/.test(m) ? T("Stuur hem naar de ander.") : /E_SHARED/.test(m) ? T("Stop eerst het bestaande delen.") : /E_FULL/.test(m) ? "" : T("Controleer je internet.")); };
+  if (f.mode === "code") {
+    if (!f.peek) {
+      B.appendChild(el("p", "labhint", T("Heeft iemand je een deelcode gestuurd voor een kind of huisdier? Vul hem hier in.")));
+      const inp = el("input", "faminput famcodein"); inp.type = "text"; inp.maxLength = 12; inp.value = f.code; inp.placeholder = "ABCD2345"; inp.autocapitalize = "characters"; inp.autocomplete = "off"; inp.oninput = () => (f.code = inp.value);
+      B.appendChild(inp);
+      const btns = el("div", "labbtns fambtns");
+      const go = el("button", "btn primary", T("Verder")); go.type = "button";
+      go.onclick = async () => { const { data, error } = await sb.rpc("ok_share_peek", { p_code: f.code }); if (error || !data || !data[0]) return shErr(error || { message: "E_CODE" }); f.peek = data[0]; const same = FAMILY.find((m) => !SHARES.some((x) => x.slot === m.slot) && m.name.trim().toLowerCase() === String(f.peek.name).trim().toLowerCase()); f.pick = same ? same.slot : ""; renderFamily(); };
+      const cancel = el("button", "btn nope", T("Annuleren")); cancel.type = "button"; cancel.onclick = () => { famEdit = null; renderFamily(); };
+      btns.appendChild(go); btns.appendChild(cancel); B.appendChild(btns);
+      return;
+    }
+    const pk = f.peek, w = pk.from_name || T("de ander");
+    B.appendChild(el("p", "labhint", w + T(" wil de afspraken van ") + pk.icon + " " + pk.name + T(" met je delen. Jullie zien van elkaar alleen de afspraken waar ") + pk.name + T(" bij staat. Titel, tijd en plek, geen notitie en niet wie er nog meer bij is.")));
+    const free = FAMILY.filter((m) => !SHARES.some((x) => x.slot === m.slot));
+    const r = el("div", "labrow"); r.appendChild(el("span", "lablbl", T("Wie is dit in jouw agenda?")));
+    const row = el("div", "labchips");
+    const opt = (v, label) => { const b = el("button", "prefchip", label); b.type = "button"; b.setAttribute("aria-pressed", f.pick === v); b.onclick = () => { f.pick = v; renderFamily(); }; row.appendChild(b); };
+    free.forEach((m) => opt(m.slot, m.icon + " " + m.name));
+    if (FAMILY.length < 6) opt("", T("Nieuw: ") + pk.icon + " " + pk.name);
+    else if (f.pick === "") f.pick = free[0] ? free[0].slot : null;
+    r.appendChild(row); B.appendChild(r);
+    const btns = el("div", "labbtns fambtns");
+    const ok = el("button", "btn primary", T("Delen starten")); ok.type = "button"; ok.disabled = f.pick == null;
+    ok.onclick = async () => {
+      const { error } = await sb.rpc("ok_share_accept", { p_code: f.code, p_slot: f.pick || null });
+      if (error) return shErr(error);
+      famEdit = null; await refreshPartners(); await loadShared(); renderFamily(); renderCal();
+      toast(T("Delen is gestart"), T("De afspraken van ") + pk.name + T(" staan nu ook in jouw agenda."));
+    };
+    const cancel = el("button", "btn nope", T("Annuleren")); cancel.type = "button"; cancel.onclick = () => { famEdit = null; renderFamily(); };
+    btns.appendChild(ok); btns.appendChild(cancel); B.appendChild(btns);
+    return;
+  }
   const r1 = el("div", "labrow"); r1.appendChild(el("span", "lablbl", T("Naam")));
   const inp = el("input", "faminput"); inp.type = "text"; inp.maxLength = 20; inp.value = f.name; inp.placeholder = T("Bijvoorbeeld Saar of Max"); inp.oninput = () => (f.name = inp.value);
   r1.appendChild(inp); B.appendChild(r1);
@@ -991,6 +1028,24 @@ function renderFamily() {
   B.appendChild(btns);
   if (f.ask) B.appendChild(el("p", "labhint", T("De afspraken blijven staan en komen op naam van wie ze heeft gemaakt.")));
   const sh = f.slot && SHARES.find((x) => x.slot === f.slot);
+  if (f.slot && !sh) {
+    if (!f.offer) {
+      const ob = el("button", "mini", T("Delen met iemand anders")); ob.type = "button";
+      ob.onclick = async () => { const { data, error } = await sb.rpc("ok_share_offer", { p_slot: f.slot }); if (error || !data) return shErr(error); f.offer = String(data); renderFamily(); };
+      B.appendChild(ob);
+      B.appendChild(el("p", "labhint", T("Bijvoorbeeld met de andere ouder of het andere baasje, die een eigen Okiduo heeft. Jullie zien dan van elkaar alleen de afspraken waar ") + f.name + T(" bij staat. Titel, tijd en plek, geen notitie en niet wie er nog meer bij is.")));
+    } else {
+      B.appendChild(el("p", "labhint", T("Stuur deze code naar de ander. Die vult hem in bij Kinderen en huisdieren, onder 'Ik heb een deelcode'. De code werkt één keer en is 7 dagen geldig.")));
+      B.appendChild(el("div", "famcodeout", f.offer));
+      const sb2 = el("button", "btn primary", T("Code versturen")); sb2.type = "button";
+      sb2.onclick = async () => {
+        const text = T("Ik wil de afspraken van ") + f.name + T(" met je delen in Okiduo. Open okiduo.com, ga naar Instellingen, Kinderen en huisdieren, tik op 'Ik heb een deelcode' en vul in: ") + f.offer;
+        try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+        try { await navigator.clipboard.writeText(text); toast(T("Gekopieerd"), ""); } catch { toast(T("Kopiëren lukte niet"), f.offer); }
+      };
+      B.appendChild(sb2);
+    }
+  }
   if (sh) {
     const w = sh.with_name || T("de ander");
     B.appendChild(el("p", "labhint", T("Gedeeld met ") + w + T(": jullie zien van elkaar alleen de afspraken waar ") + f.name + T(" bij staat. Titel, tijd en plek, geen notitie en niet wie er nog meer bij is.")));
@@ -1003,7 +1058,7 @@ function renderFamily() {
       toast(T("Delen gestopt"), w + T(" krijgt hier geen melding van."));
     };
     B.appendChild(st);
-    if (f.stopAsk) B.appendChild(el("p", "labhint", T("Jullie zien elkaars afspraken voor ") + f.name + T(" dan niet meer. Opnieuw delen kan nu nog niet.")));
+    if (f.stopAsk) B.appendChild(el("p", "labhint", T("Jullie zien elkaars afspraken voor ") + f.name + T(" dan niet meer. Opnieuw delen kan later met een nieuwe code.")));
   }
 }
 
