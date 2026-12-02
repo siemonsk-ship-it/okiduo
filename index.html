@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Archivo:wght@400;600;700;800&family=Outfit:wght@600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=56">
+<link rel="stylesheet" href="styles.css?v=57">
 </head>
 <body>
 
@@ -132,6 +132,7 @@
       <div class="menu" id="menu" hidden>
         <div class="sub" id="menuWho"></div>
         <button type="button" id="mInvite" hidden>Partner uitnodigen</button>
+        <button type="button" id="mMove" hidden>Ik heb een code van mijn partner</button>
         <button type="button" id="mSolo" hidden>Ik gebruik Okiduo alleen</button>
         <button type="button" id="mShare">Okiduo delen</button>
         <button type="button" id="mInstall" hidden>App installeren</button>
@@ -348,6 +349,19 @@
   </div>
 </div>
 
+<div class="scrim" id="moveScrim" hidden>
+  <div class="sheet" role="dialog" aria-labelledby="moveH">
+    <h2 id="moveH">Instappen bij je partner</h2>
+    <p class="hint" id="moveTxt"></p>
+    <div class="field" id="moveCodeRow"><label for="moveCode">Uitnodigingscode</label><input id="moveCode" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="ABCD2345"></div>
+    <p class="err" id="moveErr" hidden></p>
+    <div class="sheetfoot">
+      <button type="button" class="btn nope" id="moveCancel">Annuleren</button>
+      <button type="button" class="btn primary" id="moveNext">Verder</button>
+      <button type="button" class="btn primary" id="moveYes" hidden>Ja, stap in</button>
+    </div>
+  </div>
+</div>
 <div class="scrim" id="leaveScrim" hidden>
   <div class="sheet" role="dialog" aria-labelledby="leaveH">
     <h2 id="leaveH">Verder zonder partner?</h2>
@@ -473,6 +487,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=56"></script>
+<script type="module" src="app.js?v=57"></script>
 </body>
 </html>

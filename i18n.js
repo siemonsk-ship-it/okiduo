@@ -1,5 +1,16 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+"Je stapt in de agenda van ": "You're moving into the calendar of ",
+". Alles van jou gaat mee: je afspraken, kinderen en huisdieren, speciale dagen, ideeën en gekoppelde agenda's. Wat je met een ander deelt over een kind of huisdier blijft gedeeld. Jouw Bumpy gaat op in die van ": ". Everything of yours comes along: your plans, kids and pets, special days, ideas and linked calendars. What you share with someone else about a kid or pet stays shared. Your Bumpy merges into the one of ",
+". Dit kan niet ongedaan worden, wel kun je later weer uitstappen.": ". This cannot be undone, but you can leave again later.",
+"Heeft je partner al een eigen Okiduo en heb je een uitnodigingscode gekregen? Vul hem hier in. Je eigen agenda gaat dan mee naar die van je partner.": "Does your partner already have their own Okiduo and did you get an invitation code? Enter it here. Your own calendar then moves into your partner's.",
+"Dit is de code van je eigen agenda.": "This is the code of your own calendar.",
+"In die agenda zitten al twee mensen.": "That calendar already has two people.",
+"Je deelt je agenda nu met iemand. Kies eerst 'Verder zonder partner'.": "You're sharing your calendar with someone now. Choose 'Continue without partner' first.",
+"Samen hebben jullie meer dan zes kinderen en huisdieren. Haal er eerst een paar weg.": "Together you have more than six kids and pets. Remove a few first.",
+"Instappen bij je partner": "Move in with your partner",
+"Uitnodigingscode": "Invitation code",
+"Ja, stap in": "Yes, move in",
 "Uit elkaar, of nooit samen een agenda gehad? Dan heeft ieder een eigen Okiduo. Met een deelcode zien jullie van elkaar alleen wat er voor de kinderen of de hond gepland staat. De rest blijft van jou.": "Split up, or never shared a calendar? Then each of you has your own Okiduo. With a share code you only see each other's plans for the kids or the dog. The rest stays yours.",
 "Had jij vrijdag nou iets?": "Wait, were you free Friday?",
 "Okiduo is de agenda voor jullie twee. Je ziet wat de ander heeft en plant dingen samen, zonder er eerst over te appen.": "Okiduo is the calendar for the two of you. You see what the other has on and plan things together, without texting back and forth first.",
