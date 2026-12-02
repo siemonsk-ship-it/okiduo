@@ -1,5 +1,6 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+"Uit elkaar, of nooit samen een agenda gehad? Dan heeft ieder een eigen Okiduo. Met een deelcode zien jullie van elkaar alleen wat er voor de kinderen of de hond gepland staat. De rest blijft van jou.": "Split up, or never shared a calendar? Then each of you has your own Okiduo. With a share code you only see each other's plans for the kids or the dog. The rest stays yours.",
 "Had jij vrijdag nou iets?": "Wait, were you free Friday?",
 "Okiduo is de agenda voor jullie twee. Je ziet wat de ander heeft en plant dingen samen, zonder er eerst over te appen.": "Okiduo is the calendar for the two of you. You see what the other has on and plan things together, without texting back and forth first.",
 "wacht op een ja": "waiting for a yes",
