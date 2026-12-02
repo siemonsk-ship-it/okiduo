@@ -1,6 +1,6 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=48";
-import { petSvg } from "./pet.js?v=48";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=49";
+import { petSvg } from "./pet.js?v=49";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -31,6 +31,7 @@ try { applyLook(localStorage.getItem("ok-look") || "neutraal"); } catch { applyL
 const EMOJI = ["💛", "🍝", "🎬", "🎉", "✈️", "🏠", "🏃", "🎂", "☕", "🛒", "👨‍👩‍👧", "🍷"];
 const NAME = { p1: "", p2: "" };
 const WHO_LABEL = { samen: T("Samen"), p1: "", p2: "" };
+let SOLO = false; // alleen verder: geen partner, dus ook geen goedkeuring
 const nm = (slot) => NAME[slot] || T("je partner");
 const oSlot = () => (me === "p1" ? "p2" : "p1");
 const oName = () => nm(oSlot());
@@ -202,13 +203,17 @@ $("loginForm").onsubmit = async (e) => {
 };
 
 /* ---------- welkom: naam kiezen, agenda starten of meedoen ---------- */
-let joinMode = !!joinCode;
+let joinMode = !!joinCode, obSolo = false;
 function syncOnboard() {
   $("obCodeWrap").hidden = !joinMode;
   $("obBtn").textContent = joinMode ? T("Meedoen") : T("Nieuwe agenda starten");
   $("obMode").textContent = joinMode ? T("Nieuwe agenda starten") : T("Ik heb een code van mijn partner");
   $("obErr").hidden = true;
+  $("obKind").hidden = joinMode;
+  $("obKind").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", (b.dataset.v === "solo") === obSolo));
+  $("obLead").textContent = joinMode || !obSolo ? T("Welkom! Hoe mag je partner je noemen?") : T("Welkom! Hoe mogen we je noemen?");
 }
+$("obKind").querySelectorAll("button").forEach((b) => (b.onclick = () => { obSolo = b.dataset.v === "solo"; syncOnboard(); }));
 $("obCode").value = joinCode;
 syncOnboard();
 $("obMode").onclick = () => { joinMode = !joinMode; syncOnboard(); };
@@ -226,13 +231,15 @@ $("obForm").onsubmit = async (e) => {
       : await sb.rpc("create_couple", { p_name: name, p_lang: LANG, p_tz: tz });
     if (r.error) return err(errText(r.error, T("Dat lukte niet. Probeer het opnieuw.")));
     ls.set("ok-join", "");
+    const solo = !joinMode && obSolo;
+    if (solo) await sb.rpc("set_solo", { p_on: true }).then(() => {}, () => {});
     if (joinMode) notify(null, "joined");
     else if (ls.get("ok-via") === "share") sb.rpc("ok_share_hit", { p_kind: "signup" }).then(() => {}, () => {});
     ls.set("ok-via", "");
     const fresh = !joinMode;
     const { data } = await sb.auth.getSession();
     await startApp(data.session);
-    if (fresh && me) { if (!$("tourScrim").hidden) tourDone = openInvite; else openInvite(); }
+    if (fresh && me && !solo) { if (!$("tourScrim").hidden) tourDone = openInvite; else openInvite(); }
   } catch {
     err(T("Geen verbinding. Controleer je internet."));
   } finally { $("obBtn").disabled = false; }
@@ -242,7 +249,7 @@ $("obForm").onsubmit = async (e) => {
 async function loadPartners() {
   const [p, c, f] = await Promise.all([
     sb.from("partners").select("user_id,slot,name,look,lang,is_admin,color,remind_min,remind_day"),
-    sb.from("couples").select("code,city,samen_color").maybeSingle(),
+    sb.from("couples").select("code,city,samen_color,solo").maybeSingle(),
     sb.from("family").select("slot,name,icon,color").order("slot"),
   ]);
   if (p.error) return null;
@@ -253,7 +260,7 @@ async function loadPartners() {
     NAME.p1 = ""; NAME.p2 = "";
     COLOR.p1 = ""; COLOR.p2 = ""; COLOR.samen = "";
     p.data.forEach((x) => { NAME[x.slot] = x.name; COLOR[x.slot] = x.color || ""; });
-    if (!c.error && c.data) { coupleCode = c.data.code; city = c.data.city; COLOR.samen = c.data.samen_color || ""; }
+    if (!c.error && c.data) { coupleCode = c.data.code; city = c.data.city; COLOR.samen = c.data.samen_color || ""; SOLO = !!c.data.solo; document.documentElement.dataset.solo = SOLO ? "1" : ""; }
     Object.keys(COLOR).forEach((k) => { if (/^m/.test(k)) delete COLOR[k]; });
     if (f && !f.error) { FAMILY = (f.data || []).slice(0, 6); FAMILY.forEach((m) => (COLOR[m.slot] = m.color)); }
     applyColors(); renderColors(); renderFamily();
@@ -264,14 +271,23 @@ function applyNames() {
   WHO_LABEL.p1 = nm("p1"); WHO_LABEL.p2 = nm("p2");
   Object.keys(WHO_LABEL).forEach((k) => { if (/^m/.test(k)) delete WHO_LABEL[k]; });
   FAMILY.forEach((m) => (WHO_LABEL[m.slot] = m.icon + " " + m.name));
+  WHO_LABEL.samen = SOLO ? T("Wij allemaal") : T("Samen");
   const W = $("fWho");
-  W.querySelectorAll("button").forEach((b) => { if (/^m/.test(b.dataset.v)) b.remove(); else if (b.dataset.v !== "samen") b.textContent = WHO_LABEL[b.dataset.v]; });
+  W.querySelectorAll("button").forEach((b) => { if (/^m/.test(b.dataset.v)) b.remove(); else b.textContent = WHO_LABEL[b.dataset.v]; });
+  // alleen verder: de ander valt weg, en 'wij allemaal' heeft pas zin als er kinderen of huisdieren zijn
+  W.querySelectorAll("button").forEach((b) => { b.hidden = SOLO && ((b.dataset.v === "samen" && !FAMILY.length) || (/^p/.test(b.dataset.v) && b.dataset.v !== me)); });
+  $("whoRow").hidden = SOLO && !FAMILY.length;
+  $("jarTitle").textContent = SOLO ? T("Leuke-dingen-potje") : T("Date-potje");
+  $("jarHint").textContent = SOLO ? T("Gooi er ideeën in. Weet je het even niet? Laat de app er eentje kiezen.") : T("Gooi er ideeën in. Weten jullie het even niet? Laat de app er eentje kiezen.");
+  $("daysTitle").textContent = SOLO ? T("Mijn dagen") : T("Onze dagen");
+  $("shareAsk").textContent = SOLO ? T("Ken je iemand die dit ook leuk vindt?") : T("Ken je een stel dat dit ook leuk vindt?");
   FAMILY.forEach((m) => { const b = el("button", "o-" + m.slot, WHO_LABEL[m.slot]); b.type = "button"; b.dataset.v = m.slot; b.setAttribute("aria-pressed", "false"); b.onclick = () => { form.who = m.slot; syncForm(); }; W.appendChild(b); });
   W.classList.toggle("many", FAMILY.length > 0);
   const both = !!(NAME.p1 && NAME.p2);
   const short = both && (NAME.p1 + NAME.p2).length <= 14;
   $("bn1").textContent = short ? NAME.p1 : "Oki"; $("bn2").textContent = short ? NAME.p2 : "duo";
-  $("inviteCard").hidden = both; $("mInvite").hidden = both;
+  $("inviteCard").hidden = both || SOLO; $("mInvite").hidden = both; $("mLeave").hidden = !both; $("mSolo").hidden = both || SOLO;
+  if (SOLO && view === "req") setView("cal");
   renderMe();
 }
 async function refreshPartners() {
@@ -280,6 +296,7 @@ async function refreshPartners() {
   const r = await loadPartners();
   if (!r || !r.mine) return;
   applyNames(); render();
+  if (had && !NAME[oSlot()] && SOLO) toast(T("Je agenda is nu van jou alleen"), T("Alles wat er stond blijft staan. Niets wacht meer op een ja."), null, 9000);
   if (!had && NAME[oSlot()]) { $("invScrim").hidden = true; burst(16); toast(NAME[oSlot()] + T(" doet mee! 🎉"), T("Jullie agenda is nu van jullie samen."), null, 7000); }
 }
 async function startApp(session) {
@@ -336,6 +353,24 @@ function openInvite() {
 }
 $("inviteBtn").onclick = openInvite;
 $("mInvite").onclick = () => { $("menu").hidden = true; openInvite(); };
+$("mSolo").onclick = async () => {
+  $("menu").hidden = true;
+  const { error } = await sb.rpc("set_solo", { p_on: true });
+  if (error) return toast(T("Dat lukte niet"), T("Controleer je internet."));
+  await refreshPartners(); await loadEvents();
+  toast(T("Okiduo is nu van jou alleen"), T("Niets wacht meer op een ja. Een partner uitnodigen kan later altijd nog."), null, 9000);
+};
+$("mLeave").onclick = () => { $("menu").hidden = true; $("leaveErr").hidden = true; $("leaveTxt").textContent = T("Je stapt uit de gedeelde agenda en gaat alleen verder. Je eigen afspraken gaan mee, net als jullie kinderen en huisdieren met hun afspraken. Wat jullie samen hadden staan, de bijzondere dagen en het potje blijven bij ") + oName() + T(". Jullie zien elkaars agenda daarna niet meer. Een gekoppelde Google- of Outlook-agenda koppel je opnieuw. Dit kan niet ongedaan worden."); $("leaveScrim").hidden = false; };
+$("leaveCancel").onclick = () => { $("leaveScrim").hidden = true; };
+$("leaveScrim").onclick = (e) => { if (e.target === $("leaveScrim")) $("leaveScrim").hidden = true; };
+$("leaveYes").onclick = async () => {
+  $("leaveYes").disabled = true;
+  const { error } = await sb.rpc("ok_leave_couple");
+  $("leaveYes").disabled = false;
+  if (error) { $("leaveErr").textContent = T("Dat lukte niet. Controleer je internet en probeer het opnieuw."); $("leaveErr").hidden = false; return; }
+  try { ls.set("ok-gcal-" + uid, ""); ls.set("ok-ms-" + uid, ""); } catch {}
+  location.reload();
+};
 $("invClose").onclick = () => { $("invScrim").hidden = true; };
 $("invScrim").onclick = (e) => { if (e.target === $("invScrim")) $("invScrim").hidden = true; };
 $("invShare").onclick = async () => {
@@ -363,13 +398,20 @@ const petStage = () => (pet.xp < 5 ? "ei" : pet.xp < 30 ? "baby" : pet.xp < 100 
 const sinceDays = (t) => (t ? (Date.now() - new Date(t).getTime()) / 86400000 : 0);
 const petNight = () => { const h = new Date().getHours(); return h >= 23 || h < 7; };
 function petBaseMood() {
-  const a = sinceDays(pet.fed.p1), b = sinceDays(pet.fed.p2), last = Math.min(a, b);
+  const a = sinceDays(pet.fed[SOLO ? me : "p1"]), b = sinceDays(pet.fed[SOLO ? me : "p2"]), last = Math.min(a, b);
   if (petNight() && last <= 14) return "slaap";
   if (last > 14) return "slaap"; if (last > 7) return "sip"; if (last > 3) return "honger";
   return Math.max(a, b) <= 3 ? "blij" : "tevreden";
 }
 const petName = () => "Bumpy"; // de mascotte heet bij iedereen Bumpy
 function petStatus(mood) {
+  if (SOLO) {
+    if (petStage() === "ei") return T("Het ei komt bijna uit. Blijf lief voor jezelf, dan gaat het sneller.");
+    if (mood === "blij" || mood === "tevreden") return petName() + T(" is dolgelukkig. Je zorgt goed voor jezelf.");
+    if (mood === "honger") return petName() + T(" heeft honger. Plan iets leuks voor jezelf.");
+    if (mood === "sip") return petName() + T(" mist je. Plan iets waar je zin in hebt.");
+    return petName() + (petNight() && sinceDays(pet.fed[me]) <= 14 ? T(" slaapt. Het is laat. Welterusten.") : T(" slaapt. Plan iets leuks en hij wordt wakker."));
+  }
   if (petStage() === "ei") return T("Het ei komt bijna uit. Blijf lief voor elkaar, dan gaat het sneller.");
   if (mood === "blij") return petName() + T(" is dolgelukkig. Jullie zijn allebei lief bezig.");
   if (mood === "tevreden") { const lazy = sinceDays(pet.fed[me]) > 3 ? null : oSlot(); return petName() + (lazy ? T(" is tevreden, maar mist ") + nm(lazy) + "." : T(" is tevreden, maar mist jou een beetje.")); }
@@ -385,7 +427,7 @@ function renderPet() {
   $("petBig").innerHTML = petSvg({ stage, mood, hat: !!petForce.hat, color: petStyle.kleur, acc: petStyle.acc });
   if (petProp) $("petMini").appendChild(el("span", "petprop", petProp));
   applyPetLook();
-  $("petName").textContent = petStage() === "ei" ? T("Jullie ei") : petName();
+  $("petName").textContent = petStage() === "ei" ? (SOLO ? T("Je ei") : T("Jullie ei")) : petName();
   $("petStatus").textContent = petStatus(petBaseMood());
   const next = PET_STEPS.find((n) => pet.xp < n), prev = [0, ...PET_STEPS].filter((n) => n <= pet.xp).pop();
   $("petBar").style.width = (next ? Math.round(((pet.xp - prev) / (next - prev)) * 100) : 100) + "%";
@@ -664,12 +706,12 @@ function petLife() {
   const walkDo = () => petGo(petFloorX(), 12, petDo);
   const acts = on("lopen") ? [petWander, petWander, walkDo, walkDo, walkDo, petVisitToday, petPeek, petBump, petBump, petTrip] : [petDo];
   if (Date.now() - petLastAsk > (en === "rustig" ? 600000 : en === "druk" ? 90000 : 240000)) {
-    const soon = events.some((e) => e.who === "samen" && e.status !== "declined" && e.date >= ymd(new Date()) && e.date <= addDays(ymd(new Date()), 14));
-    const asks = []; if (on("ideeen")) { asks.push(petAskIdea, petAskFree, petAskFree); if (!soon) asks.push(petAskPlan, petAskFree, petAskFree); }
-    if (sinceDays(pet.fed[me]) > 0.8) asks.push(petAskHeart);
+    const soon = events.some((e) => (SOLO || e.who === "samen") && e.status !== "declined" && e.date >= ymd(new Date()) && e.date <= addDays(ymd(new Date()), 14));
+    const asks = []; if (on("ideeen")) { asks.push(petAskIdea, petAskFree, petAskFree); if (!soon) asks.push(...(SOLO ? [] : [petAskPlan]), petAskFree, petAskFree); }
+    if (!SOLO && sinceDays(pet.fed[me]) > 0.8) asks.push(petAskHeart);
     if (gcalStale()) asks.push(petAskGcal, petAskGcal, petAskGcal);
     if (msStale()) asks.push(petAskMs, petAskMs, petAskMs);
-    if (on("beurt") && petTurn()) asks.push(petAskTurn, petAskTurn); if (on("jezelf") && !petMeSoon()) asks.push(petAskMe, petAskMe);
+    if (!SOLO && on("beurt") && petTurn()) asks.push(petAskTurn, petAskTurn); if ((SOLO || on("jezelf")) && !petMeSoon()) asks.push(petAskMe, petAskMe); if (SOLO) asks.push(petAskMe);
     if (asks.length && Math.random() < (en === "druk" ? 0.7 : 0.45)) { petLastAsk = Date.now(); return pick(asks)(); }
   }
   pick(acts)();
@@ -809,7 +851,7 @@ setInterval(() => {
 setInterval(() => {
   if (!me || !petReady || petCalm() || petOverride || document.hidden || petStage() === "ei" || !$("petSay").hidden || !$("addScrim").hidden || petBaseMood() === "slaap") return;
   if (Math.random() < 0.3 && petUpcoming().length) return petSay(petAbout(pick(petUpcoming().slice(0, 5)))[1]);
-  if (Math.random() < 0.5) petSay(pick([T("Tik eens op mij."), T("Ik zag dat."), T("…ladida…"), T("Is het al tijd voor een date?"), T("Je kunt me ook verslepen. Voorzichtig."), T("Ik denk aan jullie. De hele dag eigenlijk.")]));
+  if (Math.random() < 0.5) petSay(pick([T("Tik eens op mij."), T("Ik zag dat."), T("…ladida…"), SOLO ? T("Heb je al iets leuks voor jezelf gepland?") : T("Is het al tijd voor een date?"), T("Je kunt me ook verslepen. Voorzichtig."), T("Ik denk aan jullie. De hele dag eigenlijk.")]));
 }, 45000);
 /* ---------- zelf de kleur van de stipjes kiezen ---------- */
 const COLORS = [["blauw", "Blauw"], ["roze", "Roze"], ["oranje", "Oranje"], ["rood", "Rood"], ["groen", "Groen"], ["turquoise", "Turquoise"], ["paars", "Paars"], ["geel", "Geel"], ["bruin", "Bruin"], ["grijs", "Grijsblauw"]];
@@ -846,7 +888,7 @@ function renderColors() {
   const B = document.getElementById("colorBox"); if (!B || !me) return; B.textContent = "";
   const now = colorsNow(), o = oSlot(), nameOf = (k) => T((COLORS.find((c) => c[0] === k) || ["", k])[1]);
   B.appendChild(el("p", "labhint", T("Kies de kleur van jouw stipjes en van wat jullie samen doen. Elke kleur kan maar één keer.")));
-  [[me, T("Jouw kleur")], ["samen", T("Samen")]].forEach(([w, label]) => {
+  [[me, T("Jouw kleur")], ["samen", WHO_LABEL.samen]].forEach(([w, label]) => {
     const r = el("div", "labrow"); r.appendChild(el("span", "lablbl", label));
     const row = el("div", "swrow");
     COLORS.forEach(([k, name]) => {
@@ -869,7 +911,7 @@ function renderColors() {
 /* ---------- gezinsleden: kinderen en huisdieren met een eigen stipje ---------- */
 // wie er nog meer bij is: gezinsleden die bij een afspraak zijn aangetikt
 const plusOf = (e) => (Array.isArray(e && e.plus) ? e.plus : []).filter((x) => x !== e.who && FAMILY.some((m) => m.slot === x));
-const whoText = (e) => [WHO_LABEL[e.who] || T("Samen")].concat(plusOf(e).map((x) => WHO_LABEL[x])).join(" + ");
+const whoText = (e) => [WHO_LABEL[e.who] || WHO_LABEL.samen].concat(plusOf(e).map((x) => WHO_LABEL[x])).join(" + ");
 const whoDots = (e, extra) => [e.who || "samen"].concat(plusOf(e)).map((w) => el("span", "dot d-" + w + (extra || "")));
 const FAM_ICONS = ["👶", "🧒", "👧", "👦", "🧑", "🐶", "🐱", "🐰", "🐹", "🐦", "🐴", "🐟"];
 let famEdit = null; // null = lijst, anders { slot, name, icon, color, ask }
@@ -1499,12 +1541,12 @@ function card(e) {
   c.appendChild(el("div", "emo", e.emoji || "💛"));
   const b = el("div", "body");
   b.appendChild(el("div", "t", e.title));
-  const m = el("div", "meta", timeText(e)); m.appendChild(el("span", "chip c-" + (e.who || "samen"), WHO_LABEL[e.who] || T("Samen"))); plusOf(e).forEach((x) => m.appendChild(el("span", "chip c-" + x, WHO_LABEL[x]))); if (e.series_id) m.appendChild(el("span", "lock", "🔁")); if (e.private) { const lk = el("span", "lock", "🔒"); lk.title = T("Alleen jij ziet dit."); m.appendChild(lk); } b.appendChild(m);
+  const m = el("div", "meta", timeText(e)); m.appendChild(el("span", "chip c-" + (e.who || "samen"), WHO_LABEL[e.who] || WHO_LABEL.samen)); plusOf(e).forEach((x) => m.appendChild(el("span", "chip c-" + x, WHO_LABEL[x]))); if (e.series_id) m.appendChild(el("span", "lock", "🔁")); if (e.private) { const lk = el("span", "lock", "🔒"); lk.title = T("Alleen jij ziet dit."); m.appendChild(lk); } b.appendChild(m);
   if (e.place) { const a = el("a", "place", "📍 " + e.place); a.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(e.place); a.target = "_blank"; a.rel = "noopener"; a.title = T("Open in Google Maps"); b.appendChild(a); }
   if (e.note) b.appendChild(el("div", "txt", e.note));
   c.appendChild(b); return c;
 }
-const canEdit = (e) => e.status !== "declined" && !e.change && (e.created_by === me || (e.who === "samen" && e.status === "approved") || /^m/.test(e.who));
+const canEdit = (e) => e.status !== "declined" && !e.change && (SOLO || e.created_by === me || (e.who === "samen" && e.status === "approved") || /^m/.test(e.who));
 function renderDay(list) {
   const d = parse(sel); const t = ymd(new Date());
   $("dayTitle").textContent = sel === t ? T("Vandaag, ") + fDay.format(d).replace(/^\S+ /, "") : fDay.format(d);
@@ -1780,7 +1822,7 @@ $("bDate").onclick = () => openDatePicker("fDate");
 $("bEndDate").onclick = () => openDatePicker("fEndDate");
 $("dpPrev").onclick = () => { dpMonth = new Date(dpMonth.getFullYear(), dpMonth.getMonth() - 1, 1); renderDatePicker(); };
 $("dpNext").onclick = () => { dpMonth = new Date(dpMonth.getFullYear(), dpMonth.getMonth() + 1, 1); renderDatePicker(); };
-const editNeedsApproval = () => form.editEv && form.editEv.status === "approved" && (form.editEv.who === "samen" || form.who === "samen");
+const editNeedsApproval = () => !SOLO && form.editEv && form.editEv.status === "approved" && (form.editEv.who === "samen" || form.who === "samen");
 function syncForm() {
   $("fWho").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === form.who));
   // erbij: de gezinsleden die niet zelf de hoofdkeuze zijn
@@ -1791,14 +1833,14 @@ function syncForm() {
   // verbergen voor de ander kan alleen bij iets van jezelf
   $("repRow").hidden = !!form.editEv || !!form.tipId; if ($("repRow").hidden) $("fRepeat").value = "";
   $("repCountWrap").hidden = !$("fRepeat").value;
-  $("privRow").hidden = form.who !== me; if (form.who !== me) $("fPrivate").checked = false;
+  $("privRow").hidden = form.who !== me || SOLO; if ($("privRow").hidden) $("fPrivate").checked = false;
   const priv = $("fPrivate").checked;
   renderEmo();
   $("timeRow").hidden = $("fAllDay").checked;
   // hele dag: alleen 'zoals ingesteld' of 'geen'; de minuten gelden voor afspraken met een tijd
   $("fRemind").querySelectorAll("option").forEach((o) => { o.hidden = o.disabled = $("fAllDay").checked && Number(o.value) > 0; });
   if ($("fAllDay").checked && Number($("fRemind").value) > 0) $("fRemind").value = "";
-  { const ev = form.editEv; $("seriesRow").hidden = !(ev && ev.series_id && !(ev.status === "approved" && (ev.who === "samen" || form.who === "samen"))); if ($("seriesRow").hidden) $("fSeriesAll").checked = false; }
+  { const ev = form.editEv; $("seriesRow").hidden = !(ev && ev.series_id && !(!SOLO && ev.status === "approved" && (ev.who === "samen" || form.who === "samen"))); if ($("seriesRow").hidden) $("fSeriesAll").checked = false; }
   if ($("fAllDay").checked) closePicker();
   syncTimes();
   syncDates();
@@ -1814,8 +1856,8 @@ function syncForm() {
     return;
   }
   $("addH").textContent = T("Nieuwe afspraak"); $("addHint").hidden = false;
-  const needs = form.who === "samen";
-  $("addHint").textContent = needs ? T("Iets voor jullie samen: komt in de agenda zodra ") + oName() + T(" hem goedkeurt.") : priv ? T("Alleen jij ziet dit. ") + oName() + T(" ziet het niet en krijgt geen melding.") : (/^m/.test(form.who) || (form.plus || []).length ? T("Voor ") : T("Alleen voor ")) + whoText(form) + T(": komt meteen in de agenda.");
+  const needs = form.who === "samen" && !SOLO;
+  $("addHint").textContent = SOLO ? T("Komt meteen in je agenda.") : needs ? T("Iets voor jullie samen: komt in de agenda zodra ") + oName() + T(" hem goedkeurt.") : priv ? T("Alleen jij ziet dit. ") + oName() + T(" ziet het niet en krijgt geen melding.") : (/^m/.test(form.who) || (form.plus || []).length ? T("Voor ") : T("Alleen voor ")) + whoText(form) + T(": komt meteen in de agenda.");
   $("sendBtn").textContent = needs ? T("Voorstellen") : T("Toevoegen");
 }
 function fillForm(from) {
@@ -1831,7 +1873,7 @@ function fillForm(from) {
 }
 function openAdd(from) {
   fillForm(from);
-  form = { who: from ? from.who : "samen", plus: from ? plusOf(from) : [], emoji: from ? from.emoji : EMOJI[0], reofferId: from ? from.id : null, editEv: null };
+  form = { who: from && !(SOLO && !FAMILY.length) ? (SOLO && /^p/.test(from.who) ? me : from.who) : SOLO ? me : "samen", plus: from ? plusOf(from) : [], emoji: from ? from.emoji : EMOJI[0], reofferId: from ? from.id : null, editEv: null };
   syncForm(); $("addScrim").hidden = false; setTimeout(() => { try { $("fTitle").focus(); } catch {} }, 60);
   petReact("nieuwsgierig", "", 4000);
 }
@@ -1929,9 +1971,9 @@ $("addForm").onsubmit = async (e) => {
       if (all) { closeAdd(); await loadEvents(); if (!fields.private) notify(id, "changed"); toast(T("Aangepast"), (Number(raw) || 1) + T(" keer in de reeks bijgewerkt.")); return; }
       if (!fields.private) notify(id, data === "requested" ? "change_request" : "changed");
       closeAdd();
-      toast(data === "requested" ? T("Wijziging verstuurd naar ") + oName() : T("Aangepast"), data === "requested" ? T("Tot ") + oName() + T(" ja zegt, blijft het zoals het was.") : fields.private ? T("Alleen jij ziet dit.") : oName() + T(" krijgt een seintje."));
+      toast(data === "requested" ? T("Wijziging verstuurd naar ") + oName() : T("Aangepast"), data === "requested" ? T("Tot ") + oName() + T(" ja zegt, blijft het zoals het was.") : SOLO ? "" : fields.private ? T("Alleen jij ziet dit.") : oName() + T(" krijgt een seintje."));
     } else {
-      const needs = form.who === "samen";
+      const needs = form.who === "samen" && !SOLO;
       const base = { ...fields, created_by: me, status: needs ? "pending" : "approved", ...(form.tipId ? { tip_id: form.tipId } : {}), ...(form.tip && form.tip.needs_booking ? { booked: false } : {}) };
       const mode = $("fRepeat").value; const times = mode ? Math.min(52, Number($("fRepCount").value) || 1) : 1;
       let rows = [base];
@@ -1948,7 +1990,7 @@ $("addForm").onsubmit = async (e) => {
       closeAdd();
       { const [pm, ps] = petAbout({ title, date, who: form.who }); petReact(pm, ps, 4200); }
       if (needs) toast(T("Verstuurd naar ") + oName(), T("Het staat in de agenda zodra ") + oName() + T(" ja zegt."));
-      else toast(times > 1 ? T("Staat ") + times + T(" keer in de agenda") : T("Staat in de agenda"), fields.private ? T("Alleen jij ziet dit.") : oName() + T(" krijgt een seintje."));
+      else toast(times > 1 ? T("Staat ") + times + T(" keer in de agenda") : T("Staat in de agenda"), SOLO ? "" : fields.private ? T("Alleen jij ziet dit.") : oName() + T(" krijgt een seintje."));
     }
     sel = date; const d = parse(date); cur = new Date(d.getFullYear(), d.getMonth(), 1);
     await loadEvents();
@@ -2031,7 +2073,7 @@ function cityTips() {
 function ideaRow(x) {
   const r = el("div", "idea" + (x.used_at ? " done" : ""));
   r.appendChild(el("span", "ie", x.emoji));
-  const t = el("span", "it"); t.appendChild(el("span", null, x.title)); t.appendChild(el("small", null, x.used_at ? T("✓ gepland") : T("van ") + nm(x.created_by))); r.appendChild(t);
+  const t = el("span", "it"); t.appendChild(el("span", null, x.title)); t.appendChild(el("small", null, x.used_at ? T("✓ gepland") : SOLO ? "" : T("van ") + nm(x.created_by))); r.appendChild(t);
   const a = el("span", "ia");
   if (confirmIdea === x.id) {
     const y = el("button", "mini danger", T("Weg")); y.type = "button"; y.onclick = () => deleteIdea(x.id);

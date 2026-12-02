@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Archivo:wght@400;600;700;800&family=Outfit:wght@600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=48">
+<link rel="stylesheet" href="styles.css?v=49">
 </head>
 <body>
 
@@ -32,7 +32,7 @@
   <h1>De vrolijke agenda voor jullie twee</h1>
   <p class="lead">Jullie eigen afspraken en alles wat jullie samen doen, in één agenda.</p>
   <button class="btn primary" id="landStart" type="button">Maak jullie agenda</button>
-  <p class="free">Altijd gratis.</p>
+  <p class="free">Altijd gratis. Ook als je alleen bent, met of zonder kind of huisdier.</p>
   <button class="btn nope" id="landInstall" type="button" hidden>📲 Zet Okiduo op je telefoon</button>
   <button class="linkbtn" id="landLogin" type="button">Ik heb al een account</button>
   <div class="feats">
@@ -78,8 +78,9 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--samen)" d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.6 1.2 5.4 3.1C13.8 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg>
     <span class="s">duo</span>
   </div>
-  <p class="lead">Welkom! Hoe mag je partner je noemen?</p>
+  <p class="lead" id="obLead">Welkom! Hoe mag je partner je noemen?</p>
   <form class="card form" id="obForm" novalidate>
+    <div class="seg obkind" id="obKind"><button type="button" data-v="duo" aria-pressed="true">Met z'n tweeën</button><button type="button" data-v="solo" aria-pressed="false">Voor mezelf</button></div>
     <div class="field"><label for="obName">Je naam</label><input id="obName" maxlength="24" autocomplete="given-name" placeholder="Bijvoorbeeld Sam"></div>
     <div class="field" id="obCodeWrap" hidden><label for="obCode">Code van je partner</label><input id="obCode" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false"></div>
     <p class="err" id="obErr" hidden></p>
@@ -102,6 +103,7 @@
       <div class="menu" id="menu" hidden>
         <div class="sub" id="menuWho"></div>
         <button type="button" id="mInvite" hidden>Partner uitnodigen</button>
+        <button type="button" id="mSolo" hidden>Ik gebruik Okiduo alleen</button>
         <button type="button" id="mShare">Okiduo delen</button>
         <button type="button" id="mInstall" hidden>App installeren</button>
         <button type="button" id="mPush">Meldingen aanzetten</button>
@@ -111,6 +113,7 @@
         <button type="button" id="mLang"></button>
         <button type="button" id="mTour">Rondleiding</button>
         <button type="button" id="mPrivacy">Privacy</button>
+        <button type="button" id="mLeave" hidden>Verder zonder partner</button>
         <button type="button" id="mDelete">Account verwijderen</button>
         <button type="button" id="mOut">Uitloggen</button>
       </div>
@@ -177,8 +180,8 @@
     </div>
 
     <details class="wijfold" id="jarWrap" open>
-      <summary><h4>Date-potje</h4><span class="foldn" id="jarCount"></span></summary>
-      <p class="hint">Gooi er ideeën in. Weten jullie het even niet? Laat de app er eentje kiezen.</p>
+      <summary><h4 id="jarTitle">Date-potje</h4><span class="foldn" id="jarCount"></span></summary>
+      <p class="hint" id="jarHint">Gooi er ideeën in. Weten jullie het even niet? Laat de app er eentje kiezen.</p>
       <button class="btn surprise" id="surpriseBtn" type="button">🎲 Verras me</button>
       <div id="surpriseOut"></div>
       <form class="ideaform" id="ideaForm" novalidate>
@@ -190,7 +193,7 @@
     </details>
 
     <details class="wijfold" id="daysWrap" open>
-      <summary><h4>Onze dagen</h4><span class="foldn" id="daysCount"></span></summary>
+      <summary><h4 id="daysTitle">Onze dagen</h4><span class="foldn" id="daysCount"></span></summary>
       <p class="hint">Komen elk jaar terug in de agenda, met een melding een week van tevoren en op de dag zelf.</p>
       <div class="list" id="sdList"></div>
       <button class="btn small foldadd" id="addDayBtn" type="button">+ Dag toevoegen</button>
@@ -216,7 +219,7 @@
       <div class="cityrow"><label for="remDay">Afspraak voor de hele dag</label><select id="remDay"><option value="none">Geen herinnering</option><option value="morning">Op de dag zelf, 's ochtends</option><option value="eve">De avond ervoor</option></select></div>
       <label class="check nudge"><input type="checkbox" id="nudgeChk" checked> Stuur ons een seintje als er twee weken geen date gepland staat</label>
     </details>
-    <div class="sharerow"><span>Ken je een stel dat dit ook leuk vindt?</span><button class="mini" id="wijShare" type="button">Delen</button></div>
+    <div class="sharerow"><span id="shareAsk">Ken je een stel dat dit ook leuk vindt?</span><button class="mini" id="wijShare" type="button">Delen</button></div>
   </section>
 
   <section id="viewAdmin" class="wij" hidden>
@@ -315,6 +318,17 @@
   </div>
 </div>
 
+<div class="scrim" id="leaveScrim" hidden>
+  <div class="sheet" role="dialog" aria-labelledby="leaveH">
+    <h2 id="leaveH">Verder zonder partner?</h2>
+    <p class="hint" id="leaveTxt"></p>
+    <p class="err" id="leaveErr" hidden></p>
+    <div class="sheetfoot">
+      <button type="button" class="btn nope" id="leaveYes">Ja, ik ga alleen verder</button>
+      <button type="button" class="btn primary" id="leaveCancel">Annuleren</button>
+    </div>
+  </div>
+</div>
 <div class="scrim" id="delScrim" hidden>
   <div class="sheet" role="dialog" aria-labelledby="delH">
     <h2 id="delH">Account verwijderen?</h2>
@@ -394,7 +408,7 @@
         <div class="tgrid" id="tpMins"></div>
         <button type="button" class="mini" id="tpNone" hidden>Geen eindtijd</button>
       </div>
-      <div>
+      <div id="whoRow">
         <span class="lbl">Voor wie</span>
         <div class="seg" id="fWho">
           <button type="button" class="o-samen" data-v="samen" aria-pressed="true">Samen</button>
@@ -428,6 +442,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=48"></script>
+<script type="module" src="app.js?v=49"></script>
 </body>
 </html>
