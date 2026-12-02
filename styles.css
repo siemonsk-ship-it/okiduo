@@ -582,3 +582,19 @@ a.mini{text-decoration:none;display:inline-block}
 .sw:disabled::after{content:"";position:absolute;left:4px;right:4px;top:50%;height:3px;background:var(--ink);transform:rotate(-45deg);border-radius:2px}
 .swother{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted)}
 .swother i{width:16px;height:16px;border-radius:999px;display:inline-block}
+
+/* gezinsleden */
+.d-m1{background:var(--m1,var(--muted))} .ev.w-m1{border-left-color:var(--m1,var(--muted))} .w-m1 .emo{background:var(--m1-soft,var(--surface-2))} .c-m1{background:var(--m1-soft,var(--surface-2));color:var(--m1,var(--muted))} .seg button[aria-pressed="true"].o-m1{background:var(--m1,var(--muted));border-color:var(--m1,var(--muted));color:#fff}
+.d-m2{background:var(--m2,var(--muted))} .ev.w-m2{border-left-color:var(--m2,var(--muted))} .w-m2 .emo{background:var(--m2-soft,var(--surface-2))} .c-m2{background:var(--m2-soft,var(--surface-2));color:var(--m2,var(--muted))} .seg button[aria-pressed="true"].o-m2{background:var(--m2,var(--muted));border-color:var(--m2,var(--muted));color:#fff}
+.d-m3{background:var(--m3,var(--muted))} .ev.w-m3{border-left-color:var(--m3,var(--muted))} .w-m3 .emo{background:var(--m3-soft,var(--surface-2))} .c-m3{background:var(--m3-soft,var(--surface-2));color:var(--m3,var(--muted))} .seg button[aria-pressed="true"].o-m3{background:var(--m3,var(--muted));border-color:var(--m3,var(--muted));color:#fff}
+.d-m4{background:var(--m4,var(--muted))} .ev.w-m4{border-left-color:var(--m4,var(--muted))} .w-m4 .emo{background:var(--m4-soft,var(--surface-2))} .c-m4{background:var(--m4-soft,var(--surface-2));color:var(--m4,var(--muted))} .seg button[aria-pressed="true"].o-m4{background:var(--m4,var(--muted));border-color:var(--m4,var(--muted));color:#fff}
+.d-m5{background:var(--m5,var(--muted))} .ev.w-m5{border-left-color:var(--m5,var(--muted))} .w-m5 .emo{background:var(--m5-soft,var(--surface-2))} .c-m5{background:var(--m5-soft,var(--surface-2));color:var(--m5,var(--muted))} .seg button[aria-pressed="true"].o-m5{background:var(--m5,var(--muted));border-color:var(--m5,var(--muted));color:#fff}
+.d-m6{background:var(--m6,var(--muted))} .ev.w-m6{border-left-color:var(--m6,var(--muted))} .w-m6 .emo{background:var(--m6-soft,var(--surface-2))} .c-m6{background:var(--m6-soft,var(--surface-2));color:var(--m6,var(--muted))} .seg button[aria-pressed="true"].o-m6{background:var(--m6,var(--muted));border-color:var(--m6,var(--muted));color:#fff}
+.seg.many{flex-wrap:wrap} .seg.many button{flex:1 1 30%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.famrow{display:flex;align-items:center;gap:10px} .famico{font-size:22px} .famname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.famdot{width:16px;height:16px;border-radius:999px;flex:none}
+.famadd{margin:8px 0 14px;width:100%}
+.faminput{width:100%;border:2px solid var(--line);background:var(--bg);color:inherit;border-radius:12px;padding:10px 12px;font:inherit;font-weight:700}
+.famic{width:42px;height:42px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:22px;padding:0;flex:none}
+.famic[aria-pressed="true"]{border-color:var(--accent);background:var(--surface-2)}
+.fambtns{margin:6px 0 14px;align-items:center} .famdel{margin-left:auto;color:var(--muted)}

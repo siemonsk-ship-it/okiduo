@@ -1,6 +1,6 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=44";
-import { petSvg } from "./pet.js?v=44";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=45";
+import { petSvg } from "./pet.js?v=45";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -240,9 +240,10 @@ $("obForm").onsubmit = async (e) => {
 
 /* ---------- session ---------- */
 async function loadPartners() {
-  const [p, c] = await Promise.all([
+  const [p, c, f] = await Promise.all([
     sb.from("partners").select("user_id,slot,name,look,lang,is_admin,color"),
     sb.from("couples").select("code,city,samen_color").maybeSingle(),
+    sb.from("family").select("slot,name,icon,color").order("slot"),
   ]);
   if (p.error) return null;
   const mine = (p.data || []).find((x) => x.user_id === uid) || null;
@@ -251,13 +252,20 @@ async function loadPartners() {
     COLOR.p1 = ""; COLOR.p2 = ""; COLOR.samen = "";
     p.data.forEach((x) => { NAME[x.slot] = x.name; COLOR[x.slot] = x.color || ""; });
     if (!c.error && c.data) { coupleCode = c.data.code; city = c.data.city; COLOR.samen = c.data.samen_color || ""; }
-    applyColors(); renderColors();
+    Object.keys(COLOR).forEach((k) => { if (/^m/.test(k)) delete COLOR[k]; });
+    if (f && !f.error) { FAMILY = (f.data || []).slice(0, 6); FAMILY.forEach((m) => (COLOR[m.slot] = m.color)); }
+    applyColors(); renderColors(); renderFamily();
   }
   return { mine };
 }
 function applyNames() {
   WHO_LABEL.p1 = nm("p1"); WHO_LABEL.p2 = nm("p2");
-  $("fWho").querySelectorAll("button").forEach((b) => { if (b.dataset.v !== "samen") b.textContent = WHO_LABEL[b.dataset.v]; });
+  Object.keys(WHO_LABEL).forEach((k) => { if (/^m/.test(k)) delete WHO_LABEL[k]; });
+  FAMILY.forEach((m) => (WHO_LABEL[m.slot] = m.icon + " " + m.name));
+  const W = $("fWho");
+  W.querySelectorAll("button").forEach((b) => { if (/^m/.test(b.dataset.v)) b.remove(); else if (b.dataset.v !== "samen") b.textContent = WHO_LABEL[b.dataset.v]; });
+  FAMILY.forEach((m) => { const b = el("button", "o-" + m.slot, WHO_LABEL[m.slot]); b.type = "button"; b.dataset.v = m.slot; b.setAttribute("aria-pressed", "false"); b.onclick = () => { form.who = m.slot; syncForm(); }; W.appendChild(b); });
+  W.classList.toggle("many", FAMILY.length > 0);
   const both = !!(NAME.p1 && NAME.p2);
   const short = both && (NAME.p1 + NAME.p2).length <= 14;
   $("bn1").textContent = short ? NAME.p1 : "Oki"; $("bn2").textContent = short ? NAME.p2 : "duo";
@@ -804,12 +812,14 @@ setInterval(() => {
 /* ---------- zelf de kleur van de stipjes kiezen ---------- */
 const COLORS = [["blauw", "Blauw"], ["roze", "Roze"], ["oranje", "Oranje"], ["rood", "Rood"], ["groen", "Groen"], ["turquoise", "Turquoise"], ["paars", "Paars"], ["geel", "Geel"], ["bruin", "Bruin"], ["grijs", "Grijsblauw"]];
 const COLOR = { p1: "", p2: "", samen: "" };
+let FAMILY = [];
+const colorSlots = () => ["p1", "p2", "samen"].concat(Object.keys(COLOR).filter((k) => /^m[1-6]$/.test(k)).sort());
 const COLOR_DEF = { p1: "blauw", p2: "roze", samen: "oranje" };
 // wat er echt getoond wordt: de keuze, anders de standaardkleur; bij een dubbele schuift de laatste op naar een vrije kleur
 function colorsNow() {
   const out = {}, used = new Set(), ok = (k) => COLORS.some((c) => c[0] === k);
-  ["p1", "p2", "samen"].forEach((w) => {
-    let k = ok(COLOR[w]) ? COLOR[w] : COLOR_DEF[w];
+  colorSlots().forEach((w) => {
+    let k = ok(COLOR[w]) ? COLOR[w] : COLOR_DEF[w] || "grijs";
     if (used.has(k)) k = (COLORS.find((c) => !used.has(c[0])) || COLORS[0])[0];
     used.add(k); out[w] = k;
   });
@@ -817,7 +827,7 @@ function colorsNow() {
 }
 function applyColors() {
   const now = colorsNow(), st = document.documentElement.style;
-  ["p1", "p2", "samen"].forEach((w) => {
+  Object.keys(now).forEach((w) => {
     st.setProperty("--" + w, "var(--c-" + now[w] + ")");
     st.setProperty("--" + w + "-soft", "color-mix(in srgb, var(--c-" + now[w] + ") 20%, var(--surface))");
   });
@@ -828,7 +838,7 @@ try { const sv = JSON.parse(localStorage.getItem("ok-colors") || "null"); if (sv
 async function setColor(which, key) {
   const { error } = await sb.rpc("set_colors", which === "samen" ? { p_samen: key } : { p_mine: key });
   if (error) return toast(/E_TAKEN/.test(error.message) ? T("Die kleur is al in gebruik") : T("Dat lukte niet"), /E_TAKEN/.test(error.message) ? T("Kies er een die nog vrij is.") : T("Controleer je internet."));
-  COLOR[which === "samen" ? "samen" : me] = key; applyColors(); renderColors(); render();
+  COLOR[which === "samen" ? "samen" : me] = key; applyColors(); renderColors(); renderFamily(); render();
 }
 function renderColors() {
   const B = document.getElementById("colorBox"); if (!B || !me) return; B.textContent = "";
@@ -852,6 +862,72 @@ function renderColors() {
     s.appendChild(dot); s.appendChild(document.createTextNode(nm(o) + T(" kiest zelf · nu ") + nameOf(now[o]).toLowerCase()));
     r.appendChild(s); B.appendChild(r);
   }
+}
+
+/* ---------- gezinsleden: kinderen en huisdieren met een eigen stipje ---------- */
+const FAM_ICONS = ["👶", "🧒", "👧", "👦", "🧑", "🐶", "🐱", "🐰", "🐹", "🐦", "🐴", "🐟"];
+let famEdit = null; // null = lijst, anders { slot, name, icon, color, ask }
+async function famSave() {
+  const f = famEdit, name = f.name.trim();
+  if (!name) return toast(T("Vul een naam in"), "");
+  const { error } = await sb.rpc("ok_member_save", { p_slot: f.slot || null, p_name: name, p_icon: f.icon, p_color: f.color });
+  if (error) return toast(/E_TAKEN/.test(error.message) ? T("Die kleur is al in gebruik") : /E_FULL/.test(error.message) ? T("Zes is het maximum") : T("Dat lukte niet"), /E_TAKEN/.test(error.message) ? T("Kies er een die nog vrij is.") : /E_FULL/.test(error.message) ? "" : T("Controleer je internet."));
+  famEdit = null; await refreshPartners(); renderFamily();
+  toast(name + T(" staat erbij"), T("Kies ") + name + T(" bij 'Voor wie' als je iets inplant."));
+}
+async function famDelete() {
+  const f = famEdit; if (!f || !f.slot) return;
+  const { error } = await sb.rpc("ok_member_delete", { p_slot: f.slot });
+  if (error) return toast(T("Dat lukte niet"), T("Controleer je internet."));
+  famEdit = null; await refreshPartners(); await loadEvents(); renderFamily();
+}
+function renderFamily() {
+  const B = document.getElementById("famBox"); if (!B || !me) return; B.textContent = "";
+  const now = colorsNow();
+  if (!famEdit) {
+    B.appendChild(el("p", "labhint", T("Geef kinderen of huisdieren een eigen stipje. Ze krijgen geen account: jullie plannen voor ze in.")));
+    FAMILY.forEach((m) => {
+      const r = el("div", "labrow famrow"), dot = el("i", "famdot"); dot.style.background = "var(--c-" + (now[m.slot] || m.color) + ")";
+      r.appendChild(el("span", "famico", m.icon)); r.appendChild(el("b", "famname", m.name)); r.appendChild(dot);
+      const ed = el("button", "mini", T("Aanpassen")); ed.type = "button"; ed.onclick = () => { famEdit = { ...m }; renderFamily(); };
+      r.appendChild(ed); B.appendChild(r);
+    });
+    if (FAMILY.length < 6) {
+      const add = el("button", "btn nope famadd", T("+ Kind of huisdier toevoegen")); add.type = "button";
+      add.onclick = () => { const used = new Set(Object.values(now)); famEdit = { slot: "", name: "", icon: FAM_ICONS[1], color: (COLORS.find((c) => !used.has(c[0])) || COLORS[0])[0] }; renderFamily(); };
+      B.appendChild(add);
+    } else B.appendChild(el("p", "labhint", T("Zes is het maximum.")));
+    return;
+  }
+  const f = famEdit;
+  const r1 = el("div", "labrow"); r1.appendChild(el("span", "lablbl", T("Naam")));
+  const inp = el("input", "faminput"); inp.type = "text"; inp.maxLength = 20; inp.value = f.name; inp.placeholder = T("Bijvoorbeeld Saar of Max"); inp.oninput = () => (f.name = inp.value);
+  r1.appendChild(inp); B.appendChild(r1);
+  const r2 = el("div", "labrow"); r2.appendChild(el("span", "lablbl", T("Icoon")));
+  const icons = el("div", "swrow");
+  FAM_ICONS.forEach((ic) => { const b = el("button", "famic", ic); b.type = "button"; b.setAttribute("aria-pressed", f.icon === ic); b.onclick = () => { f.icon = ic; renderFamily(); }; icons.appendChild(b); });
+  r2.appendChild(icons); B.appendChild(r2);
+  const r3 = el("div", "labrow"); r3.appendChild(el("span", "lablbl", T("Kleur van het stipje")));
+  const row = el("div", "swrow");
+  COLORS.forEach(([k, name]) => {
+    const taken = Object.entries(now).some(([x, v]) => x !== f.slot && v === k);
+    const b = el("button", "sw"); b.type = "button"; b.style.background = "var(--c-" + k + ")";
+    b.setAttribute("aria-label", T(name) + (taken ? " · " + T("al in gebruik") : "")); b.title = T(name);
+    b.setAttribute("aria-pressed", f.color === k); b.disabled = taken;
+    b.onclick = () => { f.color = k; renderFamily(); };
+    row.appendChild(b);
+  });
+  r3.appendChild(row); B.appendChild(r3);
+  const btns = el("div", "labbtns fambtns");
+  const save = el("button", "btn primary", T("Opslaan")); save.type = "button"; save.onclick = famSave; btns.appendChild(save);
+  const cancel = el("button", "btn nope", T("Annuleren")); cancel.type = "button"; cancel.onclick = () => { famEdit = null; renderFamily(); }; btns.appendChild(cancel);
+  if (f.slot) {
+    const del = el("button", "mini famdel", f.ask ? T("Ja, weghalen") : T("Weghalen")); del.type = "button";
+    del.onclick = () => { if (f.ask) return famDelete(); f.ask = true; renderFamily(); };
+    btns.appendChild(del);
+  }
+  B.appendChild(btns);
+  if (f.ask) B.appendChild(el("p", "labhint", T("De afspraken blijven staan en komen op naam van wie ze heeft gemaakt.")));
 }
 
 /* ---------- eigen agenda koppelen (Google, alleen lezen) ---------- */
@@ -1240,6 +1316,7 @@ function subscribe() {
     .on("postgres_changes", { event: "*", schema: "public", table: "ideas" }, () => { clearTimeout(wijTimer); wijTimer = setTimeout(loadWij, 250); })
     .on("postgres_changes", { event: "*", schema: "public", table: "tips" }, () => { clearTimeout(tipTimer); tipTimer = setTimeout(loadTips, 250); })
     .on("postgres_changes", { event: "*", schema: "public", table: "couples" }, () => { clearTimeout(tipTimer); tipTimer = setTimeout(loadTips, 250); clearTimeout(partnerTimer); partnerTimer = setTimeout(refreshPartners, 400); })
+    .on("postgres_changes", { event: "*", schema: "public", table: "family" }, () => { clearTimeout(partnerTimer); partnerTimer = setTimeout(refreshPartners, 400); })
     .on("postgres_changes", { event: "*", schema: "public", table: "partners" }, () => { clearTimeout(partnerTimer); partnerTimer = setTimeout(refreshPartners, 400); })
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "pings" }, (p) => {
       if (p.new && p.new.from_slot && p.new.from_slot !== me) { ls.set("ok-love-seen-" + uid, p.new.created_at); receiveLove(p.new.from_slot, 1, p.new.kind); }
@@ -1329,7 +1406,7 @@ $("nextBtn").onclick = () => shiftMonth(1);
 /* ---------- rendering ---------- */
 const approved = () => events.filter((e) => e.status === "approved");
 const changeForMe = () => events.filter((e) => e.change && e.change_by !== me);
-function render() { if (!me) return; renderColors(); renderCal(); renderReq(); renderWij(); renderTips(); renderAdmin(); renderBadge(); renderGcal(); }
+function render() { if (!me) return; renderColors(); renderFamily(); renderCal(); renderReq(); renderWij(); renderTips(); renderAdmin(); renderBadge(); renderGcal(); }
 /* herhaalafspraken: losse afspraken met dezelfde reeks; bij Verzoeken telt een reeks als één voorstel */
 function seriesHeads(list) { const seen = new Set(); return list.filter((e) => { if (!e.series_id) return true; if (seen.has(e.series_id)) return false; seen.add(e.series_id); return true; }); }
 const seriesCount = (list, e) => (e.series_id ? list.filter((x) => x.series_id === e.series_id).length : 1);
@@ -1390,7 +1467,7 @@ function card(e) {
   if (e.note) b.appendChild(el("div", "txt", e.note));
   c.appendChild(b); return c;
 }
-const canEdit = (e) => e.status !== "declined" && !e.change && (e.created_by === me || (e.who === "samen" && e.status === "approved"));
+const canEdit = (e) => e.status !== "declined" && !e.change && (e.created_by === me || (e.who === "samen" && e.status === "approved") || /^m/.test(e.who));
 function renderDay(list) {
   const d = parse(sel); const t = ymd(new Date());
   $("dayTitle").textContent = sel === t ? T("Vandaag, ") + fDay.format(d).replace(/^\S+ /, "") : fDay.format(d);
@@ -1692,7 +1769,7 @@ function syncForm() {
   }
   $("addH").textContent = T("Nieuwe afspraak"); $("addHint").hidden = false;
   const needs = form.who === "samen";
-  $("addHint").textContent = needs ? T("Iets voor jullie samen: komt in de agenda zodra ") + oName() + T(" hem goedkeurt.") : priv ? T("Alleen jij ziet dit. ") + oName() + T(" ziet het niet en krijgt geen melding.") : T("Alleen voor ") + WHO_LABEL[form.who] + T(": komt meteen in de agenda.");
+  $("addHint").textContent = needs ? T("Iets voor jullie samen: komt in de agenda zodra ") + oName() + T(" hem goedkeurt.") : priv ? T("Alleen jij ziet dit. ") + oName() + T(" ziet het niet en krijgt geen melding.") : (/^m/.test(form.who) ? T("Voor ") : T("Alleen voor ")) + (WHO_LABEL[form.who] || "") + T(": komt meteen in de agenda.");
   $("sendBtn").textContent = needs ? T("Voorstellen") : T("Toevoegen");
 }
 function fillForm(from) {
