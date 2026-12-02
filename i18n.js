@@ -1,5 +1,7 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+"Stellen": "Couples",
+"Alleen": "Solo",
 "Je stapt in de agenda van ": "You're moving into the calendar of ",
 ". Alles van jou gaat mee: je afspraken, kinderen en huisdieren, speciale dagen, ideeën en gekoppelde agenda's. Wat je met een ander deelt over een kind of huisdier blijft gedeeld. Jouw Bumpy gaat op in die van ": ". Everything of yours comes along: your plans, kids and pets, special days, ideas and linked calendars. What you share with someone else about a kid or pet stays shared. Your Bumpy merges into the one of ",
 ". Dit kan niet ongedaan worden, wel kun je later weer uitstappen.": ". This cannot be undone, but you can leave again later.",
