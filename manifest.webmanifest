@@ -1,7 +1,7 @@
 {
   "name": "Okiduo",
   "short_name": "Okiduo",
-  "description": "De vrolijke gedeelde agenda voor jullie twee",
+  "description": "De vrolijke gedeelde agenda voor stellen, met kinderen en huisdieren. Ook voor jou alleen.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
