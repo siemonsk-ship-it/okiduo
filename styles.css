@@ -601,3 +601,7 @@ a.mini{text-decoration:none;display:inline-block}
 .dotcol{display:inline-flex;flex-direction:column;gap:3px;flex:none;align-self:flex-start;margin-top:6px}
 .ev .meta .chip+.chip{margin-left:4px}
 .busyrow .dotcol .dot{margin-top:0}
+/* toetsenbord open: het formulier blijft erboven en Opslaan blijft in beeld */
+.scrim{padding-bottom:var(--kb,0px)}
+#addForm .sheetfoot{position:sticky;bottom:0;background:var(--surface);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));z-index:2;box-shadow:0 -10px 12px -12px rgba(15,15,40,.25)}
+.sheet:has(#addForm){padding-bottom:0}

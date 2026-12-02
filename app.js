@@ -1,6 +1,6 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=46";
-import { petSvg } from "./pet.js?v=46";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=47";
+import { petSvg } from "./pet.js?v=47";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -1803,6 +1803,15 @@ function openEdit(e) {
   form = { who: e.who, plus: plusOf(e), emoji: e.emoji || EMOJI[0], reofferId: null, editEv: e };
   syncForm(); $("addScrim").hidden = false;
 }
+// toetsenbord: ruimte vrijhouden als het over de pagina heen schuift, en inklappen zodra je een knop in het formulier aantikt
+if (window.visualViewport) {
+  const kb = () => document.documentElement.style.setProperty("--kb", Math.max(0, Math.round(window.innerHeight - visualViewport.height - visualViewport.offsetTop)) + "px");
+  visualViewport.addEventListener("resize", kb); visualViewport.addEventListener("scroll", kb);
+}
+$("addForm").addEventListener("click", (e) => {
+  const a = document.activeElement;
+  if (e.target.closest("button") && a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.type !== "checkbox") a.blur();
+});
 /* ---------- eigen tijdkiezer ---------- */
 let tpField = null; // "fStart" | "fEnd"
 const pad2 = (n) => String(n).padStart(2, "0");
