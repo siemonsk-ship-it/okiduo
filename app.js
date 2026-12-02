@@ -1,6 +1,10 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=49";
-import { petSvg } from "./pet.js?v=49";
+import { LANG, LOCALE, T as TT, setLang, langExplicit, translateDom } from "./i18n.js?v=50";
+let SOLO = false; // alleen verder: geen partner, dus ook geen goedkeuring
+// teksten die over 'jullie' gaan krijgen in de solo-stand een eigen versie
+const SOLO_NL = {"Jullie ei is uitgekomen! 🎉": "Je ei is uitgekomen! 🎉", "Ik mis jullie.": "Ik mis je.", "Ik lees een boek over jullie. Spannend.": "Ik lees een boek over jou. Spannend.", "Ik zie een date aankomen! Ik zwaai alvast.": "Ik zie iets leuks aankomen! Ik zwaai alvast.", "Ik zoek jullie volgende date. Nog niks te zien.": "Ik zoek je volgende uitje. Nog niks te zien.", ". Jullie ook?": ". Jij ook?", "Misschien iets voor jullie: ": "Misschien iets voor jou: ", "Ik rende op jullie af. De muur was eerder.": "Ik rende op je af. De muur was eerder.", "Ik viel bijna. Voor jullie.": "Ik viel bijna. Voor jou.", "Zo zie ik jullie veel beter.": "Zo zie ik je veel beter.", "Zal ik iets leuks voor jullie uitzoeken?": "Zal ik iets leuks voor je uitzoeken?", "Ik heb geteld: jullie hebben ": "Ik heb geteld: je hebt ", " dingen samen gepland. Ik nul. Oneerlijk.": " leuke dingen gepland. Ik nul. Oneerlijk.", "Ik bots overal tegenaan. Vooral tegen jullie. Uit liefde.": "Ik bots overal tegenaan. Vooral tegen jou. Uit liefde.", "Er staat niks samen gepland. Ik val bijna flauw.": "Er staat niks leuks gepland. Ik val bijna flauw.", "Ik heb honger… stuur eens een hartje?": "Ik heb honger… plan eens iets leuks?", "Wanneer gaan jullie weer iets leuks doen?": "Wanneer ga je weer iets leuks doen?", "Ik denk aan jullie. De hele dag eigenlijk.": "Ik denk aan je. De hele dag eigenlijk.", "Kies de kleur van jouw stipjes en van wat jullie samen doen. Elke kleur kan maar één keer.": "Kies de kleur van je stipjes. Elke kleur kan maar één keer.", "Geef kinderen of huisdieren een eigen stipje. Ze krijgen geen account: jullie plannen voor ze in.": "Geef kinderen of huisdieren een eigen stipje. Ze krijgen geen account: jij plant voor ze in.", "Met een persoonlijke link (iCal) zie je jullie Okiduo-afspraken in Google Agenda, Apple Agenda of Outlook. Alleen lezen; de andere app ververst zelf, meestal een paar keer per dag.": "Met een persoonlijke link (iCal) zie je je Okiduo-afspraken in Google Agenda, Apple Agenda of Outlook. Alleen lezen; de andere app ververst zelf, meestal een paar keer per dag.", "Deel deze link met niemand: wie hem heeft, kan jullie afspraken lezen. Uitgelekt? Maak een nieuwe link.": "Deel deze link met niemand: wie hem heeft, kan je afspraken lezen. Uitgelekt? Maak een nieuwe link.", "Kies wat je wilt aanpassen. Zodra jullie met z'n tweeën zijn, doen jullie dit om de beurt.": "Kies wat je wilt aanpassen.", "Wij plannen onze dates met Okiduo. Gratis en erg leuk voor stellen: ": "Ik plan mijn leuke dingen met Okiduo. Gratis en erg handig: ", "Nog geen speciale dagen. Begin met de dag dat jullie samen zijn, of jullie verjaardagen.": "Nog geen speciale dagen. Begin met een verjaardag of een dag die je niet wilt vergeten.", "Nog geen eigen ideeën. Wat zouden jullie graag eens samen doen?": "Nog geen eigen ideeën. Wat zou je graag eens doen?", "Het potje is nog leeg. Wat zouden jullie graag eens samen doen?": "Het potje is nog leeg. Wat zou je graag eens doen?", "Wat dachten jullie van…": "Wat dacht je van…", "Kies jullie plaats…": "Kies je plaats…", "Kies jullie plaats, dan komen er ook date-tips uit de buurt in het potje.": "Kies je plaats, dan komen er ook tips uit de buurt in het potje.", "Hiervoor moet je reserveren. Doe dat eerst, zodat jullie niet voor niets gaan.": "Hiervoor moet je reserveren. Doe dat eerst, zodat je niet voor niets gaat.", "🎯 Tips die bij jullie passen": "🎯 Tips die bij je passen", "Jullie plaats": "Je plaats", "Wat vinden jullie leuk? Dan passen de tips beter bij jullie.": "Wat vind je leuk? Dan passen de tips beter bij je.", "Wij": "Voor mij", "Jullie twee kleuren": "Twee kleuren", "Date-ideeën en vrije dagen aanwijzen": "Ideeën en vrije dagen aanwijzen"};
+const T = (s) => TT(SOLO && SOLO_NL[s] ? SOLO_NL[s] : s);
+import { petSvg } from "./pet.js?v=50";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -31,7 +35,6 @@ try { applyLook(localStorage.getItem("ok-look") || "neutraal"); } catch { applyL
 const EMOJI = ["💛", "🍝", "🎬", "🎉", "✈️", "🏠", "🏃", "🎂", "☕", "🛒", "👨‍👩‍👧", "🍷"];
 const NAME = { p1: "", p2: "" };
 const WHO_LABEL = { samen: T("Samen"), p1: "", p2: "" };
-let SOLO = false; // alleen verder: geen partner, dus ook geen goedkeuring
 const nm = (slot) => NAME[slot] || T("je partner");
 const oSlot = () => (me === "p1" ? "p2" : "p1");
 const oName = () => nm(oSlot());
@@ -277,6 +280,7 @@ function applyNames() {
   // alleen verder: de ander valt weg, en 'wij allemaal' heeft pas zin als er kinderen of huisdieren zijn
   W.querySelectorAll("button").forEach((b) => { b.hidden = SOLO && ((b.dataset.v === "samen" && !FAMILY.length) || (/^p/.test(b.dataset.v) && b.dataset.v !== me)); });
   $("whoRow").hidden = SOLO && !FAMILY.length;
+  $("tipsTitle").textContent = T("🎯 Tips die bij jullie passen"); $("cityLbl").textContent = T("Jullie plaats"); $("tipsLead").textContent = T("Wat vinden jullie leuk? Dan passen de tips beter bij jullie."); $("tabWijTxt").textContent = T("Wij");
   $("jarTitle").textContent = SOLO ? T("Leuke-dingen-potje") : T("Date-potje");
   $("jarHint").textContent = SOLO ? T("Gooi er ideeën in. Weet je het even niet? Laat de app er eentje kiezen.") : T("Gooi er ideeën in. Weten jullie het even niet? Laat de app er eentje kiezen.");
   $("daysTitle").textContent = SOLO ? T("Mijn dagen") : T("Onze dagen");
@@ -757,7 +761,7 @@ function petChat() {
       ["🍕", end("blij", T("Goede keuze. Plan het maar, ik lust alles."))],
       ["🍣", end("blij", T("Chique! Mag ik de gember?"))],
       [T("Allebei"), end("giechel", T("Jij snapt het leven."))]]),
-    () => petTalk("nieuwsgierig", T("Zal ik een hartje sturen naar ") + o + "?", [
+    () => SOLO ? petAskMe() : petTalk("nieuwsgierig", T("Zal ik een hartje sturen naar ") + o + "?", [
       [T("Ja, doe maar"), () => { sendLove(); }],
       [T("Nee, nu niet"), end("tevreden", T("Oké. Ik bewaar hem voor je."))]]),
     () => petTalk("tevreden", T("Soms droom ik dat ik een aardbei ben."), [
@@ -1217,7 +1221,7 @@ function renderGcal() {
     b.onclick = () => { ls.set("ok-gcal-mode-" + uid, v); renderGcal(); if (anyLinked) toast(T("Geldt vanaf de volgende keer bijwerken"), ""); };
     row.appendChild(b);
   });
-  f.appendChild(row); B.appendChild(f);
+  f.appendChild(row); if (!SOLO) B.appendChild(f);
   PROV.forEach((p) => {
     const r = el("div", "labrow"); r.appendChild(el("span", "lablbl", p.name));
     if (p.linked) r.appendChild(el("p", "labhint", p.n + T(" afspraken staan in Okiduo.") + (p.at ? " " + T("Laatst bijgewerkt: ") + fmt(p.at) + "." : "")));
@@ -1292,14 +1296,25 @@ function renderPetLab() {
 }
 
 /* ---------- korte rondleiding bij de eerste keer ---------- */
-const TOUR = [
+const TOUR_DUO = [
   ["blij", "Welkom bij Okiduo!", "Ik ben Bumpy, jullie hartje. Ik laat je in een halve minuut zien wat hier allemaal kan."],
-  ["nieuwsgierig", "Plan iets met de plus", "Kies voor wie het is. Iets voor samen komt pas in de agenda als de ander ja zegt. Je eigen afspraken staan er meteen in."],
-  ["tevreden", "Ieder een eigen kleur", "Jullie hebben elk een kleur, en samen heeft er ook een. Onder Verzoeken zie je wat nog op een ja wacht."],
+  ["nieuwsgierig", "Plan iets met de plus", "Kies voor wie het is. Iets voor samen komt pas in de agenda als de ander ja zegt. Je eigen afspraken staan er meteen in. Een plek en een herinnering kun je erbij zetten."],
+  ["tevreden", "Ieder een eigen kleur", "Jullie hebben elk een kleur, en samen heeft er ook een. Kinderen en huisdieren krijgen een eigen stipje. Dat regel je bij Wij, onder Instellingen."],
+  ["nieuwsgierig", "Vind alles terug", "Onder Verzoeken zie je wat nog op een ja wacht. Met het vergrootglas zie je wat eraan komt en kun je zoeken."],
   ["kusje", "Het tabblad Wij", "Stuur een hartje, bewaar jullie speciale dagen en vul het date-potje. Weet je het even niet? Tik op Verras me."],
   ["honger", "Vergeet mij niet", "Ik leef van jullie aandacht voor elkaar. Plan dates en stuur hartjes, dan groei ik met jullie mee."],
-  ["giechel", "Nog twee tips", "Zet Okiduo op je beginscherm en zet meldingen aan via je naam rechtsboven. Dan mis je niets van elkaar."],
+  ["giechel", "Nog twee tips", "Zet Okiduo op je beginscherm en zet meldingen aan via je naam rechtsboven. Bij Wij, onder Seintjes, kies je wanneer je een herinnering wilt."],
 ];
+const TOUR_SOLO = [
+  ["blij", "Welkom bij Okiduo!", "Ik ben Bumpy, je hartje. Ik laat je in een halve minuut zien wat hier allemaal kan."],
+  ["nieuwsgierig", "Plan iets met de plus", "Alles wat je plant staat meteen in je agenda. Een plek en een herinnering kun je erbij zetten."],
+  ["tevreden", "Kinderen en huisdieren", "Geef ze onder Instellingen een eigen stipje en kleur. Daarna kies je bij een afspraak voor wie het is."],
+  ["nieuwsgierig", "Vind alles terug", "Met het vergrootglas zie je wat eraan komt en kun je zoeken op naam, plek of persoon."],
+  ["kusje", "Het tabblad Voor mij", "Bewaar je speciale dagen en vul het potje met leuke dingen. Weet je het even niet? Tik op Verras me."],
+  ["honger", "Vergeet mij niet", "Ik leef ervan dat je goed voor jezelf zorgt. Plan iets leuks, dan groei ik met je mee."],
+  ["giechel", "Nog twee tips", "Zet Okiduo op je beginscherm en zet meldingen aan via je naam rechtsboven. Onder Seintjes kies je wanneer je een herinnering wilt."],
+];
+let TOUR = TOUR_DUO;
 let tourStep = 0, tourDone = null;
 function renderTour() {
   const [mood, title, text] = TOUR[tourStep];
@@ -1310,7 +1325,7 @@ function renderTour() {
   $("tourNext").textContent = last ? T("Aan de slag") : T("Volgende");
   $("tourSkip").hidden = last; $("tourBack").hidden = tourStep === 0;
 }
-function startTour() { tourStep = 0; renderTour(); $("tourScrim").hidden = false; }
+function startTour() { TOUR = SOLO ? TOUR_SOLO : TOUR_DUO; tourStep = 0; renderTour(); $("tourScrim").hidden = false; }
 function endTour() {
   $("tourScrim").hidden = true; if (uid) ls.set("ok-tour-" + uid, "1");
   const f = tourDone; tourDone = null; if (f) f();

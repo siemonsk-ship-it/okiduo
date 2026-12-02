@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Archivo:wght@400;600;700;800&family=Outfit:wght@600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=49">
+<link rel="stylesheet" href="styles.css?v=50">
 </head>
 <body>
 
@@ -123,7 +123,7 @@
   <div class="tabs" role="tablist">
     <button class="tab" id="tabCal" role="tab" aria-selected="true" type="button">Agenda</button>
     <button class="tab" id="tabReq" role="tab" aria-selected="false" type="button">Verzoeken <span class="badge" id="badge" hidden>0</span></button>
-    <button class="tab" id="tabWij" role="tab" aria-selected="false" type="button">Wij</button>
+    <button class="tab" id="tabWij" role="tab" aria-selected="false" type="button"><span id="tabWijTxt">Wij</span></button>
   </div>
 
   <div class="pushcard" id="installCard" hidden>
@@ -206,9 +206,9 @@
     </details>
     <details class="petlab" id="colorWrap"><summary><span>🎨 Kleuren van de stipjes</span></summary><div id="colorBox"></div></details>
     <details class="petlab" id="famWrap"><summary><span>🧒 Kinderen en huisdieren</span></summary><div id="famBox"></div></details>
-    <details class="petlab" id="tipsWrap"><summary><span>🎯 Tips die bij jullie passen</span></summary>
-      <div class="cityrow"><label for="citySel">Jullie plaats</label><select id="citySel"></select></div>
-      <p class="hint">Wat vinden jullie leuk? Dan passen de tips beter bij jullie.</p>
+    <details class="petlab" id="tipsWrap"><summary><span id="tipsTitle">🎯 Tips die bij jullie passen</span></summary>
+      <div class="cityrow"><label for="citySel" id="cityLbl">Jullie plaats</label><select id="citySel"></select></div>
+      <p class="hint" id="tipsLead">Wat vinden jullie leuk? Dan passen de tips beter bij jullie.</p>
       <div class="prefs" id="prefList"></div>
       <p class="hint" id="tipsHint"></p>
     </details>
@@ -442,6 +442,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=49"></script>
+<script type="module" src="app.js?v=50"></script>
 </body>
 </html>
