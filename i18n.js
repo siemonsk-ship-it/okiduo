@@ -1,5 +1,6 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+"Gratis.": "Free.",
 "De agenda is altijd gratis. Later komen er betaalde extra's bij.": "The calendar is always free. Paid extras will be added later.",
 "Dank je wel!": "Thank you!",
 "Prima, we gebruiken ze niet": "Fine, we won't use them",
