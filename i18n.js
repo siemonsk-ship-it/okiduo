@@ -1,5 +1,16 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+"Dank je wel!": "Thank you!",
+"Prima, we gebruiken ze niet": "Fine, we won't use them",
+"Je kunt dit altijd weer uitzetten bij de tips onder Instellingen.": "You can switch this off anytime under tips in Settings.",
+"Je ideeën blijven alleen van jou.": "Your ideas stay yours alone.",
+"Nog geen ideeën. Je ziet hier alleen wat mensen met toestemming delen.": "No ideas yet. You only see what people share with permission.",
+"Maak tip": "Make tip",
+"Mogen we de ideeën uit je potje anoniem gebruiken om de tips voor iedereen beter te maken? We zien alleen de titel, niet van wie hij komt.": "May we use the ideas in your jar anonymously to make the tips better for everyone? We only see the title, not who it's from.",
+"Ja, prima": "Yes, fine",
+"Mijn ideeën mogen anoniem gebruikt worden om tips te verbeteren": "My ideas may be used anonymously to improve tips",
+"Ideeën van gebruikers": "Ideas from users",
+"Alleen van mensen die hiervoor toestemming gaven. Je ziet de titel en hoe vaak hij voorkomt, nooit van wie.": "Only from people who gave permission. You see the title and how often it occurs, never from whom.",
 "Drie per dag is genoeg": "Three a day is enough",
 "Morgen kun je weer ideeën insturen.": "You can send in more ideas tomorrow.",
 "Bedankt voor je idee!": "Thanks for your idea!",

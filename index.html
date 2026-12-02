@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Archivo:wght@400;600;700;800&family=Outfit:wght@600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=60">
+<link rel="stylesheet" href="styles.css?v=61">
 </head>
 <body>
 
@@ -215,6 +215,10 @@
       <p class="hint" id="jarHint">Gooi er ideeën in. Weten jullie het even niet? Laat de app er eentje kiezen.</p>
       <button class="btn surprise" id="surpriseBtn" type="button">🎲 Verras me</button>
       <div id="surpriseOut"></div>
+      <div class="ideaask" id="ideaAsk" hidden>
+        <p>Mogen we de ideeën uit je potje anoniem gebruiken om de tips voor iedereen beter te maken? We zien alleen de titel, niet van wie hij komt.</p>
+        <div><button type="button" class="askbtn" id="ideaAskNo">Liever niet</button><button type="button" class="askbtn" id="ideaAskYes">Ja, prima</button></div>
+      </div>
       <form class="ideaform" id="ideaForm" novalidate>
         <label class="sr" for="ideaTitle">Nieuw idee</label>
         <input id="ideaTitle" maxlength="80" placeholder="Nieuw idee, bijv. samen sushi maken" autocomplete="off">
@@ -242,6 +246,7 @@
       <p class="hint" id="tipsLead">Wat vinden jullie leuk? Dan passen de tips beter bij jullie.</p>
       <div class="prefs" id="prefList"></div>
       <p class="hint" id="tipsHint"></p>
+      <label class="check"><input type="checkbox" id="shareIdeasChk"> Mijn ideeën mogen anoniem gebruikt worden om tips te verbeteren</label>
     </details>
     <details class="petlab" id="gcalWrap"><summary><span>📅 Agenda's koppelen en delen</span></summary><div id="gcalBox"></div></details>
     <details class="petlab" id="notifWrap"><summary><span>🔔 Seintjes</span></summary>
@@ -291,6 +296,9 @@
         <button type="submit" class="btn primary" id="tipSave">Tip toevoegen</button>
       </div>
     </form>
+    <div class="wijhead"><h4>Ideeën van gebruikers</h4></div>
+    <p class="hint">Alleen van mensen die hiervoor toestemming gaven. Je ziet de titel en hoe vaak hij voorkomt, nooit van wie.</p>
+    <div class="list" id="adminIdeas"></div>
     <div class="wijhead"><h4>Alle tips</h4><span class="muted" id="adminMonth"></span></div>
     <div class="list" id="adminList"></div>
   </section>
@@ -489,6 +497,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=60"></script>
+<script type="module" src="app.js?v=61"></script>
 </body>
 </html>

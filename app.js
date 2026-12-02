@@ -1,10 +1,10 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T as TT, setLang, langExplicit, translateDom } from "./i18n.js?v=60";
+import { LANG, LOCALE, T as TT, setLang, langExplicit, translateDom } from "./i18n.js?v=61";
 let SOLO = false; // alleen verder: geen partner, dus ook geen goedkeuring
 // teksten die over 'jullie' gaan krijgen in de solo-stand een eigen versie
 const SOLO_NL = {"Jullie ei is uitgekomen! 🎉": "Je ei is uitgekomen! 🎉", "Ik mis jullie.": "Ik mis je.", "Ik lees een boek over jullie. Spannend.": "Ik lees een boek over jou. Spannend.", "Ik zie een date aankomen! Ik zwaai alvast.": "Ik zie iets leuks aankomen! Ik zwaai alvast.", "Ik zoek jullie volgende date. Nog niks te zien.": "Ik zoek je volgende uitje. Nog niks te zien.", ". Jullie ook?": ". Jij ook?", "Misschien iets voor jullie: ": "Misschien iets voor jou: ", "Ik rende op jullie af. De muur was eerder.": "Ik rende op je af. De muur was eerder.", "Ik viel bijna. Voor jullie.": "Ik viel bijna. Voor jou.", "Zo zie ik jullie veel beter.": "Zo zie ik je veel beter.", "Zal ik iets leuks voor jullie uitzoeken?": "Zal ik iets leuks voor je uitzoeken?", "Ik heb geteld: jullie hebben ": "Ik heb geteld: je hebt ", " dingen samen gepland. Ik nul. Oneerlijk.": " leuke dingen gepland. Ik nul. Oneerlijk.", "Ik bots overal tegenaan. Vooral tegen jullie. Uit liefde.": "Ik bots overal tegenaan. Vooral tegen jou. Uit liefde.", "Er staat niks samen gepland. Ik val bijna flauw.": "Er staat niks leuks gepland. Ik val bijna flauw.", "Ik heb honger… stuur eens een hartje?": "Ik heb honger… plan eens iets leuks?", "Wanneer gaan jullie weer iets leuks doen?": "Wanneer ga je weer iets leuks doen?", "Ik denk aan jullie. De hele dag eigenlijk.": "Ik denk aan je. De hele dag eigenlijk.", "Kies de kleur van jouw stipjes en van wat jullie samen doen. Elke kleur kan maar één keer.": "Kies de kleur van je stipjes. Elke kleur kan maar één keer.", "Geef kinderen of huisdieren een eigen stipje. Ze krijgen geen account: jullie plannen voor ze in.": "Geef kinderen of huisdieren een eigen stipje. Ze krijgen geen account: jij plant voor ze in.", "Met een persoonlijke link (iCal) zie je jullie Okiduo-afspraken in Google Agenda, Apple Agenda of Outlook. Alleen lezen. De andere app haalt de link zelf op en dat kan uren duren: Google Agenda doet er soms een dag over. Vernieuwen daar helpt niet.": "Met een persoonlijke link (iCal) zie je je Okiduo-afspraken in Google Agenda, Apple Agenda of Outlook. Alleen lezen. De andere app haalt de link zelf op en dat kan uren duren: Google Agenda doet er soms een dag over. Vernieuwen daar helpt niet.", "Deel deze link met niemand: wie hem heeft, kan jullie afspraken lezen. Uitgelekt? Maak een nieuwe link.": "Deel deze link met niemand: wie hem heeft, kan je afspraken lezen. Uitgelekt? Maak een nieuwe link.", "Kies wat je wilt aanpassen. Zodra jullie met z'n tweeën zijn, doen jullie dit om de beurt.": "Kies wat je wilt aanpassen.", "Wij plannen onze dates met Okiduo. Gratis en erg leuk voor stellen: ": "Ik plan mijn leuke dingen met Okiduo. Gratis en erg handig: ", "Nog geen speciale dagen. Begin met de dag dat jullie samen zijn, of jullie verjaardagen.": "Nog geen speciale dagen. Begin met een verjaardag of een dag die je niet wilt vergeten.", "Nog geen eigen ideeën. Wat zouden jullie graag eens samen doen?": "Nog geen eigen ideeën. Wat zou je graag eens doen?", "Het potje is nog leeg. Wat zouden jullie graag eens samen doen?": "Het potje is nog leeg. Wat zou je graag eens doen?", "Wat dachten jullie van…": "Wat dacht je van…", "Kies jullie plaats…": "Kies je plaats…", "Kies jullie plaats, dan komen er ook date-tips uit de buurt in het potje.": "Kies je plaats, dan komen er ook tips uit de buurt in het potje.", "Hiervoor moet je reserveren. Doe dat eerst, zodat jullie niet voor niets gaan.": "Hiervoor moet je reserveren. Doe dat eerst, zodat je niet voor niets gaat.", "🎯 Tips die bij jullie passen": "🎯 Tips die bij je passen", "Jullie plaats": "Je plaats", "Wat vinden jullie leuk? Dan passen de tips beter bij jullie.": "Wat vind je leuk? Dan passen de tips beter bij je.", "Wij": "Voor mij", "Jullie twee kleuren": "Twee kleuren", "Date-ideeën en vrije dagen aanwijzen": "Ideeën en vrije dagen aanwijzen"};
 const T = (s) => TT(SOLO && SOLO_NL[s] ? SOLO_NL[s] : s);
-import { petSvg } from "./pet.js?v=60";
+import { petSvg } from "./pet.js?v=61";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -254,13 +254,14 @@ $("obForm").onsubmit = async (e) => {
 /* ---------- session ---------- */
 async function loadPartners() {
   const [p, c, f] = await Promise.all([
-    sb.from("partners").select("user_id,slot,name,look,lang,is_admin,color,remind_min,remind_day"),
+    sb.from("partners").select("user_id,slot,name,look,lang,is_admin,color,remind_min,remind_day,share_ideas"),
     sb.from("couples").select("code,city,samen_color,solo").maybeSingle(),
     sb.from("family").select("slot,name,icon,color").order("slot"),
   ]);
   if (p.error) return null;
   const mine = (p.data || []).find((x) => x.user_id === uid) || null;
   if (mine) {
+    shareIdeas = mine.share_ideas == null ? null : !!mine.share_ideas; renderIdeaAsk();
     if (document.activeElement !== $("remMin")) $("remMin").value = String(mine.remind_min == null ? 60 : mine.remind_min);
     if (document.activeElement !== $("remDay")) $("remDay").value = mine.remind_day || "morning";
     NAME.p1 = ""; NAME.p2 = "";
@@ -2413,7 +2414,23 @@ $("brandHeart").addEventListener("click", () => { if (me) sendLove(); });
 /* ---------- tips in de buurt ---------- */
 const DEFAULT_CITIES = ["Amsterdam"];
 const CATS = { eten: ["🍝", T("Eten & drinken")], actief: ["🏃", T("Actief")], cultuur: ["🎭", T("Cultuur")], buiten: ["🌳", T("Buiten")], creatief: ["🎨", T("Creatief")], uitgaan: ["🎲", T("Uitgaan & spel")], intiem: ["🔥", T("Intiem (18+)")] };
-let prefs = [], tipScore = {}, adminSum = null;
+let prefs = [], tipScore = {}, adminSum = null, adminIdeas = [];
+// toestemming: mogen jouw ideeën anoniem gebruikt worden om tips te verbeteren? null = nog niet gevraagd
+let shareIdeas = null;
+function renderIdeaAsk() {
+  const A = document.getElementById("ideaAsk"); if (!A) return;
+  A.hidden = shareIdeas !== null;
+  if (document.activeElement !== $("shareIdeasChk")) $("shareIdeasChk").checked = shareIdeas === true;
+}
+async function setShareIdeas(on, quiet) {
+  const { error } = await sb.rpc("set_share_ideas", { p_on: on });
+  if (error) { renderIdeaAsk(); return toast(T("Opslaan lukte niet"), T("Controleer je internet.")); }
+  shareIdeas = on; renderIdeaAsk();
+  if (!quiet) toast(on ? T("Dank je wel!") : T("Prima, we gebruiken ze niet"), on ? T("Je kunt dit altijd weer uitzetten bij de tips onder Instellingen.") : T("Je ideeën blijven alleen van jou."));
+}
+$("ideaAskYes").onclick = () => setShareIdeas(true);
+$("ideaAskNo").onclick = () => setShareIdeas(false);
+$("shareIdeasChk").onchange = () => setShareIdeas($("shareIdeasChk").checked);
 const expired = (x) => !!(x.sponsored && x.paid_until && x.paid_until < ymd(new Date()));
 function renderPrefs() {
   const P = $("prefList"); P.textContent = "";
@@ -2430,12 +2447,13 @@ function renderPrefs() {
 }
 async function loadTips() {
   if (!me) return;
-  const [t, c, s, sc, sm] = await Promise.all([
+  const [t, c, s, sc, sm, ai] = await Promise.all([
     sb.from("tips").select("*").order("created_at", { ascending: false }),
     sb.from("couples").select("city,prefs,nudges,pet_name,pet_xp,pet_fed_p1,pet_fed_p2,pet_style,pet_proposal,pet_turn,pet_turn_at").maybeSingle(),
     isAdmin ? sb.from("tip_stats").select("*") : Promise.resolve({ data: [] }),
     sb.rpc("ok_tip_scores"),
     isAdmin ? sb.rpc("ok_admin_summary") : Promise.resolve({ data: null }),
+    isAdmin ? sb.rpc("ok_admin_ideas") : Promise.resolve({ data: [] }),
   ]);
   if (!t.error) tips = t.data || [];
   // Engelstalige gebruikers zien de Engelse tekst waar die er is (de beheerder ziet altijd het origineel)
@@ -2445,6 +2463,7 @@ async function loadTips() {
   if (!s.error) tipStats = s.data || [];
   if (!sc.error && Array.isArray(sc.data)) { tipScore = {}; sc.data.forEach((r) => { tipScore[r.tip_id] = r.score; }); }
   if (!sm.error && sm.data && typeof sm.data === "object") adminSum = sm.data;
+  adminIdeas = !ai.error && Array.isArray(ai.data) ? ai.data : [];
   tipsLoaded = true;
   renderTips(); renderAdmin(); if (view === "cal") renderCal();
 }
@@ -2529,6 +2548,16 @@ function renderAdmin() {
   if (!me || !isAdmin || view !== "admin") return;
   $("adminMonth").textContent = T("Cijfers van ") + fMonthName.format(new Date()) + T(" en totaal");
   const S = $("adminSum"); S.textContent = ""; $("adminCities").textContent = "";
+  // ideeën van mensen die daar zelf ja op zeiden, per titel opgeteld
+  const AI = $("adminIdeas"); AI.textContent = "";
+  if (!adminIdeas.length) AI.appendChild(el("p", "hint", T("Nog geen ideeën. Je ziet hier alleen wat mensen met toestemming delen.")));
+  adminIdeas.forEach((x) => {
+    const r = el("div", "idea"); r.appendChild(el("span", "ie", x.emoji || "💡"));
+    const t = el("span", "it"); t.appendChild(el("span", null, x.title)); t.appendChild(el("small", null, x.n + "× · " + (x.solo ? T("Alleen") : T("Stellen")))); r.appendChild(t);
+    const a = el("span", "ia"), b = el("button", "mini", T("Maak tip")); b.type = "button";
+    b.onclick = () => { resetTipForm(); $("tTitle").value = x.title; $("tEvery").checked = true; $("tCity").value = ""; $("tAud").value = x.solo ? "solo" : "duo"; $("tipForm").scrollIntoView({ behavior: "smooth", block: "start" }); };
+    a.appendChild(b); r.appendChild(a); AI.appendChild(r);
+  });
   if (adminSum) {
     const sc = (a, label) => { const d = el("div", "stat"); d.appendChild(el("b", null, a)); d.appendChild(el("span", null, label)); return d; };
     S.append(sc(adminSum.couples, T("stellen")), sc(adminSum.full, T("compleet, met partner")), sc(adminSum.tip_plans, T("tips ingepland deze maand")), sc(tips.filter((x) => x.sponsored && x.active && !expired(x)).length, T("betaalde plekken")), sc(adminSum.shares || 0, T("keer gedeeld deze maand")), sc(adminSum.share_signups || 0, T("nieuwe stellen via delen")));
