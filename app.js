@@ -1,10 +1,10 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T as TT, setLang, langExplicit, translateDom } from "./i18n.js?v=65";
+import { LANG, LOCALE, T as TT, setLang, langExplicit, translateDom } from "./i18n.js?v=66";
 let SOLO = false; // alleen verder: geen partner, dus ook geen goedkeuring
 // teksten die over 'jullie' gaan krijgen in de solo-stand een eigen versie
 const SOLO_NL = {"Jullie ei is uitgekomen! 🎉": "Je ei is uitgekomen! 🎉", "Ik mis jullie.": "Ik mis je.", "Ik lees een boek over jullie. Spannend.": "Ik lees een boek over jou. Spannend.", "Ik zie een date aankomen! Ik zwaai alvast.": "Ik zie iets leuks aankomen! Ik zwaai alvast.", "Ik zoek jullie volgende date. Nog niks te zien.": "Ik zoek je volgende uitje. Nog niks te zien.", ". Jullie ook?": ". Jij ook?", "Misschien iets voor jullie: ": "Misschien iets voor jou: ", "Ik rende op jullie af. De muur was eerder.": "Ik rende op je af. De muur was eerder.", "Ik viel bijna. Voor jullie.": "Ik viel bijna. Voor jou.", "Zo zie ik jullie veel beter.": "Zo zie ik je veel beter.", "Zal ik iets leuks voor jullie uitzoeken?": "Zal ik iets leuks voor je uitzoeken?", "Ik heb geteld: jullie hebben ": "Ik heb geteld: je hebt ", " dingen samen gepland. Ik nul. Oneerlijk.": " leuke dingen gepland. Ik nul. Oneerlijk.", "Ik bots overal tegenaan. Vooral tegen jullie. Uit liefde.": "Ik bots overal tegenaan. Vooral tegen jou. Uit liefde.", "Er staat niks samen gepland. Ik val bijna flauw.": "Er staat niks leuks gepland. Ik val bijna flauw.", "Ik heb honger… stuur eens een hartje?": "Ik heb honger… plan eens iets leuks?", "Wanneer gaan jullie weer iets leuks doen?": "Wanneer ga je weer iets leuks doen?", "Ik denk aan jullie. De hele dag eigenlijk.": "Ik denk aan je. De hele dag eigenlijk.", "Kies de kleur van jouw stipjes en van wat jullie samen doen. Elke kleur kan maar één keer.": "Kies de kleur van je stipjes. Elke kleur kan maar één keer.", "Geef kinderen of huisdieren een eigen stipje. Ze krijgen geen account: jullie plannen voor ze in.": "Geef kinderen of huisdieren een eigen stipje. Ze krijgen geen account: jij plant voor ze in.", "Met een persoonlijke link (iCal) zie je jullie Okiduo-afspraken in Google Agenda, Apple Agenda of Outlook. Alleen lezen. De andere app haalt de link zelf op en dat kan uren duren: Google Agenda doet er soms een dag over. Vernieuwen daar helpt niet.": "Met een persoonlijke link (iCal) zie je je Okiduo-afspraken in Google Agenda, Apple Agenda of Outlook. Alleen lezen. De andere app haalt de link zelf op en dat kan uren duren: Google Agenda doet er soms een dag over. Vernieuwen daar helpt niet.", "Deel deze link met niemand: wie hem heeft, kan jullie afspraken lezen. Uitgelekt? Maak een nieuwe link.": "Deel deze link met niemand: wie hem heeft, kan je afspraken lezen. Uitgelekt? Maak een nieuwe link.", "Kies wat je wilt aanpassen. Zodra jullie met z'n tweeën zijn, doen jullie dit om de beurt.": "Kies wat je wilt aanpassen.", "Wij plannen onze dates met Okiduo. Gratis en erg leuk voor stellen: ": "Ik plan mijn leuke dingen met Okiduo. Gratis en erg handig: ", "Nog geen speciale dagen. Begin met de dag dat jullie samen zijn, of jullie verjaardagen.": "Nog geen speciale dagen. Begin met een verjaardag of een dag die je niet wilt vergeten.", "Nog geen eigen ideeën. Wat zouden jullie graag eens samen doen?": "Nog geen eigen ideeën. Wat zou je graag eens doen?", "Het potje is nog leeg. Wat zouden jullie graag eens samen doen?": "Het potje is nog leeg. Wat zou je graag eens doen?", "Wat dachten jullie van…": "Wat dacht je van…", "Kies jullie plaats…": "Kies je plaats…", "Kies jullie plaats, dan komen er ook date-tips uit de buurt in het potje.": "Kies je plaats, dan komen er ook tips uit de buurt in het potje.", "Hiervoor moet je reserveren. Doe dat eerst, zodat jullie niet voor niets gaan.": "Hiervoor moet je reserveren. Doe dat eerst, zodat je niet voor niets gaat.", "🎯 Tips die bij jullie passen": "🎯 Tips die bij je passen", "Jullie plaats": "Je plaats", "Wat vinden jullie leuk? Dan passen de tips beter bij jullie.": "Wat vind je leuk? Dan passen de tips beter bij je.", "Wij": "Voor mij", "Jullie twee kleuren": "Twee kleuren", "Date-ideeën en vrije dagen aanwijzen": "Ideeën en vrije dagen aanwijzen"};
 const T = (s) => TT(SOLO && SOLO_NL[s] ? SOLO_NL[s] : s);
-import { petSvg } from "./pet.js?v=65";
+import { petSvg } from "./pet.js?v=66";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -537,6 +537,18 @@ function petArrived() {
   ls.set(key, now);
 }
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
+// kiezen zonder in herhaling te vallen: wat Bumpy net zei of deed komt pas terug als de rest ook aan de beurt is geweest
+function pickFresh(key, arr) {
+  if (!arr.length) return undefined;
+  const id = (x, i) => (typeof x === "string" ? x : Array.isArray(x) && typeof x[2] === "string" ? x[2] : "#" + i);
+  let bag = {}; try { bag = JSON.parse(ls.get("ok-pet-bag") || "{}") || {}; } catch {}
+  let seen = Array.isArray(bag[key]) ? bag[key] : [];
+  let pool = arr.map((x, i) => [x, id(x, i)]).filter(([, k]) => !seen.includes(k));
+  if (!pool.length) { seen = seen.slice(-1); pool = arr.map((x, i) => [x, id(x, i)]).filter(([, k]) => !seen.includes(k)); if (!pool.length) pool = arr.map((x, i) => [x, id(x, i)]); }
+  const [x, k] = pool[Math.floor(Math.random() * pool.length)];
+  bag[key] = seen.concat(k).slice(-80); try { ls.set("ok-pet-bag", JSON.stringify(bag)); } catch {}
+  return x;
+}
 
 /* het hartje leest mee in de agenda en heeft overal iets over te zeggen */
 const PET_TOPICS = [
@@ -613,8 +625,28 @@ function petDo() {
     ["🧹", "tevreden", T("Ik veeg de agenda aan. Stoffig hier.")],
     ["🎣", "nieuwsgierig", T("Ik vis naar complimentjes.")],
     ["🪁", "blij", T("Ik laat een vlieger op. Binnen. Gaat matig.")],
+    ["🧶", "tevreden", T("Ik brei een sjaal. Voor een hartje. Lastige maat.")],
+    ["🍪", "honger", T("Ik heb een koekje gevonden. Het was van mij.")],
+    ["🪴", "tevreden", T("Ik praat tegen de plant. Hij zegt weinig terug.")],
+    ["🎨", "blij", T("Ik schilder de agenda. Alleen de randjes.")],
+    ["🧩", "nieuwsgierig", T("Er mist een puzzelstukje. Ik zit erop, denk ik.")],
+    ["📸", "blij", T("Even lachen! Klik. Die bewaar ik.")],
+    ["🛼", "giechel", T("Ik kan rolschaatsen. Remmen leer ik morgen.")],
+    ["🔦", "nieuwsgierig", T("Ik zoek een vrije avond. Ze verstoppen zich goed.")],
+    ["🧺", "tevreden", T("Ik pak een picknickmand in. Alleen kruimels tot nu toe.")],
+    ["🎂", "blij", T("Ik oefen op verjaardagen. Hiep hiep!")],
+    ["🪩", "giechel", T("Discobal aan. Niemand kijkt, toch?")],
+    ["📮", "nieuwsgierig", T("Ik wacht op post. Hartjes tellen ook.")],
+    ["🧦", "tevreden", T("Ik heb één sok gevonden. De andere blijft een raadsel.")],
+    ["🌙", "tevreden", T("Ik kijk naar de maan. Hij kijkt terug.")],
+    ["🍵", "tevreden", T("Thee met een koekje. Het leven is goed.")],
+    ["🎲", "giechel", T("Ik gooi een dobbelsteen. Zes! Wat win ik?")],
+    ["🧽", "tevreden", T("Ik poets mijn glimmer op. Zie je het?")],
+    ["🗺️", "nieuwsgierig", T("Ik teken een schatkaart. Het kruisje is zaterdag.")],
+    ["⏰", "nieuwsgierig", T("Ik zet de wekker voor iets leuks.")],
+    ["🫧", "blij", T("Bellen blazen! Plop. Plop. Oeps.")],
   ];
-  const [prop, mood, say] = pick(acts);
+  const [prop, mood, say] = pickFresh("do", acts);
   petProp = prop; petOverride = mood; clearTimeout(petTimer); renderPet(); petSay(say);
   petBusyUntil = Date.now() + 7000;
   petTimer = setTimeout(() => { petProp = ""; petOverride = null; renderPet(); }, 6500);
@@ -738,7 +770,7 @@ function petBump() {
 }
 function petTrip() {
   petPerch = false;
-  petGo(petFloorX(), 12, () => { petAnim("hik", 1400); petSay(pick([T("Oeps. Gestruikeld over een afspraak."), T("Hobbel. Bobbel. Bumpy."), T("Ik viel bijna. Voor jullie.")])); });
+  petGo(petFloorX(), 12, () => { petAnim("hik", 1400); petSay(pickFresh("trip", [T("Oeps. Gestruikeld over een afspraak."), T("Hobbel. Bobbel. Bumpy."), T("Ik viel bijna. Voor jullie."), T("Wie legt hier nou een dinsdag neer?"), T("Niks aan de hand. Ik deed het expres."), T("De vloer is hier ineens hoger.")])); });
 }
 function petLife() {
   const en = st("energie", "gewoon");
@@ -777,7 +809,7 @@ function petTrick() {
     () => { petForce = { hat: true }; petTalk("blij", T("Feestje! Waarom? Daarom.")); burst(12); setTimeout(() => { petForce = {}; renderPet(); }, 4000); },
     () => { petTalk("slaap", "zzz…"); setTimeout(() => { petTalk("nieuwsgierig", T("Ik sliep niet! Ik dacht na.")); petAnim("hop"); }, 2000); },
   ];
-  pick(tricks)();
+  pickFresh("trick", tricks)();
 }
 
 /* een gesprekje: vraag, een paar antwoorden, een reactie */
@@ -790,7 +822,7 @@ function petChat() {
   const nextDate = samen.filter((e) => e.date >= today).sort(sortEv)[0];
   const since = specialDays.filter((x) => x.milestones).sort((a, b) => (a.date < b.date ? -1 : 1))[0];
   const chats = [
-    () => petTalk("nieuwsgierig", T("Wat vind je het liefst aan ") + o + "?", [
+    () => SOLO ? petAskMe() : petTalk("nieuwsgierig", T("Wat vind je het liefst aan ") + o + "?", [
       [T("De lach"), end("blij", T("Aww. Zeg het vanavond eens hardop. Ik luister mee."))],
       [T("Alles"), end("giechel", T("Slijmbal. Maar wel een lieve."))],
       [T("Dat zeg ik zelf wel"), end("kusje", T("Goed zo. Ik hou je in de gaten."))]]),
@@ -812,16 +844,43 @@ function petChat() {
       [T("Jij bent een hartje"), end("blij", T("Dat is waar. Ik heb het druk met kloppen."))]]),
     () => petTalk("kusje", T("Wil je een compliment?"), [
       [T("Ja graag"), end("blij", pick([T("Je bent iemands lievelingsmens. Ik weet toevallig wie."), T("Jij onthoudt afspraken. Dat is knap."), T("Je ziet er goed uit vanaf hier beneden.")]))],
-      [T("Geef er een aan ") + o, end("giechel", o + T(" heeft er net ook een gehad. Ik ben eerlijk."))]]),
+      ...(SOLO ? [] : [[T("Geef er een aan ") + o, end("giechel", o + T(" heeft er net ook een gehad. Ik ben eerlijk."))]])]),
     () => petTalk("nieuwsgierig", T("Zal ik een geheim vertellen?"), [
-      [T("Ja!"), end("giechel", o + T(" tikt ook wel eens op mij. Meer zeg ik niet."))],
+      [T("Ja!"), end("giechel", SOLO ? T("Ik vind jou de leukste. Niet verder vertellen.") : o + T(" tikt ook wel eens op mij. Meer zeg ik niet."))],
       [T("Liever niet"), end("tevreden", T("Verstandig. Ik kan slecht geheimen bewaren."))]]),
   ];
+  const monthN = events.filter((e) => e.status === "approved" && e.date.slice(0, 7) === today.slice(0, 7)).length;
+  chats.push(
+    () => petTalk("nieuwsgierig", T("Raad eens hoeveel afspraken er deze maand staan?"), [
+      [T("Veel"), end("blij", monthN + T(". Ik heb ze allemaal geaaid."))],
+      [T("Weinig"), end("giechel", monthN + T(". Er past er nog wel eentje bij."))]]),
+    () => petTalk("nieuwsgierig", T("Wat is jouw lievelingsdag van de week?"), [
+      [T("Vrijdag"), end("blij", T("Vrijdag ruikt naar weekend. Goede keuze."))],
+      [T("Zondag"), end("giechel", T("Zondag is voor pannenkoeken. Dat staat in de wet."))],
+      [T("Maandag"), end("kusje", T("Maandag? Jij bent bijzonder. Ik mag je."))]]),
+    () => petTalk("nieuwsgierig", T("Wil je een weetje?"), [
+      [T("Ja!"), end("blij", pickFresh("fact", [T("Een hart klopt zo'n honderdduizend keer per dag. Ik ook, ongeveer."), T("Zeeotters houden elkaars pootje vast als ze slapen. Lief hè."), T("Een dag heeft 1440 minuten. Genoeg voor iets leuks.")]))],
+      [T("Nee"), end("sip", T("Jammer. Het was een goeie."))]]),
+    () => petTalk("giechel", T("Ik heb een mop."), [
+      [T("Vertel"), end("giechel", pickFresh("joke", [T("Wat doet een hartje in de sportschool? Kloppen."), T("Waarom ging de agenda naar de dokter? Hij zat vol."), T("Wat zegt de ene afspraak tegen de andere? Tot zo.")]))],
+      [T("Liever niet"), end("tevreden", T("Hij was ook niet zo goed."))]]),
+    () => petTalk("nieuwsgierig", T("Steen, papier, schaar?"), ["✊", "✋", "✌️"].map((x) => [x, end("giechel", pick([T("Gelijkspel! Grote geesten."), T("Jij wint. Ik heb geen handen, dus dit is al knap."), T("Ik win! Dat komt nooit voor. Ik ga het vieren.")]))])),
+    () => petTalk("nieuwsgierig", T("Hoe voel je je vandaag?"), [
+      ["😊", end("blij", T("Mooi. Ik voel het aan mijn puntje."))],
+      ["😐", end("tevreden", T("Dat mag. Ik blijf even bij je zitten."))],
+      ["😔", end("kusje", T("Kom hier. Dikke knuffel van een klein hartje."))]]),
+    () => petTalk("nieuwsgierig", T("Wat was het leukste van deze week?"), [
+      [T("Iets kleins"), end("blij", T("Kleine dingen zijn stiekem de grote."))],
+      [T("Moet nog komen"), end("tevreden", T("Dan is er nog tijd. Ik duim voor je."))]]),
+  );
+  FAMILY.forEach((m) => chats.push(() => petTalk("nieuwsgierig", T("Hoe is het met ") + m.name + "?", [
+    [T("Goed"), end("blij", m.icon === "🐶" || m.icon === "🐱" ? T("Fijn. Geef een aai van mij.") : T("Fijn. Doe de groeten van mij."))],
+    [T("Druk"), end("kusje", T("Dan plannen we iets rustigs."))]])));
   chats.push(petAskFree, petAskFree);
   chats.push(() => petTalk("giechel", T("Weet je waarom ik Bumpy heet?"), [
     [T("Nou?"), end("giechel", T("Ik bots overal tegenaan. Vooral tegen jullie. Uit liefde."))],
     [T("Ik heb een vermoeden"), end("blij", T("Het zijn de muren. Die springen steeds voor mijn neus."))]]));
-  if (petTurn()) chats.push(petAskTurn);
+  if (!SOLO && petTurn()) chats.push(petAskTurn);
   if (!petMeSoon()) chats.push(petAskMe);
   if (nextDate) chats.push(() => petTalk("blij", T("Ik kijk uit naar: ") + nextDate.title + T(". Mag ik mee?"), [
     [T("Natuurlijk"), end("blij", T("Jaaa! Ik neem geen plek in."))],
@@ -829,10 +888,10 @@ function petChat() {
   else chats.push(() => petTalk("honger", T("Er staat niks samen gepland. Ik val bijna flauw."), [
     [T("Ik plan iets"), () => { $("petSay").hidden = true; petOverride = null; setView("cal"); openAdd(); }],
     [T("Drama"), end("giechel", T("Een klein beetje maar."))]]));
-  if (since) chats.push(() => petTalk("blij", T("Wist je dat jullie al ") + daysBetween(since.date, today).toLocaleString(LOCALE) + T(" dagen bij elkaar horen?"), [
+  if (since && !SOLO) chats.push(() => petTalk("blij", T("Wist je dat jullie al ") + daysBetween(since.date, today).toLocaleString(LOCALE) + T(" dagen bij elkaar horen?"), [
     [T("Wauw"), end("blij", T("Ik tel elke dag. Ik heb verder weinig te doen."))],
     [T("Dat wist ik"), end("giechel", T("Opschepper."))]]));
-  pick(chats)();
+  pickFresh("chat", chats)();
 }
 function petHello() {
   if (petStage() === "ei") return petReact("blij", T("Tik tik… bijna!"));
@@ -892,8 +951,35 @@ setInterval(() => {
 setInterval(() => {
   if (!me || !petReady || petCalm() || petOverride || document.hidden || petStage() === "ei" || !$("petSay").hidden || !$("addScrim").hidden || petBaseMood() === "slaap") return;
   if (Math.random() < 0.3 && petUpcoming().length) return petSay(petAbout(pick(petUpcoming().slice(0, 5)))[1]);
-  if (Math.random() < 0.5) petSay(pick([T("Tik eens op mij."), T("Ik zag dat."), T("…ladida…"), SOLO ? T("Heb je al iets leuks voor jezelf gepland?") : T("Is het al tijd voor een date?"), T("Je kunt me ook verslepen. Voorzichtig."), T("Ik denk aan jullie. De hele dag eigenlijk.")]));
+  if (Math.random() < 0.5) petSay(pickFresh("idle", petIdleLines()));
 }, 45000);
+// alles wat Bumpy zomaar kan zeggen: vaste zinnetjes plus wat past bij het moment
+function petIdleLines() {
+  const now = new Date(), h = now.getHours(), d = now.getDay(), mo = now.getMonth() + 1, t0 = ymd(now);
+  const L = [T("Tik eens op mij."), T("Ik zag dat."), T("…ladida…"), T("Je kunt me ook verslepen. Voorzichtig.")].concat([T("Ik heb net de agenda geteld. Alles zit er nog in."), T("Wist je dat ik kan kloppen? Ik doe het de hele dag."), T("Als ik groot ben word ik een heel groot hartje."), T("Ik oefen op stilstaan. Het lukt niet."), T("Psst. Je ziet er goed uit vandaag."), T("Ik bewaar je afspraken. En mijn kruimels."), T("Hoe laat is het? Tijd voor iets leuks."), T("Ik heb een nieuw hoekje ontdekt. Rechtsonder. Aanrader."), T("Zal ik een dansje doen? Nee? Ik doe het toch."), T("Ik tel de dagen. Niet omdat het moet. Ik vind het leuk."), T("Even rekken. Hartjes worden ook stijf."), T("Mijn lievelingsdag is die met een stipje."), T("Niet schrikken. Ik sta hier al een tijdje."), T("Ik heb vandaag nog niets omgegooid. Trots."), T("Ik ruik plannen. Of koffie. Het is een van de twee.")]);
+  if (SOLO) L.push(T("Heb je al iets leuks voor jezelf gepland?"), ...[T("Wanneer deed je voor het laatst iets alleen voor jezelf?"), T("Jij en ik. Goed team."), T("Ik ben trots op je. Zomaar."), T("Ik verveel me nooit. Ik heb jou.")]);
+  else L.push(T("Is het al tijd voor een date?"), T("Ik denk aan jullie. De hele dag eigenlijk."), ...[T("Wanneer waren jullie voor het laatst samen uit eten?"), T("Ik spaar hartjes. Stuur er gerust een."), T("Jullie twee, dat vind ik de mooiste kleuren.")]);
+  if (h >= 6 && h < 10) L.push(...[T("Goedemorgen! Ik heb al drie rondjes gelopen."), T("Ik ruik koffie. Of ik hoop het.")]);
+  if (h >= 12 && h < 14) L.push(...[T("Is het al lunchtijd? Ik vraag het voor een vriend.")]);
+  if (h >= 18 && h < 22) L.push(...[T("Fijne avond. Wat eten we?"), T("De dag zit er bijna op. Goed gedaan.")]);
+  if (h >= 22) L.push(...[T("Het is laat. Ik doe alsof ik niet moe ben.")]);
+  if (d === 1) L.push(...[T("Maandag. We slaan ons er wel doorheen.")]);
+  if (d === 5) L.push(...[T("Vrijdag! Ik voel het in mijn puntje.")]);
+  if (d === 0 || d === 6) L.push(...[T("Weekend. Mijn favoriete twee dagen.")]);
+  if (mo === 12) L.push(...[T("Het ruikt naar kerst. Of naar oliebollen. Allebei goed.")]);
+  if (mo >= 6 && mo <= 8) L.push(...[T("Warm hè. Ik smelt bijna. Ik ben toch geen chocola?")]);
+  const week = events.filter((e) => e.status === "approved" && e.date >= t0 && e.date <= addDays(t0, 6)).length;
+  if (loaded && week === 0) L.push(...[T("Deze week is nog helemaal leeg. Spannend of saai?")]);
+  if (week >= 6) L.push(...[T("Wat een week. Ik word al moe van het kijken.")]);
+  const o = NAME[oSlot()];
+  if (!SOLO && o) L.push(T("Wat doet ") + o + T(" nu, denk je?"), T("Zeg eens iets liefs tegen ") + o + T(". Ik wacht wel."));
+  FAMILY.forEach((m) => { L.push(m.icon === "🐶" ? T("Heeft ") + m.name + T(" al gewandeld? Ik vraag het maar.") : T("Doe je de groeten aan ") + m.name + "?"); });
+  const sd = specialDays.map((x) => [x, Math.round((parse(nextOcc(x, t0)) - parse(t0)) / 86400000)]).filter(([, n]) => n > 0 && n <= 30).sort((a, b) => a[1] - b[1])[0];
+  if (sd) L.push(T("Nog ") + sd[1] + (sd[1] === 1 ? T(" dag tot ") : T(" dagen tot ")) + sd[0].title + T(". Ik tel mee."));
+  return L;
+}
+// alleen in de testomgeving: Bumpy van buitenaf kunnen aanroepen
+if (location.hostname === "app.test") window.__okt = { petIdleLines, petChat, petDo, petTrip, pickFresh };
 /* ---------- zelf de kleur van de stipjes kiezen ---------- */
 const COLORS = [["blauw", "Blauw"], ["roze", "Roze"], ["oranje", "Oranje"], ["rood", "Rood"], ["groen", "Groen"], ["turquoise", "Turquoise"], ["paars", "Paars"], ["geel", "Geel"], ["bruin", "Bruin"], ["grijs", "Grijsblauw"]];
 const COLOR = { p1: "", p2: "", samen: "" };
