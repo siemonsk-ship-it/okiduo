@@ -622,3 +622,5 @@ a.mini{text-decoration:none;display:inline-block}
 #leaveShare .check{margin:6px 0}
 .famcode{display:block;margin:0 0 12px} .famcodein{text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px}
 .famcodeout{font-family:var(--f-display);font-size:26px;font-weight:700;letter-spacing:.14em;text-align:center;background:var(--bg);border:2px dashed var(--line);border-radius:14px;padding:12px;margin:6px 0 10px;user-select:all}
+.calsync{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 2px 0;font-size:12.5px;font-weight:700;color:var(--muted)} .calsync span{min-width:0;overflow-wrap:anywhere}
+.calsync .mini{flex:none}
