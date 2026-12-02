@@ -1,5 +1,10 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+"mensen": "people",
+"agenda's": "calendars",
+"stellen, compleet": "couples, complete",
+"alleen": "solo",
+"wacht op partner": "waiting for partner",
 "Ik vind jou de leukste. Niet verder vertellen.": "I think you're the best. Don't tell anyone.",
 "Ik brei een sjaal. Voor een hartje. Lastige maat.": "I'm knitting a scarf. For a heart. Tricky size.",
 "Ik heb een koekje gevonden. Het was van mij.": "I found a cookie. It was mine.",
