@@ -1,5 +1,6 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+"Even pauze. Lief zijn is hard werken.": "Quick break. Being sweet is hard work.",
 "Nieuwe link gemaakt": "New link created",
 "De oude link werkt niet meer.": "The old link no longer works.",
 "Delen is uitgezet": "Sharing is off",
