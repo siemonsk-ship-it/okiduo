@@ -605,3 +605,13 @@ a.mini{text-decoration:none;display:inline-block}
 .scrim{padding-bottom:var(--kb,0px)}
 #addForm .sheetfoot{position:sticky;bottom:0;background:var(--surface);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));z-index:2;box-shadow:0 -10px 12px -12px rgba(15,15,40,.25)}
 .sheet:has(#addForm){padding-bottom:0}
+/* plek, zoeken, herinneringen */
+.ev .place{display:inline-block;margin-top:4px;font-size:13px;font-weight:700;color:var(--accent);text-decoration:none;overflow-wrap:anywhere}
+.upsheet{min-height:70%} .uptop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.upq{width:100%;border:2px solid var(--line);background:var(--bg);color:inherit;border-radius:12px;padding:10px 12px;font:inherit;font-weight:700;margin:8px 0 6px}
+.uphead{font-family:var(--f-display);font-size:16px;margin:14px 2px 6px;font-weight:700} .uphead::first-letter{text-transform:uppercase}
+.uprow{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;border:0;background:var(--bg);border-radius:14px;padding:10px 12px;margin-bottom:6px;color:inherit;font:inherit}
+.uprow .bt{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere;font-size:15px} .uprow small{color:var(--muted);font-weight:600;font-size:12px}
+.uprow .dot{width:9px;height:9px}
+#notifWrap .cityrow{margin-bottom:10px}
+#notifWrap .cityrow{display:flex;flex-direction:column;align-items:stretch;gap:4px} #notifWrap .cityrow select{width:100%;max-width:none}

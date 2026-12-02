@@ -1,6 +1,6 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=47";
-import { petSvg } from "./pet.js?v=47";
+import { LANG, LOCALE, T, setLang, langExplicit, translateDom } from "./i18n.js?v=48";
+import { petSvg } from "./pet.js?v=48";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -241,13 +241,15 @@ $("obForm").onsubmit = async (e) => {
 /* ---------- session ---------- */
 async function loadPartners() {
   const [p, c, f] = await Promise.all([
-    sb.from("partners").select("user_id,slot,name,look,lang,is_admin,color"),
+    sb.from("partners").select("user_id,slot,name,look,lang,is_admin,color,remind_min,remind_day"),
     sb.from("couples").select("code,city,samen_color").maybeSingle(),
     sb.from("family").select("slot,name,icon,color").order("slot"),
   ]);
   if (p.error) return null;
   const mine = (p.data || []).find((x) => x.user_id === uid) || null;
   if (mine) {
+    if (document.activeElement !== $("remMin")) $("remMin").value = String(mine.remind_min == null ? 60 : mine.remind_min);
+    if (document.activeElement !== $("remDay")) $("remDay").value = mine.remind_day || "morning";
     NAME.p1 = ""; NAME.p2 = "";
     COLOR.p1 = ""; COLOR.p2 = ""; COLOR.samen = "";
     p.data.forEach((x) => { NAME[x.slot] = x.name; COLOR[x.slot] = x.color || ""; });
@@ -934,6 +936,33 @@ function renderFamily() {
   if (f.ask) B.appendChild(el("p", "labhint", T("De afspraken blijven staan en komen op naam van wie ze heeft gemaakt.")));
 }
 
+/* ---------- wat komt eraan: lijst met zoeken ---------- */
+function renderUpcoming() {
+  const L = $("upList"); L.textContent = "";
+  const q = $("upQ").value.trim().toLowerCase(), t = ymd(new Date());
+  const hit = (e) => !q || [e.title, e.note, e.place, whoText(e)].some((x) => (x || "").toLowerCase().includes(q));
+  const all = events.filter((e) => e.status !== "declined").concat(extEvents).filter(hit);
+  const ahead = all.filter((e) => (e.end_date || e.date) >= t).sort(sortEv);
+  const past = q ? all.filter((e) => (e.end_date || e.date) < t).sort((a, b) => sortEv(b, a)) : [];
+  const row = (e) => {
+    const b = el("button", "uprow"); b.type = "button";
+    const dw = el("span", "dotcol"); whoDots(e).forEach((d) => dw.appendChild(d)); b.appendChild(dw);
+    const tx = el("span", "bt"); tx.appendChild(el("b", null, (e.emoji ? e.emoji + " " : "") + e.title));
+    tx.appendChild(el("small", null, whenText(e) + " · " + whoText(e) + (e.place ? " · 📍 " + e.place : "") + (e.status === "pending" ? T(" · wacht op goedkeuring") : "")));
+    b.appendChild(tx); b.onclick = () => { $("upScrim").hidden = true; goTo(e); };
+    return b;
+  };
+  const fMon = new Intl.DateTimeFormat(LOCALE, { month: "long", year: "numeric" });
+  let lastM = "";
+  ahead.slice(0, 150).forEach((e) => { const mk = e.date.slice(0, 7); if (mk !== lastM) { lastM = mk; L.appendChild(el("h4", "uphead", fMon.format(parse(e.date)))); } L.appendChild(row(e)); });
+  if (past.length) { L.appendChild(el("h4", "uphead", T("Eerder"))); past.slice(0, 60).forEach((e) => L.appendChild(row(e))); }
+  if (!ahead.length && !past.length) L.appendChild(el("p", "hint", q ? T("Niets gevonden. Probeer een ander woord.") : T("Er staat nog niets gepland.")));
+}
+$("upBtn").onclick = () => { $("upQ").value = ""; renderUpcoming(); $("upScrim").hidden = false; };
+$("upQ").oninput = renderUpcoming;
+$("upClose").onclick = () => { $("upScrim").hidden = true; };
+$("upScrim").onclick = (e) => { if (e.target === $("upScrim")) $("upScrim").hidden = true; };
+
 /* ---------- eigen agenda koppelen (Google, alleen lezen) ---------- */
 const GCAL_CLIENT = "658672201207-h1aa19ftvb54fcqgauqjvl8vq0cnfr5n.apps.googleusercontent.com";
 const GCAL_SCOPE = "https://www.googleapis.com/auth/calendar.events.readonly";
@@ -1267,6 +1296,9 @@ async function shareOkiduo() {
   try { await navigator.clipboard.writeText(text); toast(T("Gekopieerd"), T("Plak het in een berichtje aan je vrienden.")); count(); }
   catch { toast(T("Delen lukte niet"), location.origin + location.pathname); }
 }
+const saveRem = async (args) => { const { error } = await sb.rpc("set_reminders", args); if (error) toast(T("Opslaan lukte niet"), T("Controleer je internet.")); else toast(T("Opgeslagen"), T("Geldt voor jouw meldingen op al je toestellen.")); };
+$("remMin").onchange = () => saveRem({ p_min: Number($("remMin").value) });
+$("remDay").onchange = () => saveRem({ p_day: $("remDay").value });
 $("nudgeChk").onchange = async () => {
   const { error } = await sb.rpc("set_nudges", { p_on: $("nudgeChk").checked });
   if (error) { $("nudgeChk").checked = !$("nudgeChk").checked; toast(T("Opslaan lukte niet"), T("Controleer je internet.")); }
@@ -1468,6 +1500,7 @@ function card(e) {
   const b = el("div", "body");
   b.appendChild(el("div", "t", e.title));
   const m = el("div", "meta", timeText(e)); m.appendChild(el("span", "chip c-" + (e.who || "samen"), WHO_LABEL[e.who] || T("Samen"))); plusOf(e).forEach((x) => m.appendChild(el("span", "chip c-" + x, WHO_LABEL[x]))); if (e.series_id) m.appendChild(el("span", "lock", "🔁")); if (e.private) { const lk = el("span", "lock", "🔒"); lk.title = T("Alleen jij ziet dit."); m.appendChild(lk); } b.appendChild(m);
+  if (e.place) { const a = el("a", "place", "📍 " + e.place); a.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(e.place); a.target = "_blank"; a.rel = "noopener"; a.title = T("Open in Google Maps"); b.appendChild(a); }
   if (e.note) b.appendChild(el("div", "txt", e.note));
   c.appendChild(b); return c;
 }
@@ -1762,6 +1795,10 @@ function syncForm() {
   const priv = $("fPrivate").checked;
   renderEmo();
   $("timeRow").hidden = $("fAllDay").checked;
+  // hele dag: alleen 'zoals ingesteld' of 'geen'; de minuten gelden voor afspraken met een tijd
+  $("fRemind").querySelectorAll("option").forEach((o) => { o.hidden = o.disabled = $("fAllDay").checked && Number(o.value) > 0; });
+  if ($("fAllDay").checked && Number($("fRemind").value) > 0) $("fRemind").value = "";
+  { const ev = form.editEv; $("seriesRow").hidden = !(ev && ev.series_id && !(ev.status === "approved" && (ev.who === "samen" || form.who === "samen"))); if ($("seriesRow").hidden) $("fSeriesAll").checked = false; }
   if ($("fAllDay").checked) closePicker();
   syncTimes();
   syncDates();
@@ -1786,7 +1823,8 @@ function fillForm(from) {
   $("addForm").reset(); $("formErr").hidden = true;
   $("fDate").value = from ? from.date : sel;
   $("fEndDate").value = from && from.end_date ? from.end_date : $("fDate").value;
-  if (from) { $("fTitle").value = from.title; $("fNote").value = from.note || ""; $("fAllDay").checked = !!from.all_day; $("fPrivate").checked = !!from.private; }
+  if (from) { $("fTitle").value = from.title; $("fNote").value = from.note || ""; $("fAllDay").checked = !!from.all_day; $("fPrivate").checked = !!from.private; $("fPlace").value = from.place || ""; $("fRemind").value = from.remind == null ? "" : String(from.remind); }
+  $("fSeriesAll").checked = false;
   $("fStart").value = from && from.start_time ? from.start_time : "19:00";
   $("fEnd").value = from ? from.end_time || "" : "21:00";
   closePicker(); closeDatePicker();
@@ -1879,13 +1917,16 @@ $("addForm").onsubmit = async (e) => {
   if (endDate && endDate > addDays(date, 62)) return err(T("Een afspraak mag hooguit 2 maanden duren."));
   if (!allDay && !start) return err(T("Vul een begintijd in, of kies Hele dag."));
   if (!allDay && !endDate && end && end < start) return err(T("De eindtijd ligt voor de begintijd."));
-  const fields = { title, date, end_date: endDate, all_day: allDay, start_time: allDay ? "" : start, end_time: allDay ? "" : end || "", who: form.who, plus: (form.plus || []).slice().sort(), emoji: form.emoji, note: $("fNote").value.trim(), private: form.who === me && $("fPrivate").checked };
+  const fields = { title, date, end_date: endDate, all_day: allDay, start_time: allDay ? "" : start, end_time: allDay ? "" : end || "", who: form.who, plus: (form.plus || []).slice().sort(), emoji: form.emoji, note: $("fNote").value.trim(), place: $("fPlace").value.trim(), remind: $("fRemind").value === "" ? null : Number($("fRemind").value), private: form.who === me && $("fPrivate").checked };
   $("sendBtn").disabled = true;
   try {
     if (form.editEv) {
       const id = form.editEv.id;
-      const { data, error } = await sb.rpc("edit_plan", { p_id: id, p_fields: fields });
+      const all = $("fSeriesAll").checked && !$("seriesRow").hidden;
+      const { data: raw, error } = await sb.rpc(all ? "edit_series" : "edit_plan", { p_id: id, p_fields: fields });
       if (error) return err(errText(error, T("Opslaan lukte niet. Controleer je internet.")));
+      const data = all ? "updated" : raw;
+      if (all) { closeAdd(); await loadEvents(); if (!fields.private) notify(id, "changed"); toast(T("Aangepast"), (Number(raw) || 1) + T(" keer in de reeks bijgewerkt.")); return; }
       if (!fields.private) notify(id, data === "requested" ? "change_request" : "changed");
       closeAdd();
       toast(data === "requested" ? T("Wijziging verstuurd naar ") + oName() : T("Aangepast"), data === "requested" ? T("Tot ") + oName() + T(" ja zegt, blijft het zoals het was.") : fields.private ? T("Alleen jij ziet dit.") : oName() + T(" krijgt een seintje."));

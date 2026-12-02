@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Archivo:wght@400;600;700;800&family=Outfit:wght@600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=47">
+<link rel="stylesheet" href="styles.css?v=48">
 </head>
 <body>
 
@@ -145,6 +145,7 @@
     <div class="monthbar">
       <h2 id="monthTitle"></h2>
       <div class="nav">
+        <button class="iconbtn" id="upBtn" type="button" aria-label="Wat komt eraan en zoeken">🔎</button>
         <button class="todaybtn" id="todayBtn" type="button">Vandaag</button>
         <button class="iconbtn" id="prevBtn" type="button" aria-label="Vorige maand">‹</button>
         <button class="iconbtn" id="nextBtn" type="button" aria-label="Volgende maand">›</button>
@@ -210,6 +211,9 @@
     </details>
     <details class="petlab" id="gcalWrap"><summary><span>📅 Agenda's koppelen en delen</span></summary><div id="gcalBox"></div></details>
     <details class="petlab" id="notifWrap"><summary><span>🔔 Seintjes</span></summary>
+      <p class="hint">Wanneer wil jij een herinnering? Dit geldt alleen voor jouw meldingen.</p>
+      <div class="cityrow"><label for="remMin">Afspraak met een tijd</label><select id="remMin"><option value="0">Geen herinnering</option><option value="15">15 minuten vooraf</option><option value="30">30 minuten vooraf</option><option value="60">1 uur vooraf</option><option value="120">2 uur vooraf</option><option value="1440">1 dag vooraf</option></select></div>
+      <div class="cityrow"><label for="remDay">Afspraak voor de hele dag</label><select id="remDay"><option value="none">Geen herinnering</option><option value="morning">Op de dag zelf, 's ochtends</option><option value="eve">De avond ervoor</option></select></div>
       <label class="check nudge"><input type="checkbox" id="nudgeChk" checked> Stuur ons een seintje als er twee weken geen date gepland staat</label>
     </details>
     <div class="sharerow"><span>Ken je een stel dat dit ook leuk vindt?</span><button class="mini" id="wijShare" type="button">Delen</button></div>
@@ -352,6 +356,13 @@
   </div>
 </div>
 
+<div class="scrim" id="upScrim" hidden>
+  <div class="sheet upsheet" role="dialog" aria-labelledby="upH">
+    <div class="uptop"><h2 id="upH">Wat komt eraan</h2><button type="button" class="mini" id="upClose">Sluiten</button></div>
+    <input id="upQ" class="upq" type="search" placeholder="Zoek op naam, plek of persoon" autocomplete="off" enterkeyhint="search">
+    <div id="upList" class="uplist"></div>
+  </div>
+</div>
 <div class="scrim" id="addScrim" hidden>
   <div class="sheet" role="dialog" aria-labelledby="addH">
     <h2 id="addH">Nieuwe afspraak</h2>
@@ -403,6 +414,9 @@
         <div class="field"><label for="fRepeat">Herhalen</label><select id="fRepeat"><option value="">Niet herhalen</option><option value="w1">Elke week</option><option value="w2">Elke 2 weken</option><option value="m1">Elke maand</option></select></div>
         <div class="field" id="repCountWrap" hidden><label for="fRepCount">Aantal keer</label><select id="fRepCount"></select></div>
       </div>
+      <div class="field"><label for="fPlace">Waar (mag leeg)</label><input id="fPlace" maxlength="120" placeholder="Naam of adres, bijvoorbeeld Café de Jaren" autocomplete="off"></div>
+      <div class="field"><label for="fRemind">Herinnering</label><select id="fRemind"><option value="">Zoals ingesteld bij Seintjes</option><option value="0">Geen herinnering</option><option value="15">15 minuten vooraf</option><option value="30">30 minuten vooraf</option><option value="60">1 uur vooraf</option><option value="120">2 uur vooraf</option><option value="1440">1 dag vooraf</option></select></div>
+      <label class="check" id="seriesRow" hidden><input type="checkbox" id="fSeriesAll"> 🔁 Ook voor alle volgende keren in deze reeks</label>
       <label class="check" id="privRow" hidden><input type="checkbox" id="fPrivate"> 🔒 Alleen voor mij zichtbaar</label>
       <div class="field"><label for="fNote">Notitie (mag leeg)</label><textarea id="fNote" rows="2" maxlength="300" placeholder="Adres, wat meenemen, tafel om 19:30…"></textarea></div>
       <p class="err" id="formErr" hidden></p>
@@ -414,6 +428,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=47"></script>
+<script type="module" src="app.js?v=48"></script>
 </body>
 </html>
