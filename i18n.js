@@ -1,5 +1,8 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  "Niet tonen": "Hide",
+  "Verborgen in Okiduo": "Hidden in Okiduo",
+  "In je eigen agenda verandert niets.": "Nothing changes in your own calendar.",
   "Verjaardagen": "Birthdays",
   "Met een melding een week van tevoren en op de dag zelf.": "With a reminder a week before and on the day itself.",
   "+ Verjaardag toevoegen": "+ Add birthday",
