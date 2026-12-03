@@ -1,5 +1,6 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  "De controle lukte niet. Ververs de pagina en probeer het opnieuw.": "The check did not work. Refresh the page and try again.",
 "Goed antwoord. Zeg het vanavond eens hardop. Scoort altijd.": "Good answer. Say it out loud tonight. Always scores.",
 "Later! Boks.": "Later! Fist bump.",
 "Charmeur. Respect.": "Smooth talker. Respect.",
