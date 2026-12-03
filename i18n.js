@@ -1,5 +1,9 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  "keer geopend door anderen": "opens by others",
+  ", sinds ": ", since ",
+  "keer geopend, laatste 7 dagen": "opens, last 7 days",
+  "keer geopend vandaag": "opens today",
   "Uitnodigen lukte niet": "Inviting didn't work",
   "Probeer het zo nog eens.": "Try again in a moment.",
   "Je bent uitgenodigd: ": "You're invited: ",
