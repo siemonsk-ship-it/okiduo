@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Archivo:wght@400;600;700;800&family=Outfit:wght@600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=74">
+<link rel="stylesheet" href="styles.css?v=75">
 </head>
 <body>
 
@@ -242,6 +242,13 @@
       <button class="btn small foldadd" id="addDayBtn" type="button">+ Dag toevoegen</button>
     </details>
 
+    <details class="wijfold" id="bdayWrap" open>
+      <summary><h4>Verjaardagen</h4><span class="foldn" id="bdayCount"></span></summary>
+      <p class="hint">Met een melding een week van tevoren en op de dag zelf.</p>
+      <div class="list" id="bdList"></div>
+      <button class="btn small foldadd" id="addBdayBtn" type="button">+ Verjaardag toevoegen</button>
+    </details>
+
     <div class="wijhead sethead"><h4>Instellingen</h4></div>
     <details class="petlab" id="petLabWrap" hidden><summary><span>🧸 Bumpy aanpassen</span></summary>
       <div id="petLab"></div>
@@ -417,13 +424,13 @@
 <div class="scrim" id="sdScrim" hidden>
   <div class="sheet" role="dialog" aria-labelledby="sdH">
     <h2 id="sdH">Speciale dag</h2>
-    <p class="hint">Komt elk jaar terug in jullie agenda.</p>
+    <p class="hint" id="sdHint">Komt elk jaar terug in jullie agenda.</p>
     <form class="form" id="sdForm" novalidate>
-      <div class="field"><label for="sdTitle">Naam</label><input id="sdTitle" autocomplete="off" maxlength="60" placeholder="Samen sinds, verjaardag, trouwdag…"></div>
-      <div class="field"><label for="sdDate">Datum (met het jaar waarin het begon)</label><input id="sdDate" type="date"></div>
+      <div class="field"><label for="sdTitle" id="sdTitleLbl">Naam</label><input id="sdTitle" autocomplete="off" maxlength="60" placeholder="Samen sinds, verjaardag, trouwdag…"></div>
+      <div class="field"><label for="sdDate" id="sdDateLbl">Datum (met het jaar waarin het begon)</label><input id="sdDate" type="date"></div>
       <div><span class="lbl">Plaatje</span><div class="emos" id="sdEmo"></div></div>
-      <label class="check"><input type="checkbox" id="sdYears" checked> Laat zien hoeveel jaar het is</label>
-      <label class="check"><input type="checkbox" id="sdMiles"> Verras ons bij mijlpalen, zoals 100 of 1000 dagen</label>
+      <label class="check"><input type="checkbox" id="sdYears" checked> <span id="sdYearsLbl">Laat zien hoeveel jaar het is</span></label>
+      <label class="check" id="sdMilesRow"><input type="checkbox" id="sdMiles"> Verras ons bij mijlpalen, zoals 100 of 1000 dagen</label>
       <p class="err" id="sdErr" hidden></p>
       <div class="sheetfoot">
         <button type="button" class="btn nope" id="sdCancel">Annuleren</button>
@@ -445,7 +452,7 @@
   <div class="sheet" role="dialog" aria-labelledby="addH">
     <h2 id="addH">Nieuwe afspraak</h2>
     <p class="hint" id="addHint"></p>
-    <div class="addalt" id="addAlt"><button type="button" class="chip" id="altTask">✅ Taakje zonder datum</button><button type="button" class="chip" id="altBday">🎂 Verjaardag</button></div>
+    <div class="addalt" id="addAlt"><button type="button" class="chip" id="altBday">🎂 Verjaardag</button></div>
     <form class="form" id="addForm" novalidate autocomplete="off">
       <div class="field"><label for="fTitle">Wat gaan we doen?</label><input id="fTitle" maxlength="80" placeholder="Etentje, bioscoop, weekendje weg…" required autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></div>
       <div class="row">
@@ -507,6 +514,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=74"></script>
+<script type="module" src="app.js?v=75"></script>
 </body>
 </html>
