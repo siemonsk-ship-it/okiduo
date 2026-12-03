@@ -1,5 +1,16 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  "Maand": "Month",
+  "Week": "Week",
+  "Lijst": "List",
+  "Overzicht": "View",
+  "Week ": "Week ",
+  "begint": "starts",
+  "loopt door": "continues",
+  "hele dag": "all day",
+  "Niks gepland": "Nothing planned",
+  "De komende weken staat er nog niks. Tik op + om iets toe te voegen.": "Nothing planned for the coming weeks. Tap + to add something.",
+  "Verder kijken": "Look further ahead",
   "Niet tonen": "Hide",
   "Verborgen in Okiduo": "Hidden in Okiduo",
   "In je eigen agenda verandert niets.": "Nothing changes in your own calendar.",
