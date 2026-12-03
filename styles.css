@@ -663,3 +663,26 @@ a.mini{text-decoration:none;display:inline-block}
 .invrow .invno{color:var(--muted);overflow-wrap:anywhere}
 .invrow .invq{color:var(--muted);align-self:center}
 .invrow .evbtns{margin-top:2px}
+
+/* taakjes: blijven staan tot ze zijn afgevinkt */
+.tasks{margin:14px 0 0;background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.taskhead{display:flex;align-items:center;gap:8px}
+.taskhead h4{margin:0;font-size:15px}
+.taskhead .muted{font-size:13px;font-weight:700;flex:1}
+.task{display:flex;align-items:flex-start;gap:10px;padding:6px 0;border-top:1px solid var(--line,rgba(0,0,0,.06))}
+.taskchk{flex:none;width:26px;height:26px;border-radius:50%;border:2.5px solid var(--samen);background:transparent;margin-top:1px;padding:0;cursor:pointer}
+.taskchk:active{background:var(--samen)}
+.taskbody{flex:1;min-width:0;text-align:left;background:none;border:0;padding:2px 0;color:inherit;font:inherit;display:flex;flex-direction:column;gap:1px;cursor:pointer}
+.tasktitle{font-weight:800;overflow-wrap:anywhere}
+.taskmeta{font-size:12.5px;font-weight:700;color:var(--muted)}
+.task.late .taskmeta{color:var(--no)}
+.task.late .taskchk{border-color:var(--no)}
+.taskmore{align-self:flex-start}
+.taskform{display:flex;flex-direction:column;gap:8px;padding:8px 0 4px;border-top:1px solid var(--line,rgba(0,0,0,.06))}
+.taskform input#taskTitle{width:100%;font:inherit;font-weight:700;padding:10px 12px;border-radius:12px;border:2px solid var(--line,rgba(0,0,0,.12));background:var(--surface-2);color:inherit}
+.taskopts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.taskdue{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted)}
+.taskdue input{font:inherit;padding:6px 8px;border-radius:10px;border:2px solid var(--line,rgba(0,0,0,.12));background:var(--surface-2);color:inherit}
+.taskform .err{margin:0}
+.addalt{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 12px}
+.addalt .chip{text-transform:none;letter-spacing:0;display:inline-block;border:0;border-radius:999px;padding:7px 12px;font:inherit;font-size:13.5px;font-weight:800;background:var(--surface-2);color:inherit;cursor:pointer}
