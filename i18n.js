@@ -1,5 +1,13 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  "Log in om de afspraak in je Okiduo te zetten.": "Log in to add the event to your Okiduo.",
+  "Deze uitnodiging is er niet meer": "This invitation is no longer available",
+  "Dit is jullie eigen afspraak": "This is your own event",
+  "Staat al in je agenda": "Already in your calendar",
+  "Zet deze afspraak in je Okiduo?": "Add this event to your Okiduo?",
+  "Zet erbij": "Add it",
+  "Staat in je agenda": "Added to your calendar",
+  "Het is een kopie: past de ander de afspraak aan, dan verandert die bij jou niet mee.": "It's a copy: if the other person changes the event, yours stays the same.",
   "keer geopend door anderen": "opens by others",
   ", sinds ": ", since ",
   "keer geopend, laatste 7 dagen": "opens, last 7 days",

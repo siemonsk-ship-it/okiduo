@@ -10,7 +10,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=72">
+<link rel="stylesheet" href="styles.css?v=73">
 <style>
 /* Layout: één smalle kolom — merk, kaart met de afspraak, antwoord, voet */
 .uwrap{max-width:460px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
@@ -46,6 +46,7 @@
     <h1 class="utitle" id="uTitle"></h1>
     <div class="urows"><div id="uWhen"></div><div id="uPlace" hidden></div></div>
     <p class="ucount" id="uCount" hidden></p>
+    <p class="ucount" id="uOwn" hidden></p>
 
     <form id="uForm" novalidate>
       <div class="field"><label for="uName" id="uNameLbl">Je naam</label><input id="uName" type="text" maxlength="30" autocomplete="given-name" enterkeyhint="done"></div>
@@ -59,6 +60,7 @@
     <div id="uDone" hidden>
       <p class="udone" id="uDoneTxt"></p>
       <div class="ulinks" style="margin-top:8px">
+        <a id="uMine" href="#" hidden>Zet in mijn Okiduo</a>
         <a id="uIcs" href="#" hidden>Zet in mijn agenda</a>
         <button type="button" id="uChange">Antwoord wijzigen</button>
       </div>
@@ -71,7 +73,7 @@
   </footer>
 </main>
 <script type="module">
-import { petSvg } from "./pet.js?v=72";
+import { petSvg } from "./pet.js?v=73";
 const API = "https://zmrwhlsnftvdpmcsjuii.supabase.co/functions/v1/okiduo-invite";
 const $ = (id) => document.getElementById(id);
 const EN = !/^nl/i.test(navigator.language || "nl");
@@ -79,6 +81,7 @@ const TX = EN ? {
   load: "Loading…", gone: "This invitation is no longer available.", past: "This one has already happened.", net: "No connection. Check your internet and try again.",
   by: (n) => n ? "Invited by " + n : "You are invited", name: "Your name", yes: "I'm coming", no: "I can't make it",
   needName: "Fill in your name first.", busy: "That didn't work. Try again in a little while.", full: "This invitation has too many replies already.",
+  mine: "Add to my Okiduo", mineDone: "In your Okiduo ✓", own: "This is your own invitation. This is what your guest sees.", have: "Already in your Okiduo ✓",
   doneYes: "Great, see you there! 🎉", doneNo: "Too bad. Thanks for letting us know.", ics: "Add to my calendar", change: "Change my answer",
   count: (n) => n === 1 ? "1 person is coming" : n + " people are coming", allDay: "all day", to: "to",
   foot: "Okiduo is the cheerful calendar for you and your partner. Always free.", footBtn: "Make your own Okiduo", title: "Invitation · Okiduo",
@@ -86,13 +89,14 @@ const TX = EN ? {
   load: "Even laden…", gone: "Deze uitnodiging is er niet meer.", past: "Deze afspraak is al geweest.", net: "Geen verbinding. Controleer je internet en probeer het opnieuw.",
   by: (n) => n ? "Uitgenodigd door " + n : "Je bent uitgenodigd", name: "Je naam", yes: "Ik kom", no: "Ik kan niet",
   needName: "Vul eerst je naam in.", busy: "Dat lukte niet. Probeer het straks nog eens.", full: "Op deze uitnodiging is al heel vaak gereageerd.",
+  mine: "Zet in mijn Okiduo", mineDone: "Staat in je Okiduo ✓", own: "Dit is je eigen uitnodiging. Zo ziet je gast hem.", have: "Staat al in je Okiduo ✓",
   doneYes: "Leuk, tot dan! 🎉", doneNo: "Jammer. Fijn dat je het laat weten.", ics: "Zet in mijn agenda", change: "Antwoord wijzigen",
   count: (n) => n === 1 ? "1 persoon komt" : n + " mensen komen", allDay: "hele dag", to: "t/m",
   foot: "Okiduo is de vrolijke agenda voor jou en je partner. Altijd gratis.", footBtn: "Maak je eigen Okiduo", title: "Uitnodiging · Okiduo",
 };
 document.documentElement.lang = EN ? "en" : "nl"; document.title = TX.title;
 $("uLoadTxt").textContent = TX.load; $("uNameLbl").textContent = TX.name; $("uYes").textContent = TX.yes; $("uNo").textContent = TX.no;
-$("uIcs").textContent = TX.ics; $("uChange").textContent = TX.change; $("uFootTxt").textContent = TX.foot; $("uFootBtn").textContent = TX.footBtn;
+$("uIcs").textContent = TX.ics; $("uMine").textContent = TX.mine; $("uChange").textContent = TX.change; $("uFootTxt").textContent = TX.foot; $("uFootBtn").textContent = TX.footBtn;
 const pet = (mood) => { try { $("uPet").innerHTML = petSvg({ stage: "kind", mood }); } catch {} };
 pet("blij");
 
@@ -104,6 +108,23 @@ if (!/^[a-z0-9]{20,40}$/.test(key)) {
   key = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(36).padStart(2, "0")).join("").slice(0, 32);
   try { localStorage.setItem(KEYNAME, key); } catch {}
 }
+const SB = "https://zmrwhlsnftvdpmcsjuii.supabase.co", SB_KEY = "sb_publishable_iOJIZswa4AIfuipwxB76TQ_7Lbd_Do1";
+function session() {
+  try { const x = JSON.parse(localStorage.getItem("sb-zmrwhlsnftvdpmcsjuii-auth-token") || "null"); if (x && x.access_token && (x.expires_at || 0) * 1000 > Date.now() + 60000) return x.access_token; } catch {}
+  return "";
+}
+async function rpc(name, args) {
+  const at = session(); if (!at) return null;
+  try {
+    const r = await fetch(SB + "/rest/v1/rpc/" + name, { method: "POST", headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: "Bearer " + at }, body: JSON.stringify(args) });
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
+}
+let okiduo = null; // wat Okiduo weet als je hier al ingelogd bent
+function mineState() {
+  const b = $("uMine"); b.hidden = false;
+  if (okiduo && okiduo.have) { b.textContent = TX.have; b.removeAttribute("href"); b.style.pointerEvents = "none"; b.style.textDecoration = "none"; }
+}
 const fail = (msg) => { $("uCard").hidden = true; $("uLoad").hidden = false; $("uLoadTxt").textContent = msg; pet("sip"); };
 const fDate = new Intl.DateTimeFormat(EN ? "en-GB" : "nl-NL", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 const day = (d) => fDate.format(new Date(d + "T12:00:00Z"));
@@ -112,7 +133,7 @@ let yesCount = 0;
 function showCount() { $("uCount").hidden = !yesCount; $("uCount").textContent = yesCount ? TX.count(yesCount) : ""; }
 function showDone(coming) {
   $("uForm").hidden = true; $("uDone").hidden = false; $("uDoneTxt").textContent = coming ? TX.doneYes : TX.doneNo;
-  $("uIcs").hidden = !coming; pet(coming ? "blij" : "tevreden");
+  $("uIcs").hidden = !coming; $("uMine").hidden = !coming; if (coming) mineState(); pet(coming ? "blij" : "tevreden");
 }
 async function load() {
   if (!/^[0-9a-f]{32}$/.test(token)) return fail(TX.gone);
@@ -132,7 +153,10 @@ async function load() {
   yesCount = j.yes || 0; showCount();
   $("uLoad").hidden = true; $("uCard").hidden = false;
   if (j.past) { $("uForm").hidden = true; $("uDone").hidden = false; $("uDoneTxt").textContent = TX.past; $("uIcs").hidden = true; $("uChange").hidden = true; return; }
+  okiduo = await rpc("ok_invite_peek", { p_token: token });
+  if (okiduo && okiduo.own) { $("uOwn").textContent = TX.own; $("uOwn").hidden = false; $("uForm").hidden = true; return; }
   if (j.mine) { $("uName").value = j.mine.name || ""; showDone(!!j.mine.coming); }
+  else if (okiduo && okiduo.me) $("uName").value = okiduo.me;
   else { try { $("uName").value = localStorage.getItem("ok-inv-name") || ""; } catch {} }
 }
 async function answer(coming) {
@@ -149,6 +173,14 @@ async function answer(coming) {
   } catch { err(TX.net); }
   finally { $("uYes").disabled = $("uNo").disabled = false; }
 }
+$("uMine").href = "./?inv=" + token;
+$("uMine").onclick = async (e) => {
+  if (!okiduo || okiduo.have) return;
+  e.preventDefault();
+  const id = await rpc("ok_invite_add", { p_token: token });
+  if (!id) { location.href = "./?inv=" + token; return; }
+  okiduo.have = true; $("uMine").textContent = TX.mineDone; $("uMine").removeAttribute("href"); $("uMine").style.pointerEvents = "none"; $("uMine").style.textDecoration = "none";
+};
 $("uYes").onclick = () => answer(true);
 $("uNo").onclick = () => answer(false);
 $("uForm").onsubmit = (e) => e.preventDefault();
