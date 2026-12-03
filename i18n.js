@@ -1,5 +1,8 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  "🧒 Kinderen, huisdieren en hulp": "🧒 Kids, pets and helpers",
+  "Geef kinderen, huisdieren of hulp zoals de schoonmaker of oppas een eigen stipje. Ze krijgen geen account: jullie plannen voor ze in.": "Give kids, pets or helpers like the cleaner or babysitter their own dot. They don't get an account: you plan for them.",
+  "+ Toevoegen": "+ Add",
   "elke dag": "every day",
   "elke week": "every week",
   "elke 2 weken": "every 2 weeks",
@@ -407,10 +410,10 @@ const D = {
 " staan nu ook in jouw agenda.": " now also appear in your calendar.",
 "Delen met iemand anders": "Share with someone else",
 "Bijvoorbeeld met de andere ouder of het andere baasje, die een eigen Okiduo heeft. Jullie zien dan van elkaar alleen de afspraken waar ": "For example with the other parent or owner, who has their own Okiduo. You then only see each other's plans that include ",
-"Stuur deze code naar de ander. Die vult hem in bij Kinderen en huisdieren, onder 'Ik heb een deelcode'. De code werkt één keer en is 7 dagen geldig.": "Send this code to the other person. They enter it under Kids and pets, at 'I have a share code'. The code works once and is valid for 7 days.",
+"Stuur deze code naar de ander. Die vult hem in bij Kinderen, huisdieren en hulp, onder 'Ik heb een deelcode'. De code werkt één keer en is 7 dagen geldig.": "Send this code to the other person. They enter it under Kids, pets and helpers, at 'I have a share code'. The code works once and is valid for 7 days.",
 "Code versturen": "Send code",
 "Ik wil de afspraken van ": "I'd like to share the plans of ",
-" met je delen in Okiduo. Open okiduo.com, ga naar Instellingen, Kinderen en huisdieren, tik op 'Ik heb een deelcode' en vul in: ": " with you in Okiduo. Open okiduo.com, go to Settings, Kids and pets, tap 'I have a share code' and enter: ",
+" met je delen in Okiduo. Open okiduo.com, ga naar Instellingen, Kinderen, huisdieren en hulp, tik op 'Ik heb een deelcode' en vul in: ": " with you in Okiduo. Open okiduo.com, go to Settings, Kids, pets and helpers, tap 'I have a share code' and enter: ",
 "Kopiëren lukte niet": "Copying failed",
 "de ander": "the other",
 "gedeeld met ": "shared with ",
