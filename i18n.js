@@ -1,5 +1,7 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  "Iets voor ": "Something for ",
+  ": komt in de agenda zodra ": ": goes into the calendar as soon as ",
   "Jij hebt": "You",
   "Je partner": "Your partner",
   " heeft": "",
