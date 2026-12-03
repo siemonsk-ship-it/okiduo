@@ -1,5 +1,8 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  "Tik rechtsboven in de adresbalk op het deel-icoon, scrol naar beneden en kies Zet op beginscherm.": "Tap the share icon at the top right of the address bar, scroll down and choose Add to Home Screen.",
+  "Open deze pagina in Safari of Chrome. Tik daar op het deel-icoon en kies Zet op beginscherm.": "Open this page in Safari or Chrome. Tap the share icon there and choose Add to Home Screen.",
+  "Tik onderin Safari op het deel-icoon en kies Zet op beginscherm.": "Tap the share icon at the bottom of Safari and choose Add to Home Screen.",
   "Maand": "Month",
   "Week": "Week",
   "Lijst": "List",
