@@ -1,5 +1,10 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  "Jij hebt": "You",
+  "Je partner": "Your partner",
+  " heeft": "",
+  " een uitnodigingslink gedeeld": " shared an invitation link",
+  " · nog geen antwoord": " · no reply yet",
   "🧒 Kinderen, huisdieren en hulp": "🧒 Kids, pets and helpers",
   "Geef kinderen, huisdieren of hulp zoals de schoonmaker of oppas een eigen stipje. Ze krijgen geen account: jullie plannen voor ze in.": "Give kids, pets or helpers like the cleaner or babysitter their own dot. They don't get an account: you plan for them.",
   "+ Toevoegen": "+ Add",
