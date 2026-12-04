@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Archivo:wght@400;600;700;800&family=Outfit:wght@600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=87">
+<link rel="stylesheet" href="styles.css?v=88">
 </head>
 <body>
 
@@ -454,10 +454,21 @@
     <div id="upList" class="uplist"></div>
   </div>
 </div>
+<div class="scrim" id="chatScrim" hidden>
+  <div class="sheet chatsheet" role="dialog" aria-labelledby="chatH">
+    <div class="chathead"><span class="chatpet" id="chatPet" aria-hidden="true"></span><h2 id="chatH">Plan met Bumpy</h2><button type="button" class="iconbtn" id="chatClose" aria-label="Sluiten">✕</button></div>
+    <div class="chatlog" id="chatLog" aria-live="polite"></div>
+    <form class="chatin" id="chatForm" novalidate autocomplete="off">
+      <input id="chatText" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="Bijv. volgende week uit eten met…">
+      <button type="submit" class="btn primary small" id="chatSend">Stuur</button>
+    </form>
+  </div>
+</div>
 <div class="scrim" id="addScrim" hidden>
   <div class="sheet" role="dialog" aria-labelledby="addH">
     <h2 id="addH">Nieuwe afspraak</h2>
     <p class="hint" id="addHint"></p>
+    <button type="button" class="chatopen" id="chatOpen">💬 Plan het met Bumpy</button>
     <form class="form" id="addForm" novalidate autocomplete="off">
       <div class="field"><label for="fTitle">Wat gaan we doen?</label><input id="fTitle" maxlength="80" placeholder="Etentje, bioscoop, weekendje weg…" required autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></div>
       <div class="row">
@@ -519,6 +530,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=87"></script>
+<script type="module" src="app.js?v=88"></script>
 </body>
 </html>
