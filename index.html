@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Archivo:wght@400;600;700;800&family=Outfit:wght@600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=86">
+<link rel="stylesheet" href="styles.css?v=87">
 </head>
 <body>
 
@@ -459,11 +459,6 @@
     <h2 id="addH">Nieuwe afspraak</h2>
     <p class="hint" id="addHint"></p>
     <form class="form" id="addForm" novalidate autocomplete="off">
-      <div class="quick" id="quickRow">
-        <div class="quickin"><input id="qText" maxlength="200" autocomplete="off" enterkeyhint="go" placeholder="Zeg of typ: vrijdag 8 uur etentje met…"><button type="button" class="qmic" id="qMic" aria-label="Inspreken">🎙️</button></div>
-        <button type="button" class="btn small" id="qGo">Vul in</button>
-      </div>
-      <p class="hint qinfo" id="qInfo" hidden></p>
       <div class="field"><label for="fTitle">Wat gaan we doen?</label><input id="fTitle" maxlength="80" placeholder="Etentje, bioscoop, weekendje weg…" required autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></div>
       <div class="row">
         <div class="field"><span class="lbl">Datum</span><button type="button" class="timebtn datebtn" id="bDate" aria-expanded="false" aria-controls="dpick"></button><input type="hidden" id="fDate"></div>
@@ -524,6 +519,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=86"></script>
+<script type="module" src="app.js?v=87"></script>
 </body>
 </html>
