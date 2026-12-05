@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T as TT, setLang, langExplicit, translateDom } from "./i18n.js?v=91";
+import { LANG, LOCALE, T as TT, setLang, langExplicit, translateDom } from "./i18n.js?v=92";
 let SOLO = false; // alleen verder: geen partner, dus ook geen goedkeuring
 // teksten die over 'jullie' gaan krijgen in de solo-stand een eigen versie
 const SOLO_NL = {"Jullie ei is uitgekomen! 🎉": "Je ei is uitgekomen! 🎉", "Ik mis jullie.": "Ik mis je.", "Ik lees een boek over jullie. Spannend.": "Ik lees een boek over jou. Spannend.", "Ik zie een date aankomen! Ik zwaai alvast.": "Ik zie iets leuks aankomen! Ik zwaai alvast.", "Ik zoek jullie volgende date. Nog niks te zien.": "Ik zoek je volgende uitje. Nog niks te zien.", ". Jullie ook?": ". Jij ook?", "Misschien iets voor jullie: ": "Misschien iets voor jou: ", "Ik rende op jullie af. De muur was eerder.": "Ik rende op je af. De muur was eerder.", "Ik viel bijna. Voor jullie.": "Ik viel bijna. Voor jou.", "Zo zie ik jullie veel beter.": "Zo zie ik je veel beter.", "Zal ik iets leuks voor jullie uitzoeken?": "Zal ik iets leuks voor je uitzoeken?", "Ik heb geteld: jullie hebben ": "Ik heb geteld: je hebt ", " dingen samen gepland. Ik nul. Oneerlijk.": " leuke dingen gepland. Ik nul. Oneerlijk.", "Ik bots overal tegenaan. Vooral tegen jullie. Uit liefde.": "Ik bots overal tegenaan. Vooral tegen jou. Uit liefde.", "Er staat niks samen gepland. Ik val bijna flauw.": "Er staat niks leuks gepland. Ik val bijna flauw.", "Ik heb honger… stuur eens een hartje?": "Ik heb honger… plan eens iets leuks?", "Wanneer gaan jullie weer iets leuks doen?": "Wanneer ga je weer iets leuks doen?", "Ik denk aan jullie. De hele dag eigenlijk.": "Ik denk aan je. De hele dag eigenlijk.", "Kies de kleur van jouw stipjes en van wat jullie samen doen. Elke kleur kan maar één keer.": "Kies de kleur van je stipjes. Elke kleur kan maar één keer.", "Geef kinderen of huisdieren een eigen stipje. Ze krijgen geen account: jullie plannen voor ze in.": "Geef kinderen of huisdieren een eigen stipje. Ze krijgen geen account: jij plant voor ze in.", "Met een persoonlijke link (iCal) zie je jullie Okiduo-afspraken in Google Agenda, Apple Agenda of Outlook. Alleen lezen. De andere app haalt de link zelf op en dat kan uren duren: Google Agenda doet er soms een dag over. Vernieuwen daar helpt niet.": "Met een persoonlijke link (iCal) zie je je Okiduo-afspraken in Google Agenda, Apple Agenda of Outlook. Alleen lezen. De andere app haalt de link zelf op en dat kan uren duren: Google Agenda doet er soms een dag over. Vernieuwen daar helpt niet.", "Deel deze link met niemand: wie hem heeft, kan jullie afspraken lezen. Uitgelekt? Maak een nieuwe link.": "Deel deze link met niemand: wie hem heeft, kan je afspraken lezen. Uitgelekt? Maak een nieuwe link.", "Kies wat je wilt aanpassen. Zodra jullie met z'n tweeën zijn, doen jullie dit om de beurt.": "Kies wat je wilt aanpassen.", "Wij plannen onze dates met Okiduo. Gratis en erg leuk voor stellen: ": "Ik plan mijn leuke dingen met Okiduo. Gratis en erg handig: ", "Nog geen speciale dagen. Begin met de dag dat jullie samen zijn, of jullie verjaardagen.": "Nog geen speciale dagen. Begin met een verjaardag of een dag die je niet wilt vergeten.", "Nog geen eigen ideeën. Wat zouden jullie graag eens samen doen?": "Nog geen eigen ideeën. Wat zou je graag eens doen?", "Het potje is nog leeg. Wat zouden jullie graag eens samen doen?": "Het potje is nog leeg. Wat zou je graag eens doen?", "Wat dachten jullie van…": "Wat dacht je van…", "Kies jullie plaats…": "Kies je plaats…", "Kies jullie plaats, dan komen er ook date-tips uit de buurt in het potje.": "Kies je plaats, dan komen er ook tips uit de buurt in het potje.", "Hiervoor moet je reserveren. Doe dat eerst, zodat jullie niet voor niets gaan.": "Hiervoor moet je reserveren. Doe dat eerst, zodat je niet voor niets gaat.", "🎯 Tips die bij jullie passen": "🎯 Tips die bij je passen", "Jullie plaats": "Je plaats", "Wat vinden jullie leuk? Dan passen de tips beter bij jullie.": "Wat vind je leuk? Dan passen de tips beter bij je.", "Wij": "Voor mij", "Jullie twee kleuren": "Twee kleuren", "Date-ideeën en vrije dagen aanwijzen": "Ideeën en vrije dagen aanwijzen"};
@@ -7,7 +7,7 @@ const SOLO_NL = {"Jullie ei is uitgekomen! 🎉": "Je ei is uitgekomen! 🎉", "
 var LOOK_NOW = "neutraal";
 const LOOK_ALT = {"mannelijk": {"Aww. Zeg het vanavond eens hardop. Ik luister mee.": "Goed antwoord. Zeg het vanavond eens hardop. Scoort altijd.", "Doei! Mwah!": "Later! Boks.", "Slijmbal. Maar wel een lieve.": "Charmeur. Respect.", "Kom hier. Dikke knuffel van een klein hartje.": "Kop op. Ik sta naast je, ook al ben ik klein.", "Je bent iemands lievelingsmens. Ik weet toevallig wie.": "Je bent iemands favoriet. Ik verklap niet wie.", "Ik heb honger… stuur eens een hartje?": "Ik heb honger… stuur eens een boks?", "Even pauze. Lief zijn is hard werken.": "Even pauze. Topper zijn is zwaar werk.", "Ik geef de liefde water. Moet af en toe.": "Ik check de banden van de liefde. Staat goed op spanning.", "Ik brei een sjaal. Voor een hartje. Lastige maat.": "Ik sleutel aan de agenda. Er zat een dinsdag los.", "Ik vis naar complimentjes.": "Ik vis. Gewoon vissen. Geen complimentjes.", "Zeeotters houden elkaars pootje vast als ze slapen. Lief hè.": "Een hart pompt zo'n 7.000 liter bloed per dag. Ik doe er een beetje van.", "Soms droom ik dat ik een aardbei ben.": "Soms droom ik dat ik een bal ben. Dan stuiter ik.", "Je mag er best om lachen. Aardbeien zijn sterk.": "Lach maar. Ballen komen altijd terug.", "Mijn lievelingsdag is die met een stipje.": "Mijn favoriete dag is die met een plan.", "Psst. Je ziet er goed uit vandaag.": "Psst. Lekker bezig vandaag.", "Je ziet er goed uit vanaf hier beneden.": "Vanaf hier beneden zie je er sterk uit.", "Zal ik een hartje sturen naar ": "Zal ik een boks sturen naar ", " eens een hartje. Kost niks. Ik krijg er ook een hapje van.": " eens een boks. Kost niks. Ik krijg er ook een hapje van.", " een hartje willen sturen? Daar wordt iemand blij van.": " een boks willen sturen? Daar knapt iemand van op.", " wacht al de hele dag op een hartje. Ik zeg het maar. Tikken.": " wacht al de hele dag op een boks. Ik zeg het maar. Tikken.", " heeft honger. Stuur een hartje of plan iets leuks.": " heeft honger. Stuur een boks of plan iets leuks.", " slaapt. Eén hartje maakt hem wakker.": " slaapt. Eén boks maakt hem wakker.", "Ik wacht op post. Hartjes tellen ook.": "Ik wacht op post. Boksen tellen ook.", "Ik spaar hartjes. Stuur er gerust een.": "Ik spaar boksen. Stuur er gerust een.", "Ik zie een date aankomen! Ik zwaai alvast.": "Ik zie een date aankomen. Strak plan.", "Het ei komt bijna uit. Blijf lief voor elkaar, dan gaat het sneller.": "Het ei komt bijna uit. Blijf goed voor elkaar, dan gaat het sneller."}, "neutraal": {"Doei! Mwah!": "Doei! Tot zo.", "Slijmbal. Maar wel een lieve.": "Goed antwoord. Daar kan niemand iets tegenin brengen.", "Kom hier. Dikke knuffel van een klein hartje.": "Dat mag er zijn. Ik blijf even bij je.", "Aww. Zeg het vanavond eens hardop. Ik luister mee.": "Mooi. Zeg het vanavond eens hardop.", "Ik heb honger… stuur eens een hartje?": "Ik heb honger… stuur eens een seintje?", "Zal ik een hartje sturen naar ": "Zal ik een seintje sturen naar ", " eens een hartje. Kost niks. Ik krijg er ook een hapje van.": " eens een seintje. Kost niks. Ik krijg er ook een hapje van.", " een hartje willen sturen? Daar wordt iemand blij van.": " een seintje willen sturen? Daar wordt iemand blij van.", " wacht al de hele dag op een hartje. Ik zeg het maar. Tikken.": " wacht al de hele dag op een seintje. Ik zeg het maar. Tikken.", " heeft honger. Stuur een hartje of plan iets leuks.": " heeft honger. Stuur een seintje of plan iets leuks.", " slaapt. Eén hartje maakt hem wakker.": " slaapt. Eén seintje maakt hem wakker.", "Ik wacht op post. Hartjes tellen ook.": "Ik wacht op post. Seintjes tellen ook.", "Ik spaar hartjes. Stuur er gerust een.": "Ik spaar seintjes. Stuur er gerust een.", "Je bent iemands lievelingsmens. Ik weet toevallig wie.": "Je bent voor iemand heel belangrijk. Ik weet toevallig wie."}};
 const T = (s) => { let x = SOLO && SOLO_NL[s] ? SOLO_NL[s] : s; const a = LOOK_ALT[LOOK_NOW]; if (a && a[x]) x = a[x]; return TT(x); };
-import { petSvg } from "./pet.js?v=91";
+import { petSvg } from "./pet.js?v=92";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -987,9 +987,12 @@ function petHello() {
     if (dragged) { const r = m.getBoundingClientRect(); ls.set("ok-pet-pos", JSON.stringify({ x: Math.round(r.left), y: Math.round(innerHeight - r.bottom) })); petAnim("bonk", 900); petReact("giechel", pick([T("Woeiii!"), T("Hier is het ook leuk."), T("Ik word er duizelig van."), T("Boing!"), T("Zachte landing. Voor mijn doen.")])); }
   };
   m.addEventListener("pointerup", up); m.addEventListener("pointercancel", up);
-  m.addEventListener("click", (e) => { if (dragged) { dragged = false; e.preventDefault(); return; } petHello(); });
+  m.addEventListener("click", (e) => { if (dragged) { dragged = false; e.preventDefault(); return; } petTap(); });
 })();
-$("petBig").onclick = petHello;
+// een keer tikken = hij zegt iets; twee keer snel tikken = met hem praten
+let petTapAt = 0;
+function petTap() { const n = Date.now(); if (n - petTapAt < 450) { petTapAt = 0; openTalk(); return; } petTapAt = n; petHello(); }
+$("petBig").onclick = petTap;
 document.addEventListener("pointerdown", (e) => { if (!$("petSay").hidden && !(e.target.closest && e.target.closest(".petsay,.petmini,.petbig"))) { $("petSay").hidden = true; document.querySelectorAll(".cell.petpoint").forEach((c) => c.classList.remove("petpoint")); if (petOverride) { petOverride = null; renderPet(); } } }, { passive: true });
 
 // hij volgt je vinger over het scherm
@@ -2569,22 +2572,22 @@ function chatAdd(role, text, extra) {
 function chatIntro() {
   const L = $("chatLog"); L.textContent = ""; chatMsgs = [];
   const other = SOLO ? "" : NAME[oSlot()];
-  chatAdd("bot", SOLO ? T("Hoi! Wat wil je inplannen? Zeg het gewoon zoals je het zou zeggen.") : T("Hoi! Wat wil je inplannen? Bijvoorbeeld: zaterdag uit eten met ") + other + ".");
+  chatAdd("bot", SOLO ? T("Hoi! Zeg maar wat je wilt: een afspraak, taakje, herinnering of verjaardag.") : T("Hoi! Zeg maar wat je wilt: een afspraak, taakje, herinnering of verjaardag. Bijvoorbeeld: zaterdag uit eten met ") + other + ".");
   let seen = false; try { seen = !!localStorage.getItem("ok-chat-ok"); } catch {}
   if (!seen) {
     const n = el("div", "cnote");
     n.appendChild(el("p", null, T("Dit gesprekje loopt via een AI (Claude van Anthropic). Wat je typt en wanneer je al iets hebt, wordt daarvoor naar Anthropic gestuurd. Okiduo bewaart het gesprek niet, en zonder jouw ja komt er niets in de agenda.")));
-    const ok = el("button", "btn small", T("Prima")); ok.type = "button"; ok.onclick = () => { try { localStorage.setItem("ok-chat-ok", "1"); } catch {} n.remove(); $("chatText").focus(); };
+    const ok = el("button", "btn small", T("Prima")); ok.type = "button"; ok.onclick = () => { try { localStorage.setItem("ok-chat-ok", "1"); } catch {} n.remove(); if (talkWant) { talkWant = false; startTalk(true); } else $("chatText").focus(); };
     n.appendChild(ok); L.appendChild(n);
   }
 }
-function openChat() {
+function openChat(noFocus) {
   $("chatPet").innerHTML = chatPetSvg();
   if (!chatMsgs.length) chatIntro();
-  $("chatScrim").hidden = false; setTimeout(() => { try { $("chatText").focus(); } catch {} }, 60);
+  $("chatScrim").hidden = false; if (!noFocus) setTimeout(() => { try { $("chatText").focus(); } catch {} }, 60);
   try { speechSynthesis.getVoices(); } catch {}
 }
-const closeChat = () => { $("chatScrim").hidden = true; talkMode = false; try { stopListen(); speechSynthesis.cancel(); } catch {} };
+const closeChat = () => { $("chatScrim").hidden = true; talkMode = false; talkWant = false; try { stopListen(); speechSynthesis.cancel(); } catch {} };
 function planCard(pl) {
   const c = el("div", "cplan");
   const when = fDay.format(parse(pl.date)) + (pl.end_date ? " – " + fDay.format(parse(pl.end_date)) : "") + " · " + (pl.all_day ? T("hele dag") : pl.start_time + (pl.end_time ? "–" + pl.end_time : ""));
@@ -2594,7 +2597,10 @@ function planCard(pl) {
   const row = el("div", "evbtns");
   const needs = needsOk(pl.who);
   const yes = el("button", "btn small primary", needs ? T("Ja, stel voor") : T("Ja, zet erin")); yes.type = "button";
-  yes.onclick = () => { closeChat(); openAdd(pl); setTimeout(() => $("addForm").requestSubmit(), 50); chatMsgs = []; };
+  yes.onclick = () => {
+    const keep = talkMode; cardUsed(c); closeChat(); openAdd(pl); setTimeout(() => $("addForm").requestSubmit(), 50); chatMsgs = [];
+    if (keep) resumeTalk(needs ? T("Voorgesteld!") : T("Staat erin!"));
+  };
   const edit = el("button", "mini", T("Zelf aanpassen")); edit.type = "button";
   edit.onclick = () => { closeChat(); openAdd(pl); chatMsgs = []; };
   row.appendChild(yes); row.appendChild(edit); c.appendChild(row);
@@ -2611,12 +2617,68 @@ function bdayCard(bd) {
     yes.disabled = true;
     const { error } = await sb.from("days").insert({ title: bd.name, date: bd.date, emoji: "🎂", show_years: !!bd.year_known, milestones: false, kind: "verjaardag", created_by: me });
     if (error) { yes.disabled = false; return toast(T("Dat lukte niet"), T("Probeer het zo nog eens.")); }
-    closeChat(); chatMsgs = []; loadWij(); toast(T("Toegevoegd ") + "🎂", T("Staat bij Verjaardagen, elk jaar met een seintje."));
+    chatMsgs = []; loadWij();
+    if (talkMode) { cardUsed(c); return talkOn(T("Staat erbij!")); }
+    closeChat(); toast(T("Toegevoegd ") + "🎂", T("Staat bij Verjaardagen, elk jaar met een seintje."));
   };
   const edit = el("button", "mini", T("Zelf aanpassen")); edit.type = "button";
   edit.onclick = () => { closeChat(); chatMsgs = []; openDay(null, "verjaardag"); $("sdTitle").value = bd.name; $("sdDate").value = bd.date; $("sdYears").checked = !!bd.year_known; };
   row.appendChild(yes); row.appendChild(edit); c.appendChild(row);
   return c;
+}
+function cardUsed(c) { c.classList.add("used"); c.querySelectorAll("button").forEach((b) => { b.disabled = true; }); }
+function taskCard(tk) {
+  const c = el("div", "cplan");
+  c.appendChild(el("div", "cpt", (tk.on_day ? "🔔 " : "☑️ ") + tk.title));
+  const bits = [];
+  if (tk.due) bits.push(fDay.format(parse(tk.due)));
+  if (tk.on_day) bits.push(T("herinnering op die dag"));
+  if (tk.repeat) bits.push(T(REPEAT[tk.repeat] || ""));
+  if (tk.private) bits.push(T("alleen voor jou"));
+  c.appendChild(el("div", "cpm", bits.length ? bits.join(" · ") : T("Taakje zonder datum")));
+  const row = el("div", "evbtns");
+  const yes = el("button", "btn small primary", T("Ja, zet erbij")); yes.type = "button";
+  yes.onclick = async () => {
+    yes.disabled = true;
+    const r = { title: tk.title, due: tk.due || null, repeat: tk.repeat || null, on_day: !!(tk.due && tk.on_day), created_by: me };
+    if (!SOLO) r.private = !!tk.private;
+    const { error } = await sb.from("tasks").insert(r);
+    if (error) { yes.disabled = false; return toast(T("Dat lukte niet"), T("Probeer het zo nog eens.")); }
+    chatMsgs = []; loadTasks();
+    if (talkMode) { cardUsed(c); return talkOn(T("Staat erbij!")); }
+    closeChat(); toast(T("Toegevoegd ") + "✓", tk.title);
+  };
+  row.appendChild(yes); c.appendChild(row);
+  return c;
+}
+function doneCard(d) {
+  const c = el("div", "cplan");
+  c.appendChild(el("div", "cpt", "✅ " + d.title));
+  c.appendChild(el("div", "cpm", T("Dit taakje afvinken?")));
+  const row = el("div", "evbtns");
+  const yes = el("button", "btn small primary", T("Ja, afvinken")); yes.type = "button";
+  yes.onclick = async () => {
+    const t = TASKS.find((x) => x.id === d.id);
+    if (!t) return toast(T("Dat lukte niet"), T("Probeer het zo nog eens."));
+    yes.disabled = true; await taskDone(t, true); chatMsgs = [];
+    if (talkMode) { cardUsed(c); return talkOn(T("Afgevinkt!")); }
+    closeChat();
+  };
+  row.appendChild(yes); c.appendChild(row);
+  return c;
+}
+// Bumpy laat een stuk van de app zien
+function chatOpenScreen(o) {
+  const s = o.screen;
+  if (s === "verzoeken") return setView("req");
+  if (s === "wij" || s === "verjaardagen") { loveShown = []; setView("wij"); if (s === "verjaardagen") setTimeout(() => { try { $("bdayWrap").scrollIntoView({ behavior: "smooth", block: "start" }); } catch {} }, 150); return; }
+  setView("cal");
+  if (["maand", "week", "lijst"].includes(s)) { calMode = s; ls.set("ok-calmode", calMode); listDays = 45; }
+  const d = s === "vandaag" || !o.date ? (s === "vandaag" ? ymd(new Date()) : null) : o.date;
+  if (d) { sel = d; const p = parse(d); cur = new Date(p.getFullYear(), p.getMonth(), 1); }
+  agendaOpen = d && calMode !== "maand" ? d : null;
+  renderCal();
+  if (s === "taakjes") setTimeout(() => { try { $("tasksBox").scrollIntoView({ behavior: "smooth", block: "start" }); } catch {} }, 150);
 }
 async function chatSend() {
   const t = $("chatText").value.trim(); if (!t || chatBusy) return;
@@ -2624,7 +2686,7 @@ async function chatSend() {
   chatBusy = true; $("chatSend").disabled = true;
   const wait = chatAdd("bot", "…"); wait.classList.add("typing");
   try {
-    const { data, error } = await sb.functions.invoke("okiduo-chat", { body: { messages: chatMsgs } });
+    const { data, error } = await sb.functions.invoke("okiduo-chat", { body: { messages: chatMsgs, talk: talkMode } });
     wait.remove();
     let code = data && data.error;
     if (error) { try { code = (await error.context.json()).error; } catch { code = code || "E_AI"; } }
@@ -2634,16 +2696,23 @@ async function chatSend() {
       return;
     }
     chatMsgs.push({ role: "assistant", content: data.reply });
-    chatAdd("bot", data.reply, data.plan ? planCard(data.plan) : data.birthday ? bdayCard(data.birthday) : null);
-    const hasCard = !!(data.plan || data.birthday);
+    chatAdd("bot", data.reply, data.plan ? planCard(data.plan) : data.birthday ? bdayCard(data.birthday) : data.task ? taskCard(data.task) : data.done ? doneCard(data.done) : null);
+    const hasCard = !!(data.plan || data.birthday || data.task || data.done);
+    if (data.open && !hasCard) {
+      // het scherm staat klaar achter het gesprek; na zijn zin gaat het gesprek dicht
+      try { chatOpenScreen(data.open); } catch {}
+      chatMsgs = []; const wasTalk = talkMode; talkMode = false;
+      if (wasTalk && chatSpeakOn) bumpySay(data.reply, closeChat); else setTimeout(closeChat, 900);
+      return;
+    }
     bumpySay(data.reply + (hasCard && talkMode ? " " + T("Zeg ja, of tik op de knop.") : ""), () => { if (talkMode) listen(); });
   } catch { wait.remove(); chatMsgs.pop(); chatAdd("bot", T("Dat lukte even niet. Probeer het nog eens, of vul het zelf in.")); }
-  finally { chatBusy = false; $("chatSend").disabled = false; try { $("chatText").focus(); } catch {} }
+  finally { chatBusy = false; $("chatSend").disabled = false; if (!talkMode) { try { $("chatText").focus(); } catch {} } }
 }
 /* praatstand: jij praat, Bumpy praat terug met de stem van je telefoon, en luistert daarna weer */
 const CSR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const canSpeak = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
-let chatRec = null, talkMode = false, chatSpeakOn = (() => { try { return localStorage.getItem("ok-chat-speak") === "1"; } catch { return false; } })();
+let chatRec = null, talkMode = false, talkWant = false, talkQuiet = 0, chatSpeakOn = (() => { try { return localStorage.getItem("ok-chat-speak") === "1"; } catch { return false; } })();
 if (!CSR) $("chatMic").hidden = true;
 if (!canSpeak) $("chatSpeak").hidden = true;
 function syncSpeakBtn() { $("chatSpeak").textContent = chatSpeakOn ? "🔊" : "🔈"; $("chatSpeak").setAttribute("aria-pressed", chatSpeakOn); }
@@ -2684,23 +2753,64 @@ function listen() {
       const was = chatRec === rec; stopListen(); $("chatText").placeholder = T("Bijv. volgende week uit eten met…");
       if (!was) return;
       const t = (finalText || $("chatText").value).trim();
-      if (!t) { talkMode = false; return; }
+      // even stil: nog een keer luisteren; blijft het stil, dan stopt hij met luisteren
+      if (!t) { if (talkMode && ++talkQuiet < 2) return listen(); talkMode = false; return; }
+      talkQuiet = 0;
       // bij een voorstel: 'ja' is genoeg
-      const card = [...document.querySelectorAll("#chatLog .cplan")].pop();
-      if (card && /^(ja|jazeker|yes|yep|prima|goed|klopt|doe maar|top|perfect|okay|oké|ok)\b/i.test(t)) { $("chatText").value = ""; talkMode = false; card.querySelector(".btn.primary").click(); return; }
-      if (card && /^(nee|no|stop|laat maar)\b/i.test(t) && t.split(" ").length <= 3) { $("chatText").value = ""; talkMode = false; bumpySay(T("Oké, dan laat ik het zo.")); return; }
+      const lastMsg = $("chatLog").lastElementChild;
+      const card = lastMsg ? lastMsg.querySelector(".cplan:not(.used)") : null;
+      if (card && /^(ja|jazeker|yes|yep|prima|goed|klopt|doe maar|top|perfect|okay|oké|ok)\b/i.test(t)) { $("chatText").value = ""; chatAdd("user", t); card.querySelector(".btn.primary").click(); return; }
+      if (card && /^(nee|no|stop|laat maar)\b/i.test(t) && t.split(" ").length <= 3) { $("chatText").value = ""; chatAdd("user", t); cardUsed(card); chatMsgs = []; return talkOn(T("Oké, dan laat ik het zo.")); }
+      // klaar met praten
+      if (!card && t.split(" ").length <= 5 && /^(nee|no|klaar|dat was het|dat is alles|dank|bedankt|thanks|thank you|doei|dag bumpy|tot zo|stop|laat maar|niks|niets|that's all|bye)\b/i.test(t)) {
+        $("chatText").value = ""; chatAdd("user", t); talkMode = false; chatMsgs = [];
+        const bye = T("Oké, tot zo!"); chatAdd("bot", bye);
+        if (chatSpeakOn) bumpySay(bye, closeChat); else setTimeout(closeChat, 900);
+        return;
+      }
       chatSend();
     };
     rec.start();
   } catch { stopListen(); talkMode = false; $("chatMic").hidden = true; }
 }
-$("chatMic").onclick = () => {
-  if (chatRec) { talkMode = false; stopListen(); return; }
+function startTalk(greet) {
   try { speechSynthesis.cancel(); } catch {}
-  talkMode = true;
+  talkMode = true; talkQuiet = 0;
   // wie praat, krijgt ook antwoord in woorden
   if (canSpeak && !chatSpeakOn) { chatSpeakOn = true; try { localStorage.setItem("ok-chat-speak", "1"); } catch {} syncSpeakBtn(); }
-  listen();
+  if (greet) bumpySay(T("Hoi! Zeg het maar."), () => { if (talkMode) listen(); }); else listen();
+}
+// na een ja: Bumpy zegt dat het gelukt is, vraagt of er nog iets is en luistert weer
+function talkOn(msg) {
+  const t = msg + " " + T("Nog iets?");
+  $("chatScrim").hidden = false; talkMode = true; talkQuiet = 0; chatAdd("bot", t);
+  bumpySay(t, () => { if (talkMode) listen(); });
+}
+// een afspraak gaat via het gewone formulier; zodra dat dicht is, loopt het gesprek door
+function resumeTalk(msg) {
+  let n = 0;
+  const iv = setInterval(() => {
+    if (++n > 25) return clearInterval(iv);
+    if (n < 3 || !$("addScrim").hidden) return;
+    clearInterval(iv); talkOn(msg);
+  }, 200);
+}
+// twee keer op Bumpy tikken: het gesprek gaat open en hij luistert meteen
+function openTalk() {
+  $("petSay").hidden = true; if (petOverride) { petOverride = null; renderPet(); }
+  if (!me || !$("chatScrim").hidden) return;
+  try { closeAdd(); } catch {}
+  const fresh = !chatMsgs.length;
+  openChat(!!CSR);
+  if (!CSR) return;
+  let seen = false; try { seen = !!localStorage.getItem("ok-chat-ok"); } catch {}
+  if (!seen) { talkWant = true; return; }
+  try { $("chatText").blur(); } catch {}
+  startTalk(fresh);
+}
+$("chatMic").onclick = () => {
+  if (chatRec) { talkMode = false; stopListen(); return; }
+  startTalk(false);
 };
 $("chatForm").onsubmit = (e) => { e.preventDefault(); talkMode = false; chatSend(); };
 $("chatClose").onclick = closeChat;
