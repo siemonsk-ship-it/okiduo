@@ -758,3 +758,10 @@ a.mini{text-decoration:none;display:inline-block}
 @keyframes qpulse{50%{transform:scale(1.08)}}
 .chatpet.talking svg{animation:bumptalk .35s ease-in-out infinite alternate;transform-origin:50% 80%}
 @keyframes bumptalk{to{transform:scale(1.08,.94)}}
+
+/* Bumpy en het plusje: botsen, erop zitten en erop springen */
+.petmini.onfab{z-index:6}
+.fab.hit{animation:fabhit .55s cubic-bezier(.3,1.6,.5,1)}
+.fab.squish{animation:fabsquish .4s ease-out}
+@keyframes fabhit{0%{transform:none}18%{transform:translateX(9px) rotate(9deg) scale(.94,1.04)}42%{transform:translateX(-5px) rotate(-6deg)}66%{transform:translateX(3px) rotate(3deg)}100%{transform:none}}
+@keyframes fabsquish{0%{transform:none}35%{transform:translateY(4px) scale(1.1,.84)}70%{transform:translateY(-2px) scale(.97,1.05)}100%{transform:none}}

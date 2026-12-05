@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T as TT, setLang, langExplicit, translateDom } from "./i18n.js?v=100";
+import { LANG, LOCALE, T as TT, setLang, langExplicit, translateDom } from "./i18n.js?v=101";
 let SOLO = false; // alleen verder: geen partner, dus ook geen goedkeuring
 // teksten die over 'jullie' gaan krijgen in de solo-stand een eigen versie
 const SOLO_NL = {"Jullie ei is uitgekomen! 🎉": "Je ei is uitgekomen! 🎉", "Ik mis jullie.": "Ik mis je.", "Ik lees een boek over jullie. Spannend.": "Ik lees een boek over jou. Spannend.", "Ik zie een date aankomen! Ik zwaai alvast.": "Ik zie iets leuks aankomen! Ik zwaai alvast.", "Ik zoek jullie volgende date. Nog niks te zien.": "Ik zoek je volgende uitje. Nog niks te zien.", ". Jullie ook?": ". Jij ook?", "Misschien iets voor jullie: ": "Misschien iets voor jou: ", "Ik rende op jullie af. De muur was eerder.": "Ik rende op je af. De muur was eerder.", "Ik viel bijna. Voor jullie.": "Ik viel bijna. Voor jou.", "Zo zie ik jullie veel beter.": "Zo zie ik je veel beter.", "Zal ik iets leuks voor jullie uitzoeken?": "Zal ik iets leuks voor je uitzoeken?", "Ik heb geteld: jullie hebben ": "Ik heb geteld: je hebt ", " dingen samen gepland. Ik nul. Oneerlijk.": " leuke dingen gepland. Ik nul. Oneerlijk.", "Ik bots overal tegenaan. Vooral tegen jullie. Uit liefde.": "Ik bots overal tegenaan. Vooral tegen jou. Uit liefde.", "Er staat niks samen gepland. Ik val bijna flauw.": "Er staat niks leuks gepland. Ik val bijna flauw.", "Ik heb honger… stuur eens een hartje?": "Ik heb honger… plan eens iets leuks?", "Wanneer gaan jullie weer iets leuks doen?": "Wanneer ga je weer iets leuks doen?", "Ik denk aan jullie. De hele dag eigenlijk.": "Ik denk aan je. De hele dag eigenlijk.", "Kies de kleur van jouw stipjes en van wat jullie samen doen. Elke kleur kan maar één keer.": "Kies de kleur van je stipjes. Elke kleur kan maar één keer.", "Geef kinderen of huisdieren een eigen stipje. Ze krijgen geen account: jullie plannen voor ze in.": "Geef kinderen of huisdieren een eigen stipje. Ze krijgen geen account: jij plant voor ze in.", "Met een persoonlijke link (iCal) zie je jullie Okiduo-afspraken in Google Agenda, Apple Agenda of Outlook. Alleen lezen. De andere app haalt de link zelf op en dat kan uren duren: Google Agenda doet er soms een dag over. Vernieuwen daar helpt niet.": "Met een persoonlijke link (iCal) zie je je Okiduo-afspraken in Google Agenda, Apple Agenda of Outlook. Alleen lezen. De andere app haalt de link zelf op en dat kan uren duren: Google Agenda doet er soms een dag over. Vernieuwen daar helpt niet.", "Deel deze link met niemand: wie hem heeft, kan jullie afspraken lezen. Uitgelekt? Maak een nieuwe link.": "Deel deze link met niemand: wie hem heeft, kan je afspraken lezen. Uitgelekt? Maak een nieuwe link.", "Kies wat je wilt aanpassen. Zodra jullie met z'n tweeën zijn, doen jullie dit om de beurt.": "Kies wat je wilt aanpassen.", "Wij plannen onze dates met Okiduo. Gratis en erg leuk voor stellen: ": "Ik plan mijn leuke dingen met Okiduo. Gratis en erg handig: ", "Nog geen speciale dagen. Begin met de dag dat jullie samen zijn, of jullie verjaardagen.": "Nog geen speciale dagen. Begin met een verjaardag of een dag die je niet wilt vergeten.", "Nog geen eigen ideeën. Wat zouden jullie graag eens samen doen?": "Nog geen eigen ideeën. Wat zou je graag eens doen?", "Het potje is nog leeg. Wat zouden jullie graag eens samen doen?": "Het potje is nog leeg. Wat zou je graag eens doen?", "Wat dachten jullie van…": "Wat dacht je van…", "Kies jullie plaats…": "Kies je plaats…", "Kies jullie plaats, dan komen er ook date-tips uit de buurt in het potje.": "Kies je plaats, dan komen er ook tips uit de buurt in het potje.", "Hiervoor moet je reserveren. Doe dat eerst, zodat jullie niet voor niets gaan.": "Hiervoor moet je reserveren. Doe dat eerst, zodat je niet voor niets gaat.", "🎯 Tips die bij jullie passen": "🎯 Tips die bij je passen", "Jullie plaats": "Je plaats", "Wat vinden jullie leuk? Dan passen de tips beter bij jullie.": "Wat vind je leuk? Dan passen de tips beter bij je.", "Wij": "Voor mij", "Jullie twee kleuren": "Twee kleuren", "Date-ideeën en vrije dagen aanwijzen": "Ideeën en vrije dagen aanwijzen"};
@@ -7,7 +7,7 @@ const SOLO_NL = {"Jullie ei is uitgekomen! 🎉": "Je ei is uitgekomen! 🎉", "
 var LOOK_NOW = "neutraal";
 const LOOK_ALT = {"mannelijk": {"Aww. Zeg het vanavond eens hardop. Ik luister mee.": "Goed antwoord. Zeg het vanavond eens hardop. Scoort altijd.", "Doei! Mwah!": "Later! Boks.", "Slijmbal. Maar wel een lieve.": "Charmeur. Respect.", "Kom hier. Dikke knuffel van een klein hartje.": "Kop op. Ik sta naast je, ook al ben ik klein.", "Je bent iemands lievelingsmens. Ik weet toevallig wie.": "Je bent iemands favoriet. Ik verklap niet wie.", "Ik heb honger… stuur eens een hartje?": "Ik heb honger… stuur eens een boks?", "Even pauze. Lief zijn is hard werken.": "Even pauze. Topper zijn is zwaar werk.", "Ik geef de liefde water. Moet af en toe.": "Ik check de banden van de liefde. Staat goed op spanning.", "Ik brei een sjaal. Voor een hartje. Lastige maat.": "Ik sleutel aan de agenda. Er zat een dinsdag los.", "Ik vis naar complimentjes.": "Ik vis. Gewoon vissen. Geen complimentjes.", "Zeeotters houden elkaars pootje vast als ze slapen. Lief hè.": "Een hart pompt zo'n 7.000 liter bloed per dag. Ik doe er een beetje van.", "Soms droom ik dat ik een aardbei ben.": "Soms droom ik dat ik een bal ben. Dan stuiter ik.", "Je mag er best om lachen. Aardbeien zijn sterk.": "Lach maar. Ballen komen altijd terug.", "Mijn lievelingsdag is die met een stipje.": "Mijn favoriete dag is die met een plan.", "Psst. Je ziet er goed uit vandaag.": "Psst. Lekker bezig vandaag.", "Je ziet er goed uit vanaf hier beneden.": "Vanaf hier beneden zie je er sterk uit.", "Zal ik een hartje sturen naar ": "Zal ik een boks sturen naar ", " eens een hartje. Kost niks. Ik krijg er ook een hapje van.": " eens een boks. Kost niks. Ik krijg er ook een hapje van.", " een hartje willen sturen? Daar wordt iemand blij van.": " een boks willen sturen? Daar knapt iemand van op.", " wacht al de hele dag op een hartje. Ik zeg het maar. Tikken.": " wacht al de hele dag op een boks. Ik zeg het maar. Tikken.", " heeft honger. Stuur een hartje of plan iets leuks.": " heeft honger. Stuur een boks of plan iets leuks.", " slaapt. Eén hartje maakt hem wakker.": " slaapt. Eén boks maakt hem wakker.", "Ik wacht op post. Hartjes tellen ook.": "Ik wacht op post. Boksen tellen ook.", "Ik spaar hartjes. Stuur er gerust een.": "Ik spaar boksen. Stuur er gerust een.", "Ik zie een date aankomen! Ik zwaai alvast.": "Ik zie een date aankomen. Strak plan.", "Het ei komt bijna uit. Blijf lief voor elkaar, dan gaat het sneller.": "Het ei komt bijna uit. Blijf goed voor elkaar, dan gaat het sneller."}, "neutraal": {"Doei! Mwah!": "Doei! Tot zo.", "Slijmbal. Maar wel een lieve.": "Goed antwoord. Daar kan niemand iets tegenin brengen.", "Kom hier. Dikke knuffel van een klein hartje.": "Dat mag er zijn. Ik blijf even bij je.", "Aww. Zeg het vanavond eens hardop. Ik luister mee.": "Mooi. Zeg het vanavond eens hardop.", "Ik heb honger… stuur eens een hartje?": "Ik heb honger… stuur eens een seintje?", "Zal ik een hartje sturen naar ": "Zal ik een seintje sturen naar ", " eens een hartje. Kost niks. Ik krijg er ook een hapje van.": " eens een seintje. Kost niks. Ik krijg er ook een hapje van.", " een hartje willen sturen? Daar wordt iemand blij van.": " een seintje willen sturen? Daar wordt iemand blij van.", " wacht al de hele dag op een hartje. Ik zeg het maar. Tikken.": " wacht al de hele dag op een seintje. Ik zeg het maar. Tikken.", " heeft honger. Stuur een hartje of plan iets leuks.": " heeft honger. Stuur een seintje of plan iets leuks.", " slaapt. Eén hartje maakt hem wakker.": " slaapt. Eén seintje maakt hem wakker.", "Ik wacht op post. Hartjes tellen ook.": "Ik wacht op post. Seintjes tellen ook.", "Ik spaar hartjes. Stuur er gerust een.": "Ik spaar seintjes. Stuur er gerust een.", "Je bent iemands lievelingsmens. Ik weet toevallig wie.": "Je bent voor iemand heel belangrijk. Ik weet toevallig wie."}};
 const T = (s) => { let x = SOLO && SOLO_NL[s] ? SOLO_NL[s] : s; const a = LOOK_ALT[LOOK_NOW]; if (a && a[x]) x = a[x]; return TT(x); };
-import { petSvg } from "./pet.js?v=100";
+import { petSvg } from "./pet.js?v=101";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -664,6 +664,9 @@ function petGo(x, bottom, then) {
   if (!on("lopen")) { if (then) then(); return; }
   const m = $("petMini"), r = m.getBoundingClientRect();
   x = Math.max(4, Math.min(innerWidth - r.width - 4, x)); bottom = Math.max(8, Math.min(innerHeight - r.height - 70, bottom));
+  // het plusje staat in de weg: op de grond loopt hij er niet onderdoor
+  const fb = fabBox(); if (fb && bottom < innerHeight - fb.top - 30) x = Math.min(x, fb.left - r.width + 14);
+  if (!petOnFabNow) m.classList.remove("onfab"); petOnFabNow = false;
   const dist = Math.hypot(x - r.left, innerHeight - bottom - r.height - r.top), ms = Math.round(Math.max(500, Math.min(2800, dist * 7)));
   // eerst vastzetten in pixels, anders kan de browser niet vloeiend vanaf de startplek lopen
   m.style.transition = "none"; m.style.left = r.left + "px"; m.style.bottom = (innerHeight - r.bottom) + "px"; void m.offsetWidth;
@@ -672,6 +675,24 @@ function petGo(x, bottom, then) {
   m.style.left = x + "px"; m.style.bottom = bottom + "px";
   petBusyUntil = Date.now() + ms + 600;
   setTimeout(() => { m.classList.remove("walk"); m.style.transition = ""; m.style.setProperty("--face", 1); if (then) then(); }, ms + 40);
+}
+let petOnFabNow = false;
+function fabBox() { const f = $("fab"); if (!f || f.hidden) return null; const b = f.getBoundingClientRect(); return b.width ? b : null; }
+function fabHit(cls) { const f = $("fab"); if (reduceMotion) return; f.classList.remove("hit", "squish"); void f.offsetWidth; f.classList.add(cls); setTimeout(() => f.classList.remove(cls), 600); }
+// op het plusje klimmen: zitten, staan of springen
+function petOnFab() {
+  const fb = fabBox(); if (!fb || !on("lopen")) return petWander();
+  const m = $("petMini"), w = m.getBoundingClientRect().width;
+  petPerch = true; petOnFabNow = true; m.classList.add("onfab");
+  petGo(fb.left + fb.width / 2 - w / 2, innerHeight - fb.top - 14, () => {
+    const what = pick(["zit", "sta", "spring", "spring"]);
+    if (what === "spring") {
+      [0, 750, 1500].forEach((d) => setTimeout(() => { if (!m.classList.contains("onfab")) return; petAnim("hop", 700); setTimeout(() => fabHit("squish"), 520); }, d));
+      petBusyUntil = Date.now() + 3200;
+      petReact("giechel", pick([T("Trampoline!"), T("Boing. Boing. Het plusje veert lekker."), T("Hoger! Nee, toch niet hoger.")]));
+    } else if (what === "zit") { fabHit("squish"); petReact("tevreden", pick([T("Lekker zitje, dit plusje."), T("Even uitrusten. Druk gerust, ik schuif wel op."), T("Mooi uitzicht hier.")])); }
+    else { petAnim("hop", 700); petReact("blij", pick([T("Kijk mij! Ik sta op het plusje."), T("Vanaf hier zie ik de hele week."), T("Ik pas op het plusje. Iemand moet het doen.")])); }
+  });
 }
 const petFloorX = () => 8 + Math.random() * Math.max(20, innerWidth - 190);
 function petWander() { petPerch = false; petGo(petFloorX(), 12); }
@@ -730,7 +751,7 @@ const petClose = () => { document.querySelectorAll(".cell.petpoint").forEach((c)
 function petAskPlan() {
   const f = $("fab").getBoundingClientRect(); if ($("fab").hidden || !f.width) return petWander();
   petPerch = false;
-  petGo(f.left - 60, innerHeight - f.bottom, () => { petAnim("bonk", 900); petTalk("nieuwsgierig", tone(T("Hoi lieverd. Zullen we samen iets fijns plannen? Alleen als je zin hebt."), T("Boink. O, de plusknop. Nu ik hier toch ben: zullen we iets leuks plannen?"), T("Boink. Deze knop is er niet voor de sier. Plannen. Nu.")), [[T("Ja, kom maar"), () => petAskFree()], [T("Nu niet"), () => petTalk("tevreden", T("Oké. Ik blijf hier nog even hangen."))]]); });
+  petGo(f.left - 60, innerHeight - f.bottom, () => { petAnim("bonk", 900); fabHit("hit"); petTalk("nieuwsgierig", tone(T("Hoi lieverd. Zullen we samen iets fijns plannen? Alleen als je zin hebt."), T("Boink. O, de plusknop. Nu ik hier toch ben: zullen we iets leuks plannen?"), T("Boink. Deze knop is er niet voor de sier. Plannen. Nu.")), [[T("Ja, kom maar"), () => petAskFree()], [T("Nu niet"), () => petTalk("tevreden", T("Oké. Ik blijf hier nog even hangen."))]]); });
 }
 function petAskHeart() {
   if (!NAME[oSlot()]) return petWander();
@@ -820,15 +841,20 @@ function petBonk(say, then) {
 function petBump() {
   if (!on("lopen")) return petDo();
   petPerch = false;
-  const m = $("petMini"), r = m.getBoundingClientRect(), right = r.left < innerWidth / 2, edge = right ? innerWidth - r.width + 14 : -14;
+  const m = $("petMini"), r = m.getBoundingClientRect();
+  const fb0 = fabBox(), fb = fb0 && r.bottom > fb0.top + 6 && r.left < fb0.left ? fb0 : null; // alleen als hij op de grond naast het plusje staat
+  const right = fb ? Math.random() < 0.7 || r.left < innerWidth / 2 : r.left < innerWidth / 2, hitFab = !!(fb && right);
+  const edge = hitFab ? fb.left - r.width + 16 : right ? innerWidth - r.width + 14 : -14;
+  m.classList.remove("onfab");
   // met een vaartje tegen de rand van het scherm
   m.style.setProperty("transition", "none", "important"); m.style.left = r.left + "px"; m.style.bottom = (innerHeight - r.bottom) + "px"; void m.offsetWidth;
   const ms = Math.round(Math.max(350, Math.abs(edge - r.left) * 3));
   m.style.setProperty("--face", right ? 1 : -1); m.style.setProperty("transition", "left " + ms + "ms ease-in", "important"); m.classList.add("walk");
   m.style.left = edge + "px"; petBusyUntil = Date.now() + ms + 3200;
   setTimeout(() => {
-    m.classList.remove("walk"); m.style.setProperty("transition", "left .35s ease-out", "important"); m.style.left = (right ? innerWidth - r.width - 34 : 34) + "px";
+    m.classList.remove("walk"); m.style.setProperty("transition", "left .35s ease-out", "important"); m.style.left = (hitFab ? fb.left - r.width - 26 : right ? innerWidth - r.width - 34 : 34) + "px";
     setTimeout(() => { m.style.transition = ""; m.style.setProperty("--face", 1); }, 400);
+    if (hitFab) { fabHit("hit"); return petBonk(pick([T("Boink. Het plusje stond in de weg."), T("Au. Dat plusje is harder dan het lijkt."), T("Ik wilde alleen even aankloppen."), T("Bonk! Sorry, plusje."), T("Ik heet niet voor niets Bumpy.")])); }
     petBonk(pick([T("Boink."), T("Au. Die rand stond er gisteren nog niet."), T("Ik heet niet voor niets Bumpy."), T("Niks aan de hand. Dat was de bedoeling."), T("Bonk! Dit scherm is te klein voor mijn gevoelens."), T("Ik rende op jullie af. De muur was eerder.")]));
   }, ms);
 }
@@ -840,7 +866,7 @@ function petLife() {
   const en = st("energie", "gewoon");
   if (!petFree() || Math.random() < (en === "rustig" ? 0.75 : en === "druk" ? 0 : 0.12)) return;
   const walkDo = () => petGo(petFloorX(), 12, petDo);
-  const acts = on("lopen") ? [petWander, petWander, walkDo, walkDo, walkDo, petVisitToday, petPeek, petBump, petBump, petTrip] : [petDo];
+  const acts = on("lopen") ? [petWander, petWander, walkDo, walkDo, walkDo, petVisitToday, petPeek, petBump, petBump, petTrip, petOnFab, petOnFab] : [petDo];
   if (Date.now() - petLastAsk > (en === "rustig" ? 600000 : en === "druk" ? 90000 : 240000)) {
     const soon = events.some((e) => (SOLO || e.who === "samen") && e.status !== "declined" && e.date >= ymd(new Date()) && e.date <= addDays(ymd(new Date()), 14));
     const asks = []; if (on("ideeen")) { asks.push(petAskIdea, petAskFree, petAskFree); if (!soon) asks.push(...(SOLO ? [] : [petAskPlan]), petAskFree, petAskFree); }
@@ -1050,7 +1076,7 @@ function petIdleLines() {
   return L;
 }
 // alleen in de testomgeving: Bumpy van buitenaf kunnen aanroepen
-if (location.hostname === "app.test") window.__okt = { petIdleLines, petChat, petDo, petTrip, pickFresh };
+if (location.hostname === "app.test") window.__okt = { petIdleLines, petChat, petDo, petTrip, pickFresh, petOnFab, petBump, petGo };
 /* ---------- zelf de kleur van de stipjes kiezen ---------- */
 const COLORS = [["blauw", "Blauw"], ["roze", "Roze"], ["oranje", "Oranje"], ["rood", "Rood"], ["groen", "Groen"], ["turquoise", "Turquoise"], ["paars", "Paars"], ["geel", "Geel"], ["bruin", "Bruin"], ["grijs", "Grijsblauw"]];
 const COLOR = { p1: "", p2: "", samen: "" };

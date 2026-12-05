@@ -1,5 +1,18 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  "Trampoline!": "Trampoline!",
+  "Boing. Boing. Het plusje veert lekker.": "Boing. Boing. The plus button is nice and bouncy.",
+  "Hoger! Nee, toch niet hoger.": "Higher! No, not higher after all.",
+  "Lekker zitje, dit plusje.": "Nice seat, this plus button.",
+  "Even uitrusten. Druk gerust, ik schuif wel op.": "Just resting. Go ahead and tap, I'll move over.",
+  "Mooi uitzicht hier.": "Nice view from here.",
+  "Kijk mij! Ik sta op het plusje.": "Look at me! I'm standing on the plus button.",
+  "Vanaf hier zie ik de hele week.": "From here I can see the whole week.",
+  "Ik pas op het plusje. Iemand moet het doen.": "I'm guarding the plus button. Someone has to.",
+  "Boink. Het plusje stond in de weg.": "Boink. The plus button was in the way.",
+  "Au. Dat plusje is harder dan het lijkt.": "Ouch. That plus button is harder than it looks.",
+  "Ik wilde alleen even aankloppen.": "I only wanted to knock.",
+  "Bonk! Sorry, plusje.": "Bonk! Sorry, plus button.",
   "stemmen: ": "voices: ",
   "geen geluid gestart": "no sound started",
   "Hoi, ik ben Bumpy!": "Hi, I'm Bumpy!",
