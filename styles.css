@@ -751,3 +751,5 @@ a.mini{text-decoration:none;display:inline-block}
 .cnote p{margin:0}
 .chatin{display:flex;gap:8px;padding-top:8px;border-top:1px solid var(--line,rgba(0,0,0,.06))}
 .chatin input{flex:1;min-width:0;font:inherit;font-weight:700;padding:11px 12px;border-radius:14px;border:2px solid var(--line,rgba(0,0,0,.12));background:var(--surface-2);color:inherit}
+.task.later .tasktitle{opacity:.75}
+.tasklater{margin-top:2px}

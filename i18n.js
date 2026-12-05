@@ -1,5 +1,15 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  " herinnering voor later": " reminder for later",
+  " herinneringen voor later": " reminders for later",
+  "op ": "on ",
+  "sinds ": "since ",
+  "Wanneer?": "When?",
+  "Moet vóór die dag": "Due by that day",
+  "Laat pas zien op die dag": "Only show on that day",
+  "Tot die dag zie je hem niet in de lijst. Op de dag zelf krijg je om 9 uur een seintje en staat hij erbij tot je hem afvinkt.": "You won't see it in the list until that day. On the day itself you get a nudge at 9 and it stays until you tick it off.",
+  "Herinnering · taakje": "Reminder · task",
+  "herinnering": "reminder",
   "💬 Plan het met Bumpy": "💬 Plan it with Bumpy",
   "Plan met Bumpy": "Plan with Bumpy",
   "Sluiten": "Close",
