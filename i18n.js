@@ -1,5 +1,8 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  "stemmen: ": "voices: ",
+  "geen geluid gestart": "no sound started",
+  "Hoi, ik ben Bumpy!": "Hi, I'm Bumpy!",
   "Ik kan op dit toestel even niet hardop praten. Staat het mediavolume aan, en heeft je telefoon een Nederlandse stem?": "I can't talk out loud on this device right now. Is the media volume on, and does your phone have a voice for this language?",
   "Hoi! Zeg maar wat je wilt: een afspraak, taakje, herinnering of verjaardag.": "Hi! Just tell me what you need: an appointment, task, reminder or birthday.",
   "Hoi! Zeg maar wat je wilt: een afspraak, taakje, herinnering of verjaardag. Bijvoorbeeld: zaterdag uit eten met ": "Hi! Just tell me what you need: an appointment, task, reminder or birthday. For example: dinner on Saturday with ",
