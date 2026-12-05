@@ -753,3 +753,8 @@ a.mini{text-decoration:none;display:inline-block}
 .chatin input{flex:1;min-width:0;font:inherit;font-weight:700;padding:11px 12px;border-radius:14px;border:2px solid var(--line,rgba(0,0,0,.12));background:var(--surface-2);color:inherit}
 .task.later .tasktitle{opacity:.75}
 .tasklater{margin-top:2px}
+.chatmic{border:0;background:var(--surface-2);font-size:20px;width:46px;border-radius:14px;cursor:pointer;flex:none}
+.chatmic.on{background:var(--accent);animation:qpulse 1.2s ease-in-out infinite}
+@keyframes qpulse{50%{transform:scale(1.08)}}
+.chatpet.talking svg{animation:bumptalk .35s ease-in-out infinite alternate;transform-origin:50% 80%}
+@keyframes bumptalk{to{transform:scale(1.08,.94)}}

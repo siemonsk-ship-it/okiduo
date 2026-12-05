@@ -1,5 +1,11 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  "Bumpy praat hardop": "Bumpy talks out loud",
+  "Praat tegen Bumpy": "Talk to Bumpy",
+  "Ik luister…": "Listening…",
+  "Ik mag je microfoon niet gebruiken. Je kunt ook de microfoon van je toetsenbord gebruiken.": "I'm not allowed to use your microphone. You can also use your keyboard's microphone.",
+  "Oké, dan laat ik het zo.": "Okay, I'll leave it then.",
+  "Zeg ja, of tik op de knop.": "Say yes, or tap the button.",
   "geboren in ": "born in ",
   "elk jaar": "every year",
   "Ja, zet erbij": "Yes, add it",
