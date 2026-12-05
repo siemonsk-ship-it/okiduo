@@ -765,3 +765,20 @@ a.mini{text-decoration:none;display:inline-block}
 .fab.squish{animation:fabsquish .4s ease-out}
 @keyframes fabhit{0%{transform:none}18%{transform:translateX(9px) rotate(9deg) scale(.94,1.04)}42%{transform:translateX(-5px) rotate(-6deg)}66%{transform:translateX(3px) rotate(3deg)}100%{transform:none}}
 @keyframes fabsquish{0%{transform:none}35%{transform:translateY(4px) scale(1.1,.84)}70%{transform:translateY(-2px) scale(.97,1.05)}100%{transform:none}}
+
+/* ---------- iPhone en iPad (Safari) ---------- */
+/* dubbel tikken zoomt niet in en knoppen reageren direct */
+html{touch-action:manipulation}
+/* hoogte die meeschuift met de adresbalk van Safari */
+@supports (height:100dvh){body{min-height:100dvh}.chatsheet{max-height:min(86dvh,720px)}}
+/* een vel schuift zelf, de pagina erachter niet mee */
+.sheet,.chatlog{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* lang indrukken op knoppen en op Bumpy geeft geen selectie of zwevend menu */
+button,.petmini,.petbig,.fab,.tab,.cell{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* datumveld blijft binnen zijn kader en krijgt dezelfde vorm als de andere velden */
+.field input[type="date"]{-webkit-appearance:none;appearance:none;display:block;max-width:100%;box-sizing:border-box;text-align:left}
+.field input[type="date"]::-webkit-date-and-time-value{text-align:left}
+/* alleen iOS: tekstvelden onder de 16px laten Safari inzoomen zodra je erin tikt */
+@supports (-webkit-touch-callout:none){
+  input,textarea,select{font-size:16px!important}
+}
