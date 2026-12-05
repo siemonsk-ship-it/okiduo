@@ -1,5 +1,10 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  "Lekker koken": "Cook something nice",
+  "Lang in bad": "A long bath",
+  "Markt en lekker koken": "Market and cook something nice",
+  "Jubileum, trouwdag, eerste werkdag…": "Anniversary, wedding day, first day at work…",
+  "Nieuw idee, bijv. sushi maken": "New idea, e.g. making sushi",
   "De kinderen, de hond en de oppas erbij.": "Kids, the dog and the babysitter included.",
   "Ieder een eigen kleur. Zwemles, schoonmaker, dierenarts: je ziet in één blik wie waar moet zijn.": "Each their own colour. Swimming lessons, cleaner, vet: one glance shows who needs to be where.",
   "Taakjes en herinneringen.": "Tasks and reminders.",
