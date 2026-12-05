@@ -1,5 +1,9 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  "geboren in ": "born in ",
+  "elk jaar": "every year",
+  "Ja, zet erbij": "Yes, add it",
+  "Staat bij Verjaardagen, elk jaar met een seintje.": "It's under Birthdays, with a nudge every year.",
   " herinnering voor later": " reminder for later",
   " herinneringen voor later": " reminders for later",
   "op ": "on ",
