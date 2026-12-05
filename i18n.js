@@ -1,5 +1,7 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  "Je telefoon of je browser staat meldingen voor deze app niet toe.": "Your phone or your browser does not allow notifications for this app.",
+  "Staan ze daar al aan? Open dan okiduo.com in Chrome, tik op het icoontje links van het adres, kies Machtigingen en zet Meldingen op toestaan. Tik daarna hier op Opnieuw proberen.": "Already on there? Then open okiduo.com in Chrome, tap the icon to the left of the address, choose Permissions and set Notifications to allowed. Then tap Try again here.",
   "Trampoline!": "Trampoline!",
   "Boing. Boing. Het plusje veert lekker.": "Boing. Boing. The plus button is nice and bouncy.",
   "Hoger! Nee, toch niet hoger.": "Higher! No, not higher after all.",
