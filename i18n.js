@@ -1,5 +1,9 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  "Deze afspraak kun je hier niet aanpassen.": "You can't change this event here.",
+  "geen plaats meer": "no place anymore",
+  "Ja, pas aan": "Yes, change it",
+  "Aangepast!": "Changed!",
   "Je telefoon of je browser staat meldingen voor deze app niet toe.": "Your phone or your browser does not allow notifications for this app.",
   "Staan ze daar al aan? Open dan okiduo.com in Chrome, tik op het icoontje links van het adres, kies Machtigingen en zet Meldingen op toestaan. Tik daarna hier op Opnieuw proberen.": "Already on there? Then open okiduo.com in Chrome, tap the icon to the left of the address, choose Permissions and set Notifications to allowed. Then tap Try again here.",
   "Trampoline!": "Trampoline!",
