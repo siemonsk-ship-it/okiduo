@@ -798,13 +798,3 @@ button,.petmini,.petbig,.fab,.tab,.cell{-webkit-touch-callout:none;-webkit-user-
 .pollday{font-weight:800}
 .pollnum{font-family:var(--f-display);font-weight:800;font-size:18px;font-variant-numeric:tabular-nums;color:var(--muted)}
 .pollopt.best .pollnum{color:var(--samen)}
-
-/* ---------- jaaroverzicht ---------- */
-.yearcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:20px;padding:14px 16px;margin-bottom:14px;color:#fff;background:linear-gradient(135deg,#6C4CF5,#E0409A);box-shadow:var(--shadow)}
-.yearcard[hidden]{display:none}
-.yearemo{font-size:30px;flex:none}
-.yeartxt{display:flex;flex-direction:column;min-width:0}
-.yeartxt b{font-family:var(--f-display);font-size:19px;line-height:1.15}
-.yeartxt span{font-size:14px;opacity:.92}
-.yearimg{margin-top:10px}
-.yearimg img{display:block;width:100%;max-width:340px;margin:0 auto;border-radius:18px;box-shadow:var(--shadow)}
