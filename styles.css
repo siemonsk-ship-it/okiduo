@@ -782,3 +782,29 @@ button,.petmini,.petbig,.fab,.tab,.cell{-webkit-touch-callout:none;-webkit-user-
 @supports (-webkit-touch-callout:none){
   input,textarea,select{font-size:16px!important}
 }
+
+/* ---------- datumprikker ---------- */
+.pollrow{display:flex;flex-direction:column;gap:8px;margin:2px 0 4px}
+.pollrow[hidden]{display:none}
+.pollchips{display:flex;flex-wrap:wrap;gap:6px}
+.pollchip{border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:inherit;border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px}
+.polladd{align-self:flex-start;text-align:left}
+.polls[hidden]{display:none}
+.poll{display:flex;flex-direction:column;gap:6px;padding:8px 0;border-top:1px solid var(--line,rgba(0,0,0,.06))}
+.polltitle{font-weight:800;overflow-wrap:anywhere}
+.pollopt{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:var(--bg)}
+.pollopt.best{background:color-mix(in srgb,var(--samen) 14%,var(--surface))}
+.pollmain{flex:1;min-width:0;display:flex;flex-direction:column}
+.pollday{font-weight:800}
+.pollnum{font-family:var(--f-display);font-weight:800;font-size:18px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.pollopt.best .pollnum{color:var(--samen)}
+
+/* ---------- jaaroverzicht ---------- */
+.yearcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:20px;padding:14px 16px;margin-bottom:14px;color:#fff;background:linear-gradient(135deg,#6C4CF5,#E0409A);box-shadow:var(--shadow)}
+.yearcard[hidden]{display:none}
+.yearemo{font-size:30px;flex:none}
+.yeartxt{display:flex;flex-direction:column;min-width:0}
+.yeartxt b{font-family:var(--f-display);font-size:19px;line-height:1.15}
+.yeartxt span{font-size:14px;opacity:.92}
+.yearimg{margin-top:10px}
+.yearimg img{display:block;width:100%;max-width:340px;margin:0 auto;border-radius:18px;box-shadow:var(--shadow)}

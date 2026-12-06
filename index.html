@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Archivo:wght@400;600;700;800&family=Outfit:wght@600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=108">
+<link rel="stylesheet" href="styles.css?v=109">
 </head>
 <body>
 
@@ -67,6 +67,7 @@
     <li><span class="dot d-p2"></span><div><b>Taakjes en herinneringen.</b><span>Een lijstje om af te vinken, alleen voor jou of voor jullie samen. Een herinnering duikt pas op de dag zelf op, met een seintje.</span></div></li>
     <li><span class="dot d-samen"></span><div><b>Verjaardagen onthouden.</b><span>Zet ze er één keer in. Daarna krijg je elk jaar vanzelf een seintje.</span></div></li>
     <li><span class="dot d-p1"></span><div><b>Iemand erbij vragen.</b><span>Stuur een link via WhatsApp. Je gast ziet alleen die ene afspraak, zegt of hij komt en heeft geen account nodig.</span></div></li>
+    <li><span class="dot d-samen"></span><div><b>Datum prikken met een groep.</b><span>Stel een paar data voor en deel één link. Iedereen tikt aan wanneer hij kan, zonder account. Jij kiest de datum.</span></div></li>
     <li><span class="dot d-lpm"></span><div><b>Maand, week of lijst.</b><span>Kijk naar je agenda zoals jij het prettig vindt.</span></div></li>
     <li><span class="dot d-samen"></span><div><b>Geen inspiratie?</b><span>Gooi ideeën in het potje en laat de app er een kiezen.</span></div></li>
   </ul>
@@ -204,6 +205,7 @@
       <div class="grid" id="grid"></div>
     </div>
     <div class="tasks" id="tasksBox"></div>
+    <div class="tasks polls" id="pollsBox" hidden></div>
     <div class="calsync" id="calSync" hidden><span id="calSyncTxt"></span><button type="button" class="mini" id="calSyncBtn">Nu bijwerken</button></div>
     <div class="agenda" id="agendaBox" hidden></div>
     <div id="dayDetail">
@@ -215,6 +217,7 @@
   <section id="viewReq" class="req" hidden></section>
 
   <section id="viewWij" class="wij" hidden>
+    <button type="button" class="yearcard" id="yearCard" hidden><span class="yearemo" aria-hidden="true">🎁</span><span class="yeartxt"><b id="yearCardT"></b><span id="yearCardS"></span></span></button>
     <div class="lovebox">
       <div class="lovehead"><b>Denk aan je</b><span id="loveSub"></span></div>
       <div class="loverow" id="loveRow"></div>
@@ -349,6 +352,17 @@
   </div>
 </div>
 
+<div class="scrim" id="yearScrim" hidden>
+  <div class="sheet" role="dialog" aria-labelledby="yearH">
+    <h2 id="yearH"></h2>
+    <p class="hint" id="yearHint"></p>
+    <div class="yearimg" id="yearImg"></div>
+    <div class="btnrow" style="display:flex;gap:10px;margin-top:14px">
+      <button type="button" class="btn" id="yearClose" style="flex:1">Sluiten</button>
+      <button type="button" class="btn primary" id="yearShare" style="flex:1">Delen</button>
+    </div>
+  </div>
+</div>
 <div class="scrim" id="invScrim" hidden>
   <div class="sheet" role="dialog" aria-labelledby="invH">
     <h2 id="invH">Nodig je partner uit</h2>
@@ -502,6 +516,7 @@
         <div class="tgrid" id="tpMins"></div>
         <button type="button" class="mini" id="tpNone" hidden>Geen eindtijd</button>
       </div>
+      <div class="pollrow" id="pollRow"></div>
       <div id="whoRow">
         <span class="lbl">Voor wie</span>
         <div class="seg" id="fWho">
@@ -536,6 +551,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=108"></script>
+<script type="module" src="app.js?v=109"></script>
 </body>
 </html>

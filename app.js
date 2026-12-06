@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T as TT, setLang, langExplicit, translateDom } from "./i18n.js?v=108";
+import { LANG, LOCALE, T as TT, setLang, langExplicit, translateDom } from "./i18n.js?v=109";
 let SOLO = false; // alleen verder: geen partner, dus ook geen goedkeuring
 // teksten die over 'jullie' gaan krijgen in de solo-stand een eigen versie
 const SOLO_NL = {"Jullie ei is uitgekomen! 🎉": "Je ei is uitgekomen! 🎉", "Ik mis jullie.": "Ik mis je.", "Ik lees een boek over jullie. Spannend.": "Ik lees een boek over jou. Spannend.", "Ik zie een date aankomen! Ik zwaai alvast.": "Ik zie iets leuks aankomen! Ik zwaai alvast.", "Ik zoek jullie volgende date. Nog niks te zien.": "Ik zoek je volgende uitje. Nog niks te zien.", ". Jullie ook?": ". Jij ook?", "Misschien iets voor jullie: ": "Misschien iets voor jou: ", "Ik rende op jullie af. De muur was eerder.": "Ik rende op je af. De muur was eerder.", "Ik viel bijna. Voor jullie.": "Ik viel bijna. Voor jou.", "Zo zie ik jullie veel beter.": "Zo zie ik je veel beter.", "Zal ik iets leuks voor jullie uitzoeken?": "Zal ik iets leuks voor je uitzoeken?", "Ik heb geteld: jullie hebben ": "Ik heb geteld: je hebt ", " dingen samen gepland. Ik nul. Oneerlijk.": " leuke dingen gepland. Ik nul. Oneerlijk.", "Ik bots overal tegenaan. Vooral tegen jullie. Uit liefde.": "Ik bots overal tegenaan. Vooral tegen jou. Uit liefde.", "Er staat niks samen gepland. Ik val bijna flauw.": "Er staat niks leuks gepland. Ik val bijna flauw.", "Ik heb honger… stuur eens een hartje?": "Ik heb honger… plan eens iets leuks?", "Wanneer gaan jullie weer iets leuks doen?": "Wanneer ga je weer iets leuks doen?", "Ik denk aan jullie. De hele dag eigenlijk.": "Ik denk aan je. De hele dag eigenlijk.", "Kies de kleur van jouw stipjes en van wat jullie samen doen. Elke kleur kan maar één keer.": "Kies de kleur van je stipjes. Elke kleur kan maar één keer.", "Geef kinderen of huisdieren een eigen stipje. Ze krijgen geen account: jullie plannen voor ze in.": "Geef kinderen of huisdieren een eigen stipje. Ze krijgen geen account: jij plant voor ze in.", "Met een persoonlijke link (iCal) zie je jullie Okiduo-afspraken in Google Agenda, Apple Agenda of Outlook. Alleen lezen. De andere app haalt de link zelf op en dat kan uren duren: Google Agenda doet er soms een dag over. Vernieuwen daar helpt niet.": "Met een persoonlijke link (iCal) zie je je Okiduo-afspraken in Google Agenda, Apple Agenda of Outlook. Alleen lezen. De andere app haalt de link zelf op en dat kan uren duren: Google Agenda doet er soms een dag over. Vernieuwen daar helpt niet.", "Deel deze link met niemand: wie hem heeft, kan jullie afspraken lezen. Uitgelekt? Maak een nieuwe link.": "Deel deze link met niemand: wie hem heeft, kan je afspraken lezen. Uitgelekt? Maak een nieuwe link.", "Kies wat je wilt aanpassen. Zodra jullie met z'n tweeën zijn, doen jullie dit om de beurt.": "Kies wat je wilt aanpassen.", "Wij plannen onze dates met Okiduo. Gratis en erg leuk voor stellen: ": "Ik plan mijn leuke dingen met Okiduo. Gratis en erg handig: ", "Nog geen speciale dagen. Begin met de dag dat jullie samen zijn, of jullie verjaardagen.": "Nog geen speciale dagen. Begin met een verjaardag of een dag die je niet wilt vergeten.", "Nog geen eigen ideeën. Wat zouden jullie graag eens samen doen?": "Nog geen eigen ideeën. Wat zou je graag eens doen?", "Het potje is nog leeg. Wat zouden jullie graag eens samen doen?": "Het potje is nog leeg. Wat zou je graag eens doen?", "Wat dachten jullie van…": "Wat dacht je van…", "Kies jullie plaats…": "Kies je plaats…", "Kies jullie plaats, dan komen er ook date-tips uit de buurt in het potje.": "Kies je plaats, dan komen er ook tips uit de buurt in het potje.", "Hiervoor moet je reserveren. Doe dat eerst, zodat jullie niet voor niets gaan.": "Hiervoor moet je reserveren. Doe dat eerst, zodat je niet voor niets gaat.", "🎯 Tips die bij jullie passen": "🎯 Tips die bij je passen", "Jullie plaats": "Je plaats", "Wat vinden jullie leuk? Dan passen de tips beter bij jullie.": "Wat vind je leuk? Dan passen de tips beter bij je.", "Wij": "Voor mij", "Jullie twee kleuren": "Twee kleuren", "Date-ideeën en vrije dagen aanwijzen": "Ideeën en vrije dagen aanwijzen", "Samen koken": "Lekker koken", "Samen in bad": "Lang in bad", "Markt en samen koken": "Markt en lekker koken", "Samen sinds, trouwdag, eerste date…": "Jubileum, trouwdag, eerste werkdag…", "Nieuw idee, bijv. samen sushi maken": "Nieuw idee, bijv. sushi maken"};
@@ -7,7 +7,7 @@ const SOLO_NL = {"Jullie ei is uitgekomen! 🎉": "Je ei is uitgekomen! 🎉", "
 var LOOK_NOW = "neutraal";
 const LOOK_ALT = {"mannelijk": {"Aww. Zeg het vanavond eens hardop. Ik luister mee.": "Goed antwoord. Zeg het vanavond eens hardop. Scoort altijd.", "Doei! Mwah!": "Later! Boks.", "Slijmbal. Maar wel een lieve.": "Charmeur. Respect.", "Kom hier. Dikke knuffel van een klein hartje.": "Kop op. Ik sta naast je, ook al ben ik klein.", "Je bent iemands lievelingsmens. Ik weet toevallig wie.": "Je bent iemands favoriet. Ik verklap niet wie.", "Ik heb honger… stuur eens een hartje?": "Ik heb honger… stuur eens een boks?", "Even pauze. Lief zijn is hard werken.": "Even pauze. Topper zijn is zwaar werk.", "Ik geef de liefde water. Moet af en toe.": "Ik check de banden van de liefde. Staat goed op spanning.", "Ik brei een sjaal. Voor een hartje. Lastige maat.": "Ik sleutel aan de agenda. Er zat een dinsdag los.", "Ik vis naar complimentjes.": "Ik vis. Gewoon vissen. Geen complimentjes.", "Zeeotters houden elkaars pootje vast als ze slapen. Lief hè.": "Een hart pompt zo'n 7.000 liter bloed per dag. Ik doe er een beetje van.", "Soms droom ik dat ik een aardbei ben.": "Soms droom ik dat ik een bal ben. Dan stuiter ik.", "Je mag er best om lachen. Aardbeien zijn sterk.": "Lach maar. Ballen komen altijd terug.", "Mijn lievelingsdag is die met een stipje.": "Mijn favoriete dag is die met een plan.", "Psst. Je ziet er goed uit vandaag.": "Psst. Lekker bezig vandaag.", "Je ziet er goed uit vanaf hier beneden.": "Vanaf hier beneden zie je er sterk uit.", "Zal ik een hartje sturen naar ": "Zal ik een boks sturen naar ", " eens een hartje. Kost niks. Ik krijg er ook een hapje van.": " eens een boks. Kost niks. Ik krijg er ook een hapje van.", " een hartje willen sturen? Daar wordt iemand blij van.": " een boks willen sturen? Daar knapt iemand van op.", " wacht al de hele dag op een hartje. Ik zeg het maar. Tikken.": " wacht al de hele dag op een boks. Ik zeg het maar. Tikken.", " heeft honger. Stuur een hartje of plan iets leuks.": " heeft honger. Stuur een boks of plan iets leuks.", " slaapt. Eén hartje maakt hem wakker.": " slaapt. Eén boks maakt hem wakker.", "Ik wacht op post. Hartjes tellen ook.": "Ik wacht op post. Boksen tellen ook.", "Ik spaar hartjes. Stuur er gerust een.": "Ik spaar boksen. Stuur er gerust een.", "Ik zie een date aankomen! Ik zwaai alvast.": "Ik zie een date aankomen. Strak plan.", "Het ei komt bijna uit. Blijf lief voor elkaar, dan gaat het sneller.": "Het ei komt bijna uit. Blijf goed voor elkaar, dan gaat het sneller."}, "neutraal": {"Doei! Mwah!": "Doei! Tot zo.", "Slijmbal. Maar wel een lieve.": "Goed antwoord. Daar kan niemand iets tegenin brengen.", "Kom hier. Dikke knuffel van een klein hartje.": "Dat mag er zijn. Ik blijf even bij je.", "Aww. Zeg het vanavond eens hardop. Ik luister mee.": "Mooi. Zeg het vanavond eens hardop.", "Ik heb honger… stuur eens een hartje?": "Ik heb honger… stuur eens een seintje?", "Zal ik een hartje sturen naar ": "Zal ik een seintje sturen naar ", " eens een hartje. Kost niks. Ik krijg er ook een hapje van.": " eens een seintje. Kost niks. Ik krijg er ook een hapje van.", " een hartje willen sturen? Daar wordt iemand blij van.": " een seintje willen sturen? Daar wordt iemand blij van.", " wacht al de hele dag op een hartje. Ik zeg het maar. Tikken.": " wacht al de hele dag op een seintje. Ik zeg het maar. Tikken.", " heeft honger. Stuur een hartje of plan iets leuks.": " heeft honger. Stuur een seintje of plan iets leuks.", " slaapt. Eén hartje maakt hem wakker.": " slaapt. Eén seintje maakt hem wakker.", "Ik wacht op post. Hartjes tellen ook.": "Ik wacht op post. Seintjes tellen ook.", "Ik spaar hartjes. Stuur er gerust een.": "Ik spaar seintjes. Stuur er gerust een.", "Je bent iemands lievelingsmens. Ik weet toevallig wie.": "Je bent voor iemand heel belangrijk. Ik weet toevallig wie."}};
 const T = (s) => { let x = SOLO && SOLO_NL[s] ? SOLO_NL[s] : s; const a = LOOK_ALT[LOOK_NOW]; if (a && a[x]) x = a[x]; return TT(x); };
-import { petSvg } from "./pet.js?v=108";
+import { petSvg } from "./pet.js?v=109";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -1078,7 +1078,7 @@ function petIdleLines() {
   return L;
 }
 // alleen in de testomgeving: Bumpy van buitenaf kunnen aanroepen
-if (location.hostname === "app.test") window.__okt = { petIdleLines, petChat, petDo, petTrip, pickFresh, petOnFab, petBump, petGo };
+if (location.hostname === "app.test") window.__okt = { petIdleLines, petChat, petDo, petTrip, pickFresh, petOnFab, petBump, petGo, openYear, yearSeason };
 /* ---------- zelf de kleur van de stipjes kiezen ---------- */
 const COLORS = [["blauw", "Blauw"], ["roze", "Roze"], ["oranje", "Oranje"], ["rood", "Rood"], ["groen", "Groen"], ["turquoise", "Turquoise"], ["paars", "Paars"], ["geel", "Geel"], ["bruin", "Bruin"], ["grijs", "Grijsblauw"]];
 const COLOR = { p1: "", p2: "", samen: "" };
@@ -1722,7 +1722,7 @@ async function loadEvents() {
   if (error) { showNote(T("De agenda kon niet geladen worden. Trek omlaag of open de app opnieuw.")); return; }
   if ($("note").textContent.startsWith(T("De agenda"))) showNote("");
   events = data || []; loaded = true;
-  render(); processNotices(); loadShared(); loadInvites(); loadTasks();
+  render(); processNotices(); loadShared(); loadInvites(); loadTasks(); loadPolls();
 }
 
 /* ---------- taakjes: iets wat een keer moet, zonder vaste dag. Blijft staan tot je hem afvinkt. ---------- */
@@ -1888,12 +1888,123 @@ function taskFormEl(f) {
   const cn = el("button", "mini", T("Annuleer")); cn.type = "button"; cn.onclick = () => { taskForm = null; renderTasks(); }; b.appendChild(cn);
   if (f.id) {
     if (f.del) { const y = el("button", "mini danger", T("Ja, verwijder")); y.type = "button"; y.onclick = () => taskDelete(f.id); b.appendChild(y); }
-    else { const x = el("button", "mini danger", T("Verwijder")); x.type = "button"; x.onclick = () => { f.del = true; renderTasks(); }; b.appendChild(x); }
+    else {
+      const w = el("button", "mini", T("Stuur via WhatsApp")); w.type = "button"; w.onclick = () => taskToWhatsApp(TASKS.find((t) => t.id === f.id)); b.appendChild(w);
+      const x = el("button", "mini danger", T("Verwijder")); x.type = "button"; x.onclick = () => { f.del = true; renderTasks(); }; b.appendChild(x);
+    }
   }
   w.appendChild(b);
   return w;
 }
 // uitnodigingen per afspraak: een geheime link voor mensen buiten de agenda, met wie er komt
+// een taakje of herinnering doorsturen: opent WhatsApp met de tekst klaar, jij kiest zelf naar wie
+const waOpen = (text) => { try { window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener"); } catch {} };
+function taskToWhatsApp(t) {
+  if (!t) return;
+  const bits = [(t.on_day ? "🔔 " + T("Herinnering: ") : "☑️ ") + t.title];
+  if (t.due) bits.push(fDay.format(parse(t.due)));
+  if (t.repeat) bits.push(T(REPEAT[t.repeat]));
+  waOpen(bits.join(" · ") + "\n\n" + T("Gestuurd met Okiduo, de vrolijke agenda: ") + "https://okiduo.com");
+}
+
+// ---------- datumprikker ----------
+let POLLS = [], pollAsk = null;
+async function loadPolls() {
+  if (!me) return;
+  const { data, error } = await sb.from("polls").select("id,token,created_by,title,emoji,place,who,options,chosen,closed_at,created_at,poll_votes(name,picks)").is("closed_at", null).order("created_at");
+  if (error) return;
+  POLLS = data || []; renderPolls();
+}
+const pollWhen = (o) => fShort.format(parse(o.d)) + " · " + (o.t || T("hele dag"));
+const pollUrl = (p) => location.origin + "/p.html#" + p.token;
+async function pollShare(p) {
+  const text = ((p.emoji || "") + " " + p.title).trim() + "\n" + T("Wanneer kun jij? Prik hier je data: ") + pollUrl(p);
+  try { if (navigator.share) { await navigator.share({ text }); return; } } catch (x) { if (x && x.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text); toast(T("Link gekopieerd"), T("Plak hem in een berichtje.")); } catch { toast(T("Kopiëren lukte niet"), pollUrl(p)); }
+}
+async function pollChoose(p, i) {
+  const o = p.options[i];
+  const { error } = await sb.from("polls").update({ chosen: i, closed_at: new Date().toISOString() }).eq("id", p.id);
+  if (error) return toast(T("Dat lukte niet"), T("Probeer het zo nog eens."));
+  POLLS = POLLS.filter((x) => x.id !== p.id); renderPolls();
+  // de gekozen datum staat klaar als gewone afspraak: nog even kijken en opslaan
+  openAdd({ title: p.title, emoji: p.emoji, date: o.d, all_day: !o.t, start_time: o.t || "", end_time: "", place: p.place || "", who: p.who });
+}
+async function pollDelete(p) {
+  const { error } = await sb.from("polls").delete().eq("id", p.id);
+  if (error) return toast(T("Dat lukte niet"), T("Probeer het zo nog eens."));
+  POLLS = POLLS.filter((x) => x.id !== p.id); pollAsk = null; renderPolls(); toast(T("Datumprikker verwijderd"), T("De link werkt niet meer."));
+}
+function renderPolls() {
+  const box = $("pollsBox"); if (!box) return;
+  box.textContent = ""; box.hidden = !POLLS.length || !me;
+  if (box.hidden) return;
+  const head = el("div", "taskhead"); head.appendChild(el("h4", null, "🗓️ " + T("Datumprikker"))); box.appendChild(head);
+  for (const p of POLLS) {
+    const votes = p.poll_votes || [], opts = Array.isArray(p.options) ? p.options : [];
+    const card = el("div", "poll");
+    card.appendChild(el("div", "polltitle", ((p.emoji || "") + " " + p.title).trim()));
+    card.appendChild(el("div", "taskmeta", votes.length ? (votes.length === 1 ? T("1 antwoord") : votes.length + T(" antwoorden")) : T("Nog geen antwoorden. Deel de link.")));
+    const counts = opts.map((_, i) => votes.filter((v) => (v.picks || []).includes(i)).length), best = Math.max(0, ...counts);
+    opts.forEach((o, i) => {
+      const row = el("div", "pollopt" + (best && counts[i] === best ? " best" : ""));
+      const main = el("div", "pollmain"); main.appendChild(el("span", "pollday", pollWhen(o)));
+      const names = votes.filter((v) => (v.picks || []).includes(i)).map((v) => v.name);
+      main.appendChild(el("span", "taskmeta", names.length ? names.join(", ") : T("nog niemand")));
+      row.appendChild(main); row.appendChild(el("span", "pollnum", String(counts[i])));
+      const k = el("button", "mini", T("Kies")); k.type = "button"; k.onclick = () => pollChoose(p, i); row.appendChild(k);
+      card.appendChild(row);
+    });
+    const none = votes.filter((v) => !(v.picks || []).length).map((v) => v.name);
+    if (none.length) card.appendChild(el("div", "taskmeta", T("Kan geen enkele keer: ") + none.join(", ")));
+    const act = el("div", "evbtns");
+    if (pollAsk === p.id) {
+      act.appendChild(el("span", "taskmeta", T("Prikker verwijderen?")));
+      const y = el("button", "mini danger", T("Ja, verwijder")); y.type = "button"; y.onclick = () => pollDelete(p); act.appendChild(y);
+      const n = el("button", "mini", T("Nee")); n.type = "button"; n.onclick = () => { pollAsk = null; renderPolls(); }; act.appendChild(n);
+    } else {
+      const sh = el("button", "mini", T("Deel de link")); sh.type = "button"; sh.onclick = () => pollShare(p); act.appendChild(sh);
+      const x = el("button", "mini danger", T("Verwijder")); x.type = "button"; x.onclick = () => { pollAsk = p.id; renderPolls(); }; act.appendChild(x);
+    }
+    card.appendChild(act); box.appendChild(card);
+  }
+}
+// in het formulier voor een nieuwe afspraak: data verzamelen voor een prikker
+function pollOptNow() { return { d: $("fDate").value, t: $("fAllDay").checked ? "" : $("fStart").value }; }
+function renderPollRow() {
+  const box = $("pollRow"); if (!box) return; box.textContent = "";
+  box.hidden = !form || !!form.editEv || !!form.reofferId;
+  if (box.hidden) return;
+  const opts = form.pollOpts || [];
+  if (opts.length) {
+    box.appendChild(el("span", "lbl", T("Datumprikker: deze data stel je voor")));
+    const chips = el("div", "pollchips");
+    opts.forEach((o, i) => { const c = el("button", "pollchip", pollWhen(o) + "  ✕"); c.type = "button"; c.setAttribute("aria-label", T("Haal weg: ") + pollWhen(o)); c.onclick = () => { form.pollOpts.splice(i, 1); syncForm(); }; chips.appendChild(c); });
+    box.appendChild(chips);
+  }
+  if (opts.length < 6) {
+    const a = el("button", "mini polladd", opts.length ? "+ " + T("Deze datum er ook bij") : "🗓️ " + T("Weet je de datum nog niet? Maak een datumprikker")); a.type = "button";
+    a.onclick = () => {
+      const o = pollOptNow(); if (!o.d) return;
+      form.pollOpts = form.pollOpts || [];
+      if (!form.pollOpts.some((x) => x.d === o.d && x.t === o.t)) form.pollOpts.push(o);
+      form.pollOpts.sort((x, y) => (x.d + x.t < y.d + y.t ? -1 : 1));
+      syncForm();
+      if (form.pollOpts.length === 1) toast(T("Eerste datum staat erbij"), T("Kies nu een andere datum of tijd en tik op 'Deze datum er ook bij'."), null, 7000);
+    };
+    box.appendChild(a);
+  }
+  if (opts.length) box.appendChild(el("p", "hint", opts.length < 2 ? T("Voeg minstens nog één datum toe.") : T("Je krijgt een link om te delen. Iedereen prikt zonder account, daarna kies jij de datum.")));
+}
+async function pollCreate(title) {
+  const opts = (form.pollOpts || []).slice(0, 6);
+  const r = { created_by: me, title, emoji: form.emoji || "🗓️", place: $("fPlace") ? $("fPlace").value.trim().slice(0, 120) : "", who: form.who, options: opts };
+  const { data, error } = await sb.from("polls").insert(r).select("id,token,created_by,title,emoji,place,who,options,chosen,closed_at,created_at").single();
+  if (error || !data) { $("formErr").textContent = T("De datumprikker maken lukte niet. Probeer het zo nog eens."); $("formErr").hidden = false; return; }
+  data.poll_votes = []; POLLS.push(data); closeAdd(); renderPolls();
+  toast(T("Datumprikker gemaakt 🗓️"), T("Deel de link. De antwoorden zie je onder je taakjes."), null, 7000);
+  pollShare(data);
+}
 let INVITES = {};
 async function loadInvites() {
   if (!me) return;
@@ -1984,7 +2095,7 @@ function openHit() {
   try { localStorage.setItem("ok-open", String(Date.now())); } catch {}
   sb.rpc("ok_open_hit").then(() => {}, () => {});
 }
-document.addEventListener("visibilitychange", () => { if (!document.hidden && me) { openHit(); loadEvents(); if (!NAME[oSlot()]) refreshPartners(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && me) { openHit(); loadEvents(); loadPolls(); if (!NAME[oSlot()]) refreshPartners(); } });
 
 /* ---------- menu ---------- */
 function renderMe() {
@@ -2599,12 +2710,14 @@ function syncForm() {
     $("addHint").textContent = needs ? T("Dit is iets voor jullie samen. De wijziging gaat eerst naar ") + oName() + T(". Tot dan blijft het zoals het was.") : "";
     $("addHint").hidden = !needs;
     $("sendBtn").textContent = needs ? T("Wijziging voorstellen") : T("Opslaan");
+    renderPollRow();
     return;
   }
   $("addH").textContent = T("Nieuwe afspraak"); $("addHint").hidden = false;
   const needs = needsOk(form.who);
   $("addHint").textContent = SOLO ? T("Komt meteen in je agenda.") : needs ? (form.who === "samen" ? T("Iets voor jullie samen: komt in de agenda zodra ") : T("Iets voor ") + oName() + T(": komt in de agenda zodra ")) + oName() + T(" hem goedkeurt.") : priv ? T("Alleen jij ziet dit. ") + oName() + T(" ziet het niet en krijgt geen melding.") : (/^m/.test(form.who) || (form.plus || []).length ? T("Voor ") : T("Alleen voor ")) + whoText(form) + T(": komt meteen in de agenda.");
-  $("sendBtn").textContent = needs ? T("Voorstellen") : T("Toevoegen");
+  $("sendBtn").textContent = form.pollOpts && form.pollOpts.length ? T("Maak datumprikker") : needs ? T("Voorstellen") : T("Toevoegen");
+  renderPollRow();
 }
 function fillForm(from) {
   emoOpen = false;
@@ -2995,6 +3108,10 @@ $("addForm").onsubmit = async (e) => {
   const endDateRaw = $("fEndDate").value;
   const err = (m) => { $("formErr").textContent = m; $("formErr").hidden = false; };
   if (!title) return err(T("Geef de afspraak een naam."));
+  if (!form.editEv && form.pollOpts && form.pollOpts.length) {
+    if (form.pollOpts.length < 2) return err(T("Voeg minstens nog één datum toe, of haal de datum weg om een gewone afspraak te maken."));
+    $("formErr").hidden = true; return pollCreate(title);
+  }
   if (!date) return err(T("Kies een datum."));
   if (endDateRaw && endDateRaw < date) return err(T("De einddatum ligt voor de begindatum."));
   const endDate = endDateRaw && endDateRaw > date ? endDateRaw : null;
@@ -3082,8 +3199,115 @@ async function loadWij(first) {
   }
 }
 
+// ---------- jaaroverzicht: een plaatje om te delen, alleen cijfers en nooit de naam van een afspraak ----------
+const YEAR_GROUPS = [
+  ["🍝🍕🍣🍔🥐🍰🍦🍽️", "lekker eten"], ["🎬", "filmavonden"], ["☕🍺🍷🍸", "een drankje doen"], ["🏋️⚽🎾🏊🚴🧘💃🥾⛷️⛳🧗🏃", "sporten"],
+  ["✈️🧳🏖️⛺🏨", "weg van huis"], ["🎭🎵🎨📚🎲🎮🎳🎡🖼️", "uitjes"], ["🎉🎂", "feestjes"], ["👪👵👶", "familie"],
+];
+function yearOf() { const n = new Date(); return n.getMonth() === 0 ? n.getFullYear() - 1 : n.getFullYear(); } // in januari kijk je terug op vorig jaar
+function yearSeason() { const m = new Date().getMonth(); return m === 11 || m === 0; }
+function renderYearCard() {
+  const c = $("yearCard"); if (!c) return;
+  c.hidden = !(me && yearSeason()); if (c.hidden) return;
+  $("yearCardT").textContent = (SOLO ? T("Jouw ") : T("Jullie ")) + yearOf() + T(" met Bumpy");
+  $("yearCardS").textContent = T("Bekijk het jaar in één plaatje en deel het.");
+}
+async function yearStats() {
+  const y = yearOf(), today = ymd(new Date()), last = today < y + "-12-31" ? today : y + "-12-31";
+  const { data, error } = await sb.from("plans").select("title,emoji,date,who,private").eq("status", "approved").gte("date", y + "-01-01").lte("date", last).limit(2000);
+  if (error) return null;
+  const rows = (data || []).filter((p) => !p.private);
+  const months = Array(12).fill(0), groups = {}, days = new Set();
+  for (const p of rows) {
+    months[+p.date.slice(5, 7) - 1]++; days.add(p.date);
+    const e = emojiMatches(p.title)[0] || p.emoji || "";
+    const g = YEAR_GROUPS.find(([set]) => e && set.includes(e)); if (g) groups[g[1]] = (groups[g[1]] || 0) + 1;
+  }
+  const top = Object.entries(groups).sort((a, b) => b[1] - a[1])[0];
+  let hearts = 0;
+  if (!SOLO) { try { const r = await sb.from("pings").select("id", { count: "exact", head: true }).gte("created_at", y + "-01-01"); hearts = r.count || 0; } catch {} }
+  const best = months.indexOf(Math.max(...months));
+  return { y, total: rows.length, together: rows.filter((p) => p.who === "samen").length, days: days.size, month: rows.length ? new Intl.DateTimeFormat(LANG === "en" ? "en-GB" : "nl-NL", { month: "long" }).format(new Date(2024, best, 1)) : "", top: top && top[1] >= 2 ? top : null, hearts };
+}
+function yearTiles(st) {
+  const t = [];
+  if (!SOLO && st.together) t.push([String(st.together), st.together === 1 ? T("ding samen gedaan") : T("dingen samen gedaan")]);
+  else t.push([String(st.total), st.total === 1 ? T("afspraak gepland") : T("afspraken gepland")]);
+  if (st.month) t.push([st.month, T("was de drukste maand")]);
+  if (st.top) t.push([st.top[1] + "×", T(st.top[0])]);
+  if (!SOLO && st.hearts >= 3) t.push([String(st.hearts), T("keer aan elkaar gedacht")]);
+  if (t.length < 4 && st.days) t.push([String(st.days), st.days === 1 ? T("dag met iets in de agenda") : T("dagen met iets in de agenda")]);
+  if (t.length < 4 && !SOLO && st.together) t.push([String(st.total), T("afspraken in totaal")]);
+  return t.slice(0, 4);
+}
+async function yearDraw(st) {
+  const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const x = cv.getContext("2d");
+  try { await Promise.all([document.fonts.load("800 90px 'Baloo 2'"), document.fonts.load("800 40px Nunito")]); } catch {}
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#6C4CF5"); g.addColorStop(1, "#E0409A"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  // zachte bollen op de achtergrond
+  x.globalAlpha = 0.10; x.fillStyle = "#fff"; [[140, 160, 220], [960, 300, 160], [920, 1200, 260], [120, 1150, 150]].forEach(([a, b, r]) => { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); }); x.globalAlpha = 1;
+  // Bumpy
+  try {
+    const root = getComputedStyle(document.documentElement);
+    let svg = petSvg({ stage: petStage() === "ei" ? "baby" : petStage(), mood: "blij", color: petStyle.kleur, acc: petStyle.acc });
+    svg = svg.replace(/var\((--[a-z0-9-]+)(?:,\s*([^)]+))?\)/gi, (m, n, fb) => root.getPropertyValue(n).trim() || fb || "#6C4CF5");
+    if (!/xmlns=/.test(svg)) svg = svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+    svg = svg.replace("<svg", '<svg width="360" height="360"');
+    const img = new Image(); const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+    await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; });
+    x.drawImage(img, W / 2 - 180, 90, 360, 360); URL.revokeObjectURL(url);
+  } catch {}
+  x.textAlign = "center"; x.fillStyle = "#fff";
+  x.font = "800 92px 'Baloo 2', system-ui, sans-serif"; x.fillText((SOLO ? T("Mijn ") : T("Ons ")) + st.y, W / 2, 560);
+  x.font = "800 44px Nunito, system-ui, sans-serif"; x.globalAlpha = 0.92;
+  x.fillText(SOLO ? (NAME[me] || "") + T(" en Bumpy") : (NAME[me] || "") + " ♥ " + (NAME[oSlot()] || ""), W / 2, 625); x.globalAlpha = 1;
+  // de cijfers: twee bij twee
+  const tiles = yearTiles(st), tw = 440, th = 250, gap = 40, x0 = (W - tw * 2 - gap) / 2, y0 = 700;
+  tiles.forEach(([big, small], i) => {
+    const tx = tiles.length === 1 ? (W - tw) / 2 : x0 + (i % 2) * (tw + gap), ty = y0 + Math.floor(i / 2) * (th + gap);
+    x.fillStyle = "rgba(255,255,255,.16)"; x.beginPath(); x.roundRect ? x.roundRect(tx, ty, tw, th, 44) : x.rect(tx, ty, tw, th); x.fill();
+    x.fillStyle = "#fff";
+    let size = 104; x.font = "800 " + size + "px 'Baloo 2', system-ui, sans-serif";
+    while (x.measureText(big).width > tw - 50 && size > 40) { size -= 6; x.font = "800 " + size + "px 'Baloo 2', system-ui, sans-serif"; }
+    x.fillText(big, tx + tw / 2, ty + 128);
+    let s2 = 36; x.font = "800 " + s2 + "px Nunito, system-ui, sans-serif";
+    while (x.measureText(small).width > tw - 40 && s2 > 22) { s2 -= 2; x.font = "800 " + s2 + "px Nunito, system-ui, sans-serif"; }
+    x.globalAlpha = 0.92; x.fillText(small, tx + tw / 2, ty + 196); x.globalAlpha = 1;
+  });
+  x.font = "800 38px Nunito, system-ui, sans-serif"; x.globalAlpha = 0.9; x.fillText("okiduo.com · " + T("de vrolijke agenda, altijd gratis"), W / 2, H - 60); x.globalAlpha = 1;
+  return cv;
+}
+let yearBlob = null;
+async function openYear() {
+  $("yearH").textContent = (SOLO ? T("Jouw ") : T("Jullie ")) + yearOf() + T(" met Bumpy");
+  $("yearHint").textContent = T("Even tellen…"); $("yearImg").textContent = ""; $("yearShare").disabled = true; yearBlob = null;
+  $("yearScrim").hidden = false;
+  const st = await yearStats();
+  if (!st) { $("yearHint").textContent = T("Het overzicht ophalen lukte niet. Probeer het zo nog eens."); return; }
+  if (!st.total) { $("yearHint").textContent = T("Er staat dit jaar nog niets in de agenda om op terug te kijken."); return; }
+  const cv = await yearDraw(st);
+  const img = new Image(); img.alt = yearTiles(st).map((t) => t.join(" ")).join(", "); img.src = cv.toDataURL("image/png"); $("yearImg").appendChild(img);
+  $("yearHint").textContent = T("Alleen cijfers: de namen van je afspraken staan er niet op.");
+  cv.toBlob((b) => { yearBlob = b; $("yearShare").disabled = !b; }, "image/png");
+}
+$("yearCard").onclick = openYear;
+$("yearClose").onclick = () => { $("yearScrim").hidden = true; };
+$("yearScrim").addEventListener("click", (e) => { if (e.target === $("yearScrim")) $("yearScrim").hidden = true; });
+$("yearShare").onclick = async () => {
+  if (!yearBlob) return;
+  const name = "okiduo-" + yearOf() + ".png", text = (SOLO ? T("Mijn jaar in Okiduo, de vrolijke agenda: ") : T("Ons jaar in Okiduo, de vrolijke agenda: ")) + "https://okiduo.com";
+  try {
+    const file = new File([yearBlob], name, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text }); return; }
+  } catch (x) { if (x && x.name === "AbortError") return; }
+  // delen van een plaatje kan hier niet: dan opslaan
+  const a = document.createElement("a"); a.href = URL.createObjectURL(yearBlob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  toast(T("Plaatje opgeslagen"), T("Je vindt het bij je downloads."));
+};
 function renderWij() {
   if (!me) return;
+  renderYearCard();
   $("loveSub").textContent = T("Tik er een aan en ") + oName() + T(" krijgt het meteen.");
   renderLove();
   const today = ymd(new Date());

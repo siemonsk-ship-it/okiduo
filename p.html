@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#6C4CF5">
+<title>Datumprikker · Okiduo</title>
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="styles.css?v=109">
+<style>
+/* Layout: één smalle kolom — merk, kaart met de vraag en de data, voet */
+.uwrap{max-width:460px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+.uhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ucard{background:var(--surface);border-radius:22px;box-shadow:var(--shadow);padding:20px;display:flex;flex-direction:column;gap:14px}
+.uby{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--samen);margin:0}
+.utitle{font-family:var(--f-display);font-weight:800;font-size:28px;line-height:1.1;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+.urows{font-weight:700}
+.urows a{color:var(--accent);text-underline-offset:3px;overflow-wrap:anywhere}
+.ucount{color:var(--muted);font-size:14px;margin:0}
+.udone{font-weight:800;font-size:17px;margin:0}
+.upet{width:74px;height:74px;flex:none}
+.upet svg{width:100%;height:100%}
+.ufoot{text-align:center;color:var(--muted);font-size:14px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.ufoot a.btn{text-decoration:none;display:inline-block}
+.ulinks button{color:var(--accent);font-weight:800;background:none;border:0;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+/* de data: een rij per optie, aan te tikken; vol gekleurd = jij kunt */
+.popts{display:flex;flex-direction:column;gap:8px;list-style:none;margin:0;padding:0}
+.popt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:16px;padding:12px 14px;color:inherit;min-width:0}
+.popt[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.popt:disabled{opacity:1}
+.popt.win{border-color:var(--samen);background:color-mix(in srgb,var(--samen) 14%,var(--surface))}
+.pbox{flex:none;width:26px;height:26px;border-radius:9px;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;color:#fff}
+.popt[aria-pressed="true"] .pbox{background:var(--accent);border-color:var(--accent)}
+.pmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pday{font-weight:800}
+.pwho{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.pnum{flex:none;font-family:var(--f-display);font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.pbest .pnum{color:var(--samen)}
+</style>
+</head>
+<body>
+<main class="uwrap">
+  <div class="uhead">
+    <a class="brand" href="./" style="text-decoration:none;color:inherit"><span class="k">Oki</span><span class="s">duo</span></a>
+    <div class="upet" id="uPet" aria-hidden="true"></div>
+  </div>
+
+  <section class="ucard" id="uLoad"><p class="ucount" id="uLoadTxt">Even laden…</p></section>
+
+  <section class="ucard" id="uCard" hidden>
+    <p class="uby" id="uBy"></p>
+    <h1 class="utitle" id="uTitle"></h1>
+    <div class="urows" id="uPlace" hidden></div>
+    <p class="udone" id="uWin" hidden></p>
+    <p class="ucount" id="uHint"></p>
+    <ul class="popts" id="pOpts"></ul>
+
+    <form id="uForm" novalidate>
+      <div class="field"><label for="uName" id="uNameLbl">Je naam</label><input id="uName" type="text" maxlength="30" autocomplete="given-name" enterkeyhint="done"></div>
+      <p class="err" id="uErr" hidden style="margin-top:8px"></p>
+      <button class="btn primary" type="submit" id="uSave" style="width:100%;margin-top:12px;padding:13px;font-size:16px">Opslaan</button>
+    </form>
+
+    <div id="uDone" hidden>
+      <p class="udone" id="uDoneTxt"></p>
+      <div class="ulinks" style="margin-top:8px"><button type="button" id="uChange">Antwoord wijzigen</button></div>
+    </div>
+  </section>
+
+  <footer class="ufoot">
+    <span id="uFootTxt">Zelf een datum prikken met vrienden? Dat kan gratis in Okiduo, de vrolijke agenda voor jou alleen of samen met je partner.</span>
+    <a class="btn primary" href="./" id="uFootBtn">Maak je eigen Okiduo</a>
+  </footer>
+</main>
+
+<script type="module">
+import { petSvg } from "./pet.js?v=109";
+const API = "https://zmrwhlsnftvdpmcsjuii.supabase.co/functions/v1/okiduo-poll";
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const EN = !/^nl/i.test(navigator.language || "nl");
+const TX = EN ? {
+  load: "Loading…", gone: "This date poll is no longer available.", net: "No connection. Check your internet and try again.",
+  by: (n) => n ? n + " asks: when can you?" : "When can you?", name: "Your name", save: "Save", needName: "Fill in your name first.",
+  busy: "That didn't work. Try again in a little while.", full: "Too many people have answered this poll already.", closedErr: "A date has already been chosen.",
+  hint: "Tap every date that works for you.", hintNone: "None of these work? Save without picking a date.",
+  done: (n) => "Thanks! " + (n || "The organiser") + " will pick the date.", doneNone: "Thanks for letting us know.", change: "Change my answer",
+  win: (d) => "It's going to be " + d + " 🎉", allDay: "all day", nobody: "nobody yet", you: "you",
+  foot: "Want to pick a date with friends yourself? It's free in Okiduo, the cheerful calendar for just you, or you and your partner.", footBtn: "Make your own Okiduo", title: "Date poll · Okiduo",
+} : {
+  load: "Even laden…", gone: "Deze datumprikker is er niet meer.", net: "Geen verbinding. Controleer je internet en probeer het opnieuw.",
+  by: (n) => n ? n + " vraagt: wanneer kun jij?" : "Wanneer kun jij?", name: "Je naam", save: "Opslaan", needName: "Vul eerst je naam in.",
+  busy: "Dat lukte niet. Probeer het straks nog eens.", full: "Op deze prikker is al heel vaak gereageerd.", closedErr: "Er is al een datum gekozen.",
+  hint: "Tik elke datum aan waarop je kunt.", hintNone: "Kun je geen enkele keer? Sla dan op zonder een datum aan te tikken.",
+  done: (n) => "Dankjewel! " + (n || "De organisator") + " kiest straks de datum.", doneNone: "Fijn dat je het laat weten.", change: "Antwoord wijzigen",
+  win: (d) => "Het wordt " + d + " 🎉", allDay: "hele dag", nobody: "nog niemand", you: "jij",
+  foot: "Zelf een datum prikken met vrienden? Dat kan gratis in Okiduo, de vrolijke agenda voor jou alleen of samen met je partner.", footBtn: "Maak je eigen Okiduo", title: "Datumprikker · Okiduo",
+};
+document.documentElement.lang = EN ? "en" : "nl"; document.title = TX.title;
+$("uLoadTxt").textContent = TX.load; $("uNameLbl").textContent = TX.name; $("uSave").textContent = TX.save;
+$("uChange").textContent = TX.change; $("uFootTxt").textContent = TX.foot; $("uFootBtn").textContent = TX.footBtn;
+const pet = (mood) => { try { $("uPet").innerHTML = petSvg({ stage: "kind", mood }); } catch {} };
+pet("nieuwsgierig");
+
+const token = (location.hash || "").replace(/^#/, "");
+// een eigen sleutel per prikker, zodat je je antwoord later kunt wijzigen; staat alleen in deze browser
+let key = ""; const KEYNAME = "ok-poll-" + token.slice(0, 12);
+try { key = localStorage.getItem(KEYNAME) || ""; } catch {}
+if (!/^[a-z0-9]{20,40}$/.test(key)) {
+  key = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(36).padStart(2, "0")).join("").slice(0, 32);
+  try { localStorage.setItem(KEYNAME, key); } catch {}
+}
+const fail = (msg) => { $("uCard").hidden = true; $("uLoad").hidden = false; $("uLoadTxt").textContent = msg; pet("sip"); };
+const fDate = new Intl.DateTimeFormat(EN ? "en-GB" : "nl-NL", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+const when = (o) => fDate.format(new Date(o.d + "T12:00:00Z")) + " · " + (o.t || TX.allDay);
+
+let P = null, picks = new Set(), editing = true, saved = false;
+
+function draw() {
+  const box = $("pOpts"); box.textContent = "";
+  // de stemmen van anderen, plus wat jij nu hebt aangetikt
+  const others = P.votes;
+  const counts = P.options.map((_, i) => others.filter((v) => v.picks.includes(i)).length + (picks.has(i) ? 1 : 0));
+  const best = Math.max(0, ...counts);
+  P.options.forEach((o, i) => {
+    const li = el("li");
+    const b = el("button", "popt" + (best && counts[i] === best ? " pbest" : "") + (P.chosen === i ? " win" : "")); b.type = "button";
+    b.setAttribute("aria-pressed", picks.has(i) ? "true" : "false"); b.disabled = !editing || P.closed;
+    b.appendChild(el("span", "pbox", picks.has(i) ? "✓" : ""));
+    const main = el("span", "pmain"); main.appendChild(el("span", "pday", when(o)));
+    const names = others.filter((v) => v.picks.includes(i)).map((v) => v.name); if (picks.has(i)) names.push(TX.you);
+    main.appendChild(el("span", "pwho", names.length ? names.join(", ") : TX.nobody));
+    b.appendChild(main); b.appendChild(el("span", "pnum", String(counts[i])));
+    b.onclick = () => { if (picks.has(i)) picks.delete(i); else picks.add(i); draw(); };
+    li.appendChild(b); box.appendChild(li);
+  });
+  $("uHint").hidden = P.closed || !editing; $("uHint").textContent = TX.hint + " " + TX.hintNone;
+  $("uForm").hidden = P.closed || !editing; $("uDone").hidden = P.closed || editing || !saved;
+  $("uWin").hidden = !(P.closed && P.chosen != null); if (P.closed && P.chosen != null) $("uWin").textContent = TX.win(when(P.options[P.chosen]));
+}
+
+async function load() {
+  if (!/^[0-9a-f]{32}$/.test(token)) return fail(TX.gone);
+  let r, j;
+  try { r = await fetch(API + "?t=" + token + "&k=" + key); j = await r.json(); } catch { return fail(TX.net); }
+  if (!r.ok || !j || j.error) return fail(TX.gone);
+  P = j;
+  // je eigen eerdere antwoord zit ook in de lijst: haal het eruit, het komt terug via wat je nu aantikt
+  if (P.mine) { const i = P.votes.findIndex((v) => v.name === P.mine.name && String(v.picks) === String(P.mine.picks)); if (i >= 0) P.votes.splice(i, 1); }
+  $("uBy").textContent = TX.by(P.by); $("uTitle").textContent = ((P.emoji || "") + " " + P.title).trim();
+  if (P.place) {
+    const a = el("a", null, P.place); a.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(P.place); a.target = "_blank"; a.rel = "noopener noreferrer";
+    $("uPlace").textContent = "📍 "; $("uPlace").appendChild(a); $("uPlace").hidden = false;
+  }
+  if (P.mine) { picks = new Set(P.mine.picks); $("uName").value = P.mine.name; editing = false; saved = true; $("uDoneTxt").textContent = picks.size ? TX.done(P.by) : TX.doneNone; }
+  else { try { $("uName").value = localStorage.getItem("ok-inv-name") || ""; } catch {} }
+  if (P.closed) pet("blij");
+  $("uLoad").hidden = true; $("uCard").hidden = false; draw();
+}
+
+$("uForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const err = $("uErr"); err.hidden = true;
+  const name = $("uName").value.trim();
+  if (!name) { err.textContent = TX.needName; err.hidden = false; $("uName").focus(); return; }
+  $("uSave").disabled = true;
+  try {
+    const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ t: token, key, name, picks: [...picks] }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.error) { err.textContent = j.error === "E_FULL" ? TX.full : j.error === "E_CLOSED" ? TX.closedErr : j.error === "E_GONE" ? TX.gone : TX.busy; err.hidden = false; return; }
+    try { localStorage.setItem("ok-inv-name", name); } catch {}
+    P.mine = { name, picks: [...picks] }; editing = false; saved = true;
+    $("uDoneTxt").textContent = picks.size ? TX.done(P.by) : TX.doneNone; pet(picks.size ? "blij" : "tevreden"); draw();
+  } catch { err.textContent = TX.net; err.hidden = false; }
+  finally { $("uSave").disabled = false; }
+});
+$("uChange").onclick = () => { editing = true; draw(); };
+load();
+</script>
+</body>
+</html>
