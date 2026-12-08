@@ -1,5 +1,6 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  "Geen adres gevonden. Typ de naam of het adres gewoon zelf.": "No address found. Just type the name or address yourself.",
   "Plekken zoeken…": "Searching places…",
   "Zoeken lukt nu even niet. Typ het adres gewoon zelf.": "Search isn't working right now. Just type the address yourself.",
   "Geen plek gevonden. Typ het adres gewoon zelf.": "No place found. Just type the address yourself.",
