@@ -1,5 +1,7 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  "uitklappen": "expand",
+  "inklappen": "collapse",
   "Datum prikken met een groep.": "Pick a date with a group.",
   "Stel een paar data voor en deel één link. Iedereen tikt aan wanneer hij kan, zonder account. Jij kiest de datum.": "Propose a few dates and share one link. Everyone taps when they can, no account needed. You choose the date.",
   " antwoorden": " answers",
