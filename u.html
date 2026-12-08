@@ -10,7 +10,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=113">
+<link rel="stylesheet" href="styles.css?v=114">
 <style>
 /* Layout: één smalle kolom — merk, kaart met de afspraak, antwoord, voet */
 .uwrap{max-width:460px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
@@ -73,7 +73,7 @@
   </footer>
 </main>
 <script type="module">
-import { petSvg } from "./pet.js?v=113";
+import { petSvg } from "./pet.js?v=114";
 const API = "https://zmrwhlsnftvdpmcsjuii.supabase.co/functions/v1/okiduo-invite";
 const $ = (id) => document.getElementById(id);
 const EN = !/^nl/i.test(navigator.language || "nl");
@@ -145,8 +145,8 @@ async function load() {
   const time = j.all_day || !j.start_time ? TX.allDay : j.start_time + (j.end_time ? " – " + j.end_time : "");
   $("uWhen").textContent = "🗓️ " + (j.end_date ? day(j.date) + " " + TX.to + " " + day(j.end_date) : day(j.date)) + " · " + time;
   if (j.place) {
-    const a = document.createElement("a"); a.textContent = j.place; a.target = "_blank"; a.rel = "noopener noreferrer";
-    a.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(j.place);
+    const a = document.createElement("a"); a.textContent = j.place; if (!/android/i.test(navigator.userAgent)) a.target = "_blank"; a.rel = "noopener noreferrer";
+    a.href = (/android/i.test(navigator.userAgent) ? "geo:0,0?q=" : "https://www.google.com/maps/search/?api=1&query=") + encodeURIComponent(j.place);
     $("uPlace").textContent = "📍 "; $("uPlace").appendChild(a); $("uPlace").hidden = false;
   }
   $("uIcs").href = API + "?t=" + token + "&ics=1";

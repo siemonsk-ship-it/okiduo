@@ -10,7 +10,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=113">
+<link rel="stylesheet" href="styles.css?v=114">
 <style>
 /* Layout: één smalle kolom — merk, kaart met de vraag en de data, voet */
 .uwrap{max-width:460px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
@@ -78,7 +78,7 @@
 </main>
 
 <script type="module">
-import { petSvg } from "./pet.js?v=113";
+import { petSvg } from "./pet.js?v=114";
 const API = "https://zmrwhlsnftvdpmcsjuii.supabase.co/functions/v1/okiduo-poll";
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -153,7 +153,7 @@ async function load() {
   if (P.mine) { const i = P.votes.findIndex((v) => v.name === P.mine.name && String(v.picks) === String(P.mine.picks)); if (i >= 0) P.votes.splice(i, 1); }
   $("uBy").textContent = TX.by(P.by); $("uTitle").textContent = ((P.emoji || "") + " " + P.title).trim();
   if (P.place) {
-    const a = el("a", null, P.place); a.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(P.place); a.target = "_blank"; a.rel = "noopener noreferrer";
+    const a = el("a", null, P.place); a.href = (/android/i.test(navigator.userAgent) ? "geo:0,0?q=" : "https://www.google.com/maps/search/?api=1&query=") + encodeURIComponent(P.place); if (!/android/i.test(navigator.userAgent)) a.target = "_blank"; a.rel = "noopener noreferrer";
     $("uPlace").textContent = "📍 "; $("uPlace").appendChild(a); $("uPlace").hidden = false;
   }
   if (P.mine) { picks = new Set(P.mine.picks); $("uName").value = P.mine.name; editing = false; saved = true; $("uDoneTxt").textContent = picks.size ? TX.done(P.by) : TX.doneNone; }

@@ -1,5 +1,8 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  "Navigeer hierheen": "Navigate here",
+  "Openen met": "Open with",
+  "Apple Kaarten": "Apple Maps",
   "uitklappen": "expand",
   "inklappen": "collapse",
   "Datum prikken met een groep.": "Pick a date with a group.",

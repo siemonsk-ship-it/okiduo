@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Archivo:wght@400;600;700;800&family=Outfit:wght@600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=113">
+<link rel="stylesheet" href="styles.css?v=114">
 </head>
 <body>
 
@@ -525,7 +525,7 @@
         <div class="field"><label for="fRepeat">Herhalen</label><select id="fRepeat"><option value="">Niet herhalen</option><option value="w1">Elke week</option><option value="w2">Elke 2 weken</option><option value="m1">Elke maand</option></select></div>
         <div class="field" id="repCountWrap" hidden><label for="fRepCount">Aantal keer</label><select id="fRepCount"></select></div>
       </div>
-      <div class="field"><label for="fPlace">Waar (mag leeg)</label><input id="fPlace" maxlength="120" placeholder="Naam of adres, bijvoorbeeld Café de Jaren" autocomplete="off"></div>
+      <div class="field"><label for="fPlace">Waar (mag leeg)</label><input id="fPlace" maxlength="120" placeholder="Naam of adres, bijvoorbeeld Café de Jaren" autocomplete="off" aria-autocomplete="list" aria-controls="placeSug"><div class="placesug" id="placeSug" role="listbox" hidden></div></div>
       <div class="field"><label for="fRemind">Herinnering</label><select id="fRemind"><option value="">Zoals ingesteld bij Seintjes</option><option value="0">Geen herinnering</option><option value="15">15 minuten vooraf</option><option value="30">30 minuten vooraf</option><option value="60">1 uur vooraf</option><option value="120">2 uur vooraf</option><option value="1440">1 dag vooraf</option></select></div>
       <label class="check" id="seriesRow" hidden><input type="checkbox" id="fSeriesAll"> 🔁 Ook voor alle volgende keren in deze reeks</label>
       <label class="check" id="privRow" hidden><input type="checkbox" id="fPrivate"> 🔒 Alleen voor mij zichtbaar</label>
@@ -539,6 +539,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=113"></script>
+<script type="module" src="app.js?v=114"></script>
 </body>
 </html>
