@@ -1,5 +1,10 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  "Zonder seintje": "No notification",
+  "Met seintje om 9 uur": "With a notification at 9:00",
+  "Tot die dag zie je hem niet in de lijst. Op de dag zelf staat hij erbij tot je hem afvinkt.": "Until that day you won't see it in the list. On the day itself it shows up and stays until you tick it off.",
+  " gepland voor later": " planned for later",
+  "taakje": "task",
   "Geen adres gevonden. Typ de naam of het adres gewoon zelf.": "No address found. Just type the name or address yourself.",
   "Plekken zoeken…": "Searching places…",
   "Zoeken lukt nu even niet. Typ het adres gewoon zelf.": "Search isn't working right now. Just type the address yourself.",
