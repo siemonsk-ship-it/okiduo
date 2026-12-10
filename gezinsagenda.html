@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Archivo:wght@400;600;700;800&family=Outfit:wght@600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=121">
+<link rel="stylesheet" href="styles.css?v=122">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Gezinsagenda-app en familieplanner · gratis | Okiduo", "description": "Een gratis gezinsagenda: kinderen, huisdieren en de oppas met een eigen kleur. Met taakjes, verjaardagen en herinneringen. Ook voor co-ouders.", "url": "https://okiduo.com/gezinsagenda.html", "inLanguage": "nl", "isPartOf": {"@type": "WebSite", "name": "Okiduo", "url": "https://okiduo.com/"}}</script>
 </head>
 <body>
@@ -52,5 +52,9 @@
     <li><a href="privacy.html">Privacy</a></li>
   </ul>
 </main>
+<script>
+// bezoekteller: alleen een aantal per dag, één keer per bezoek, geen cookies. Zoekmachines en wie al een account heeft tellen niet mee.
+try{(function(){var p="gezinsagenda";if(/bot|crawl|spider|slurp|google|bing|duckduck|yandex|baidu|lighthouse|facebookexternalhit|whatsapp/i.test(navigator.userAgent||""))return;if(localStorage.getItem("ok-known")||sessionStorage.getItem("ok-hit-"+p))return;sessionStorage.setItem("ok-hit-"+p,"1");var k="sb_publishable_iOJIZswa4AIfuipwxB76TQ_7Lbd_Do1";fetch("https://zmrwhlsnftvdpmcsjuii.supabase.co/rest/v1/rpc/ok_site_hit",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json",apikey:k,Authorization:"Bearer "+k},body:JSON.stringify({p_page:p})}).catch(function(){});})()}catch(e){}
+</script>
 </body>
 </html>

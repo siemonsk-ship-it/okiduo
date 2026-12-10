@@ -1,5 +1,15 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  "startpagina": "home page",
+  "gedeelde agenda": "shared calendar",
+  "gezinsagenda": "family calendar",
+  "datumprikker": "date poll",
+  "bezoeken aan de website": "visits to the website",
+  "bezoeken, laatste 7 dagen": "visits, last 7 days",
+  "bezoeken vandaag": "visits today",
+  "Website per pagina (7 dagen / totaal): ": "Website per page (7 days / total): ",
+  ". Zonder zoekmachines en zonder mensen die al een account hebben.": ". Excluding search engines and people who already have an account.",
+  "Website: nog geen bezoeken geteld.": "Website: no visits counted yet.",
   "De vrolijke gedeelde agenda voor stellen, gezinnen en vrienden": "The cheerful shared calendar for couples, families and friends",
   "Had jij vrijdag nou iets? Met Okiduo zie je wat de ander heeft en plan je dingen samen, zonder er eerst over te appen. Voor je partner, je gezin of gewoon voor jezelf.": "Did you have something on Friday? With Okiduo you see what the other has on and plan things together, without texting back and forth first. For your partner, your family or just for yourself.",
   "Maak je agenda": "Create your calendar",
