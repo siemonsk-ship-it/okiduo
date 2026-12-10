@@ -827,3 +827,12 @@ html.boot-app #landView{display:none}
 .lp-links{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .lp-links a{color:var(--accent);font-weight:800;text-underline-offset:3px}
 .landing a.brand{color:inherit}
+
+/* ---------- wachtlijst voor de Play Store ---------- */
+.lp-wait{background:var(--surface);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow)}
+.lp-wait summary{font-family:var(--f-display);font-weight:700;font-size:16px;color:var(--ink);cursor:pointer}
+.lp-wait form{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.lp-wait .lp-p{margin-top:8px}
+.wchk{display:flex;gap:10px;align-items:flex-start;font-weight:700;font-size:14px;color:var(--ink)}
+.wchk input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--accent)}
+.waitlist{margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}

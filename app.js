@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T as TT, setLang, langExplicit, translateDom } from "./i18n.js?v=122";
+import { LANG, LOCALE, T as TT, setLang, langExplicit, translateDom } from "./i18n.js?v=123";
 let SOLO = false; // alleen verder: geen partner, dus ook geen goedkeuring
 // teksten die over 'jullie' gaan krijgen in de solo-stand een eigen versie
 const SOLO_NL = {"Jullie ei is uitgekomen! 🎉": "Je ei is uitgekomen! 🎉", "Ik mis jullie.": "Ik mis je.", "Ik lees een boek over jullie. Spannend.": "Ik lees een boek over jou. Spannend.", "Ik zie een date aankomen! Ik zwaai alvast.": "Ik zie iets leuks aankomen! Ik zwaai alvast.", "Ik zoek jullie volgende date. Nog niks te zien.": "Ik zoek je volgende uitje. Nog niks te zien.", ". Jullie ook?": ". Jij ook?", "Misschien iets voor jullie: ": "Misschien iets voor jou: ", "Ik rende op jullie af. De muur was eerder.": "Ik rende op je af. De muur was eerder.", "Ik viel bijna. Voor jullie.": "Ik viel bijna. Voor jou.", "Zo zie ik jullie veel beter.": "Zo zie ik je veel beter.", "Zal ik iets leuks voor jullie uitzoeken?": "Zal ik iets leuks voor je uitzoeken?", "Ik heb geteld: jullie hebben ": "Ik heb geteld: je hebt ", " dingen samen gepland. Ik nul. Oneerlijk.": " leuke dingen gepland. Ik nul. Oneerlijk.", "Ik bots overal tegenaan. Vooral tegen jullie. Uit liefde.": "Ik bots overal tegenaan. Vooral tegen jou. Uit liefde.", "Er staat niks samen gepland. Ik val bijna flauw.": "Er staat niks leuks gepland. Ik val bijna flauw.", "Ik heb honger… stuur eens een hartje?": "Ik heb honger… plan eens iets leuks?", "Wanneer gaan jullie weer iets leuks doen?": "Wanneer ga je weer iets leuks doen?", "Ik denk aan jullie. De hele dag eigenlijk.": "Ik denk aan je. De hele dag eigenlijk.", "Kies de kleur van jouw stipjes en van wat jullie samen doen. Elke kleur kan maar één keer.": "Kies de kleur van je stipjes. Elke kleur kan maar één keer.", "Geef kinderen of huisdieren een eigen stipje. Ze krijgen geen account: jullie plannen voor ze in.": "Geef kinderen of huisdieren een eigen stipje. Ze krijgen geen account: jij plant voor ze in.", "Met een persoonlijke link (iCal) zie je jullie Okiduo-afspraken in Google Agenda, Apple Agenda of Outlook. Alleen lezen. De andere app haalt de link zelf op en dat kan uren duren: Google Agenda doet er soms een dag over. Vernieuwen daar helpt niet.": "Met een persoonlijke link (iCal) zie je je Okiduo-afspraken in Google Agenda, Apple Agenda of Outlook. Alleen lezen. De andere app haalt de link zelf op en dat kan uren duren: Google Agenda doet er soms een dag over. Vernieuwen daar helpt niet.", "Deel deze link met niemand: wie hem heeft, kan jullie afspraken lezen. Uitgelekt? Maak een nieuwe link.": "Deel deze link met niemand: wie hem heeft, kan je afspraken lezen. Uitgelekt? Maak een nieuwe link.", "Kies wat je wilt aanpassen. Zodra jullie met z'n tweeën zijn, doen jullie dit om de beurt.": "Kies wat je wilt aanpassen.", "Wij plannen onze dates met Okiduo. Gratis en erg leuk voor stellen: ": "Ik plan mijn leuke dingen met Okiduo. Gratis en erg handig: ", "Nog geen speciale dagen. Begin met de dag dat jullie samen zijn, of jullie verjaardagen.": "Nog geen speciale dagen. Begin met een verjaardag of een dag die je niet wilt vergeten.", "Nog geen eigen ideeën. Wat zouden jullie graag eens samen doen?": "Nog geen eigen ideeën. Wat zou je graag eens doen?", "Het potje is nog leeg. Wat zouden jullie graag eens samen doen?": "Het potje is nog leeg. Wat zou je graag eens doen?", "Wat dachten jullie van…": "Wat dacht je van…", "Kies jullie plaats…": "Kies je plaats…", "Kies jullie plaats, dan komen er ook date-tips uit de buurt in het potje.": "Kies je plaats, dan komen er ook tips uit de buurt in het potje.", "Hiervoor moet je reserveren. Doe dat eerst, zodat jullie niet voor niets gaan.": "Hiervoor moet je reserveren. Doe dat eerst, zodat je niet voor niets gaat.", "🎯 Tips die bij jullie passen": "🎯 Tips die bij je passen", "Jullie plaats": "Je plaats", "Wat vinden jullie leuk? Dan passen de tips beter bij jullie.": "Wat vind je leuk? Dan passen de tips beter bij je.", "Wij": "Voor mij", "Jullie twee kleuren": "Twee kleuren", "Date-ideeën en vrije dagen aanwijzen": "Ideeën en vrije dagen aanwijzen", "Samen koken": "Lekker koken", "Samen in bad": "Lang in bad", "Markt en samen koken": "Markt en lekker koken", "Samen sinds, trouwdag, eerste date…": "Jubileum, trouwdag, eerste werkdag…", "Nieuw idee, bijv. samen sushi maken": "Nieuw idee, bijv. sushi maken"};
@@ -7,7 +7,7 @@ const SOLO_NL = {"Jullie ei is uitgekomen! 🎉": "Je ei is uitgekomen! 🎉", "
 var LOOK_NOW = "neutraal";
 const LOOK_ALT = {"mannelijk": {"Aww. Zeg het vanavond eens hardop. Ik luister mee.": "Goed antwoord. Zeg het vanavond eens hardop. Scoort altijd.", "Doei! Mwah!": "Later! Boks.", "Slijmbal. Maar wel een lieve.": "Charmeur. Respect.", "Kom hier. Dikke knuffel van een klein hartje.": "Kop op. Ik sta naast je, ook al ben ik klein.", "Je bent iemands lievelingsmens. Ik weet toevallig wie.": "Je bent iemands favoriet. Ik verklap niet wie.", "Ik heb honger… stuur eens een hartje?": "Ik heb honger… stuur eens een boks?", "Even pauze. Lief zijn is hard werken.": "Even pauze. Topper zijn is zwaar werk.", "Ik geef de liefde water. Moet af en toe.": "Ik check de banden van de liefde. Staat goed op spanning.", "Ik brei een sjaal. Voor een hartje. Lastige maat.": "Ik sleutel aan de agenda. Er zat een dinsdag los.", "Ik vis naar complimentjes.": "Ik vis. Gewoon vissen. Geen complimentjes.", "Zeeotters houden elkaars pootje vast als ze slapen. Lief hè.": "Een hart pompt zo'n 7.000 liter bloed per dag. Ik doe er een beetje van.", "Soms droom ik dat ik een aardbei ben.": "Soms droom ik dat ik een bal ben. Dan stuiter ik.", "Je mag er best om lachen. Aardbeien zijn sterk.": "Lach maar. Ballen komen altijd terug.", "Mijn lievelingsdag is die met een stipje.": "Mijn favoriete dag is die met een plan.", "Psst. Je ziet er goed uit vandaag.": "Psst. Lekker bezig vandaag.", "Je ziet er goed uit vanaf hier beneden.": "Vanaf hier beneden zie je er sterk uit.", "Zal ik een hartje sturen naar ": "Zal ik een boks sturen naar ", " eens een hartje. Kost niks. Ik krijg er ook een hapje van.": " eens een boks. Kost niks. Ik krijg er ook een hapje van.", " een hartje willen sturen? Daar wordt iemand blij van.": " een boks willen sturen? Daar knapt iemand van op.", " wacht al de hele dag op een hartje. Ik zeg het maar. Tikken.": " wacht al de hele dag op een boks. Ik zeg het maar. Tikken.", " heeft honger. Stuur een hartje of plan iets leuks.": " heeft honger. Stuur een boks of plan iets leuks.", " slaapt. Eén hartje maakt hem wakker.": " slaapt. Eén boks maakt hem wakker.", "Ik wacht op post. Hartjes tellen ook.": "Ik wacht op post. Boksen tellen ook.", "Ik spaar hartjes. Stuur er gerust een.": "Ik spaar boksen. Stuur er gerust een.", "Ik zie een date aankomen! Ik zwaai alvast.": "Ik zie een date aankomen. Strak plan.", "Het ei komt bijna uit. Blijf lief voor elkaar, dan gaat het sneller.": "Het ei komt bijna uit. Blijf goed voor elkaar, dan gaat het sneller."}, "neutraal": {"Doei! Mwah!": "Doei! Tot zo.", "Slijmbal. Maar wel een lieve.": "Goed antwoord. Daar kan niemand iets tegenin brengen.", "Kom hier. Dikke knuffel van een klein hartje.": "Dat mag er zijn. Ik blijf even bij je.", "Aww. Zeg het vanavond eens hardop. Ik luister mee.": "Mooi. Zeg het vanavond eens hardop.", "Ik heb honger… stuur eens een hartje?": "Ik heb honger… stuur eens een seintje?", "Zal ik een hartje sturen naar ": "Zal ik een seintje sturen naar ", " eens een hartje. Kost niks. Ik krijg er ook een hapje van.": " eens een seintje. Kost niks. Ik krijg er ook een hapje van.", " een hartje willen sturen? Daar wordt iemand blij van.": " een seintje willen sturen? Daar wordt iemand blij van.", " wacht al de hele dag op een hartje. Ik zeg het maar. Tikken.": " wacht al de hele dag op een seintje. Ik zeg het maar. Tikken.", " heeft honger. Stuur een hartje of plan iets leuks.": " heeft honger. Stuur een seintje of plan iets leuks.", " slaapt. Eén hartje maakt hem wakker.": " slaapt. Eén seintje maakt hem wakker.", "Ik wacht op post. Hartjes tellen ook.": "Ik wacht op post. Seintjes tellen ook.", "Ik spaar hartjes. Stuur er gerust een.": "Ik spaar seintjes. Stuur er gerust een.", "Je bent iemands lievelingsmens. Ik weet toevallig wie.": "Je bent voor iemand heel belangrijk. Ik weet toevallig wie."}};
 const T = (s) => { let x = SOLO && SOLO_NL[s] ? SOLO_NL[s] : s; const a = LOOK_ALT[LOOK_NOW]; if (a && a[x]) x = a[x]; return TT(x); };
-import { petSvg } from "./pet.js?v=122";
+import { petSvg } from "./pet.js?v=123";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -245,6 +245,31 @@ $("pwForm").onsubmit = async (e) => {
 };
 const fromLand = (create) => { $("landView").dataset.skip = "1"; setLoginMode(create); showView("login"); setTimeout(() => { try { $("lEmail").focus(); } catch {} }, 60); };
 try { $("landPet").innerHTML = petSvg({ stage: "kind", mood: "blij" }); } catch {}
+// wachtlijst voor de Play Store: mailadres achterlaten, eventueel als tester. Afmelden kan met hetzelfde adres.
+(() => {
+  const err = (m) => { $("waitErr").textContent = m; $("waitErr").hidden = false; $("waitDone").hidden = true; };
+  const done = (m) => { $("waitDone").textContent = m; $("waitDone").hidden = false; $("waitErr").hidden = true; };
+  const mail = () => $("waitMail").value.trim();
+  const okMail = (e) => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(e) && e.length <= 200;
+  $("waitForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const e = mail(); if (!okMail(e)) { $("waitMail").focus(); return err(T("Vul een geldig e-mailadres in.")); }
+    $("waitBtn").disabled = true;
+    try {
+      const ua = navigator.userAgent || "", platform = /android/i.test(ua) ? "android" : /iphone|ipad|ipod/i.test(ua) ? "ios" : "other";
+      const { data, error } = await sb.rpc("ok_waitlist_add", { p_email: e, p_platform: platform, p_tester: $("waitTester").checked, p_lang: LANG === "en" ? "en" : "nl" });
+      if (error || data === "busy") return err(T("Dat lukte nu even niet. Probeer het later nog eens."));
+      if (data === "invalid") return err(T("Vul een geldig e-mailadres in."));
+      done($("waitTester").checked ? T("Gelukt! Je krijgt een mail met een testlink zodra de test begint, en een mail als Okiduo in de Play Store staat.") : T("Gelukt! Je krijgt een mail zodra Okiduo in de Play Store staat."));
+    } catch { err(T("Dat lukte nu even niet. Probeer het later nog eens.")); }
+    finally { $("waitBtn").disabled = false; }
+  });
+  $("waitOut").onclick = async () => {
+    const e = mail(); if (!okMail(e)) { $("waitMail").focus(); return err(T("Vul het e-mailadres in dat je wilt afmelden.")); }
+    try { const { error } = await sb.rpc("ok_waitlist_remove", { p_email: e }); if (error) return err(T("Dat lukte nu even niet. Probeer het later nog eens.")); done(T("Je bent afgemeld. Je adres is van de lijst gehaald.")); }
+    catch { err(T("Dat lukte nu even niet. Probeer het later nog eens.")); }
+  };
+})();
 // vanaf een onderwerppagina ("Maak een datumprikker") meteen naar account maken
 try { if (new URLSearchParams(location.search).get("start")) { $("landView").dataset.skip = "1"; setLoginMode(true); history.replaceState(null, "", location.pathname + location.hash); } } catch {}
 $("landStart").onclick = () => fromLand(true); $("landStart2").onclick = () => fromLand(true); $("landLogin").onclick = () => fromLand(false);
@@ -3506,7 +3531,7 @@ const DEFAULT_CITIES = ["Amsterdam"];
 let REGION = {}, adminMissing = [];
 const nearCity = () => (city && REGION[city]) || null;
 const CATS = { eten: ["🍝", T("Eten & drinken")], actief: ["🏃", T("Actief")], cultuur: ["🎭", T("Cultuur")], buiten: ["🌳", T("Buiten")], creatief: ["🎨", T("Creatief")], uitgaan: ["🎲", T("Uitgaan & spel")], intiem: ["🔥", T("Intiem (18+)")] };
-let prefs = [], tipScore = {}, adminSum = null, adminIdeas = [];
+let prefs = [], tipScore = {}, adminSum = null, adminIdeas = [], adminWait = null, adminWaitAsked = false;
 // toestemming: mogen jouw ideeën anoniem gebruikt worden om tips te verbeteren? null = nog niet gevraagd
 let shareIdeas = null;
 function renderIdeaAsk() {
@@ -3677,6 +3702,21 @@ function renderAdmin() {
     S.append(sc(adminSum.visits || 0, T("bezoeken aan de website") + (adminSum.visits_since ? T(", sinds ") + new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "short" }).format(parse(adminSum.visits_since)) : "")), sc(adminSum.visits_week || 0, T("bezoeken, laatste 7 dagen")), sc(adminSum.visits_today || 0, T("bezoeken vandaag")));
     let av = $("adminVisits"); if (!av) { av = el("p", "hint"); av.id = "adminVisits"; $("adminCities").insertAdjacentElement("afterend", av); }
     av.textContent = (adminSum.visits_pages || []).length ? T("Website per pagina (7 dagen / totaal): ") + adminSum.visits_pages.map((x) => (pageName[x.page] || x.page) + " " + (x.week || 0) + " / " + x.total).join(" · ") + T(". Zonder zoekmachines en zonder mensen die al een account hebben.") : T("Website: nog geen bezoeken geteld.");
+    // de wachtlijst voor de Play Store: één keer ophalen als je Beheer opent
+    let aw = $("adminWait"); if (!aw) { aw = el("div", "adminwait"); aw.id = "adminWait"; av.insertAdjacentElement("afterend", aw); }
+    const drawWait = () => {
+      aw.textContent = ""; if (!adminWait) return;
+      const testers = adminWait.filter((x) => x.tester);
+      aw.appendChild(el("p", "hint", T("Wachtlijst Play Store: ") + adminWait.length + T(" adressen, waarvan ") + testers.length + T(" willen testen.")));
+      if (!adminWait.length) return;
+      const copy = (list, label) => { const b = el("button", "mini", label); b.type = "button"; b.onclick = async () => { try { await navigator.clipboard.writeText(list.map((x) => x.email).join(", ")); toast(T("Gekopieerd"), list.length + T(" adressen")); } catch { toast(T("Kopiëren lukte niet"), ""); } }; return b; };
+      const row = el("div", "evbtns"); row.appendChild(copy(adminWait, T("Kopieer alle adressen"))); if (testers.length) row.appendChild(copy(testers, T("Kopieer testers"))); aw.appendChild(row);
+      const ul = el("ul", "waitlist");
+      adminWait.slice(0, 200).forEach((x) => ul.appendChild(el("li", null, x.email + " · " + (x.platform === "android" ? "Android" : x.platform === "ios" ? "iPhone" : T("anders")) + (x.tester ? " · " + T("tester") : "") + " · " + new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "short" }).format(new Date(x.at)))));
+      aw.appendChild(ul);
+    };
+    drawWait();
+    if (!adminWaitAsked) { adminWaitAsked = true; sb.rpc("ok_admin_waitlist").then(({ data, error }) => { if (!error && Array.isArray(data)) { adminWait = data; drawWait(); } }, () => {}); }
     $("adminCities").textContent = (adminSum.cities || []).map((x) => x.city + " " + x.n).join(" · ") + (adminMissing.length ? " — " + T("Nog zonder tips in de buurt: ") + adminMissing.map((x) => x.place + " " + x.n).join(" · ") : "");
   }
   const L = $("adminList"); L.textContent = "";

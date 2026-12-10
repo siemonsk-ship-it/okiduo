@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Archivo:wght@400;600;700;800&family=Outfit:wght@600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=122">
+<link rel="stylesheet" href="styles.css?v=123">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Okiduo", "url": "https://okiduo.com/", "applicationCategory": "LifestyleApplication", "operatingSystem": "Android, iOS, Web", "inLanguage": ["nl", "en"], "description": "De vrolijke gedeelde agenda-app voor stellen, gezinnen en vrienden. Met taakjes, verjaardagen en een datumprikker. Op iPhone en Android. Altijd gratis.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "image": "https://okiduo.com/icons/icon-512.png"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Okiduo gratis?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Okiduo is gratis en blijft dat voor gebruikers. Er zijn geen betaalde abonnementen."}}, {"@type": "Question", "name": "Werkt Okiduo op iPhone en Android?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Okiduo werkt in de browser op elke telefoon, tablet en computer. Je zet hem op je beginscherm, zodat hij werkt als een app."}}, {"@type": "Question", "name": "Kan ik mijn Google Agenda of Outlook koppelen?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Koppel je Google- of Outlook-agenda en Okiduo laat zien wanneer je al bezet bent. Okiduo leest alleen mee en verandert niets in die agenda."}}, {"@type": "Question", "name": "Moet mijn partner ook een account maken?", "acceptedAnswer": {"@type": "Answer", "text": "Voor een gedeelde agenda maakt ieder een eigen account. Je stuurt een uitnodiging en daarna zien jullie dezelfde agenda. Wie je uitnodigt voor één afspraak of een datumprikker, heeft geen account nodig."}}, {"@type": "Question", "name": "Is Okiduo ook een gezinsagenda?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Geef kinderen, huisdieren en hulpen zoals de oppas een eigen kleur en zie in één blik wie waar moet zijn."}}, {"@type": "Question", "name": "Wat gebeurt er met mijn gegevens?", "acceptedAnswer": {"@type": "Answer", "text": "Je agenda is alleen zichtbaar voor jou en voor wie jij uitnodigt. We verkopen geen gegevens. Op de privacypagina staat precies wat we bewaren."}}]}]}</script>
 </head>
 <body>
@@ -45,6 +45,19 @@
   <p class="free">Altijd gratis.</p>
   <button class="btn nope" id="landInstall" type="button" hidden>📲 Zet Okiduo op je telefoon</button>
   <button class="linkbtn" id="landLogin" type="button">Ik heb al een account</button>
+
+  <details class="lp-wait" id="landWait">
+    <summary>Liever wachten op de app in de Play Store?</summary>
+    <p class="lp-p">Laat je mailadres achter. Je krijgt een mail zodra Okiduo in de Play Store staat. Verder gebruiken we je adres nergens voor.</p>
+    <form id="waitForm" novalidate>
+      <div class="field"><label for="waitMail">Je e-mailadres</label><input id="waitMail" type="email" autocomplete="email" inputmode="email" maxlength="200"></div>
+      <label class="wchk"><input type="checkbox" id="waitTester"><span>Ik heb een Android-telefoon en wil helpen testen voordat hij in de winkel komt</span></label>
+      <p class="err" id="waitErr" hidden></p>
+      <button class="btn" type="submit" id="waitBtn">Houd me op de hoogte</button>
+      <p class="lp-p" id="waitDone" role="status" hidden></p>
+      <button class="linkbtn quiet" type="button" id="waitOut">Afmelden van deze lijst</button>
+    </form>
+  </details>
 
   <div class="lp-demo" aria-hidden="true">
     <div class="lp-week">
@@ -560,6 +573,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=122"></script>
+<script type="module" src="app.js?v=123"></script>
 </body>
 </html>
