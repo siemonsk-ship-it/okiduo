@@ -3,16 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>Okiduo · De vrolijke agenda voor jullie twee</title>
+<title>Okiduo · Gratis gedeelde agenda voor stellen en gezinnen</title>
 <link rel="canonical" href="https://okiduo.com/">
-<meta property="og:title" content="Okiduo · De vrolijke agenda voor jullie twee">
-<meta property="og:description" content="Plan samen, met kinderen en huisdieren, of voor jezelf. Met Bumpy, jullie hartje. Altijd gratis.">
+<meta property="og:title" content="Okiduo · Gratis gedeelde agenda voor stellen en gezinnen">
+<meta property="og:description" content="Plan samen met je partner, als gezin of voor jezelf. Met taakjes, verjaardagen, een datumprikker en Bumpy. Altijd gratis.">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:site_name" content="Okiduo">
 <meta property="og:url" content="https://okiduo.com/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://okiduo.com/icons/icon-512.png">
-<meta name="description" content="Okiduo: de vrolijke gedeelde agenda voor stellen, met kinderen en huisdieren. Ook voor jou alleen. The cheerful shared calendar for couples, kids and pets, or just for you.">
+<meta name="description" content="De vrolijke gedeelde agenda-app voor stellen, gezinnen en vrienden. Met taakjes, verjaardagen en een datumprikker. Op iPhone en Android. Altijd gratis.">
 <meta name="theme-color" content="#F2F4FF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14162B" media="(prefers-color-scheme: dark)">
+<script>try{if(localStorage.getItem("ok-known")||/[?&](join|inv|start)=/.test(location.href))document.documentElement.classList.add("boot-app")}catch(e){}</script>
 <script>window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e;});</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -24,20 +27,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Archivo:wght@400;600;700;800&family=Outfit:wght@600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=120">
+<link rel="stylesheet" href="styles.css?v=121">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Okiduo", "url": "https://okiduo.com/", "applicationCategory": "LifestyleApplication", "operatingSystem": "Android, iOS, Web", "inLanguage": ["nl", "en"], "description": "De vrolijke gedeelde agenda-app voor stellen, gezinnen en vrienden. Met taakjes, verjaardagen en een datumprikker. Op iPhone en Android. Altijd gratis.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "image": "https://okiduo.com/icons/icon-512.png"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Okiduo gratis?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Okiduo is gratis en blijft dat voor gebruikers. Er zijn geen betaalde abonnementen."}}, {"@type": "Question", "name": "Werkt Okiduo op iPhone en Android?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Okiduo werkt in de browser op elke telefoon, tablet en computer. Je zet hem op je beginscherm, zodat hij werkt als een app."}}, {"@type": "Question", "name": "Kan ik mijn Google Agenda of Outlook koppelen?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Koppel je Google- of Outlook-agenda en Okiduo laat zien wanneer je al bezet bent. Okiduo leest alleen mee en verandert niets in die agenda."}}, {"@type": "Question", "name": "Moet mijn partner ook een account maken?", "acceptedAnswer": {"@type": "Answer", "text": "Voor een gedeelde agenda maakt ieder een eigen account. Je stuurt een uitnodiging en daarna zien jullie dezelfde agenda. Wie je uitnodigt voor één afspraak of een datumprikker, heeft geen account nodig."}}, {"@type": "Question", "name": "Is Okiduo ook een gezinsagenda?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Geef kinderen, huisdieren en hulpen zoals de oppas een eigen kleur en zie in één blik wie waar moet zijn."}}, {"@type": "Question", "name": "Wat gebeurt er met mijn gegevens?", "acceptedAnswer": {"@type": "Answer", "text": "Je agenda is alleen zichtbaar voor jou en voor wie jij uitnodigt. We verkopen geen gegevens. Op de privacypagina staat precies wat we bewaren."}}]}]}</script>
 </head>
 <body>
 
 <!-- ============ WELKOM-PAGINA ============ -->
-<main class="login landing" id="landView" hidden>
+<main class="login landing" id="landView">
   <div class="brand" aria-label="Okiduo">
     <span class="k">Oki</span>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--samen)" d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.6 1.2 5.4 3.1C13.8 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg>
     <span class="s">duo</span>
   </div>
-  <h1>Had jij vrijdag nou iets?</h1>
-  <p class="lead">Okiduo is de agenda voor jullie twee. Je ziet wat de ander heeft en plant dingen samen, zonder er eerst over te appen.</p>
-  <button class="btn primary" id="landStart" type="button">Maak jullie agenda</button>
+  <h1>De vrolijke gedeelde agenda voor stellen, gezinnen en vrienden</h1>
+  <p class="lead">Had jij vrijdag nou iets? Met Okiduo zie je wat de ander heeft en plan je dingen samen, zonder er eerst over te appen. Voor je partner, je gezin of gewoon voor jezelf.</p>
+  <button class="btn primary" id="landStart" type="button">Maak je agenda</button>
   <p class="free">Altijd gratis.</p>
   <button class="btn nope" id="landInstall" type="button" hidden>📲 Zet Okiduo op je telefoon</button>
   <button class="linkbtn" id="landLogin" type="button">Ik heb al een account</button>
@@ -57,6 +61,14 @@
     <div class="lp-row"><span class="dot d-lpm"></span><div><b>Dierenarts</b><small>dinsdag 16:30</small></div></div>
     <div class="lp-bumpy"><div id="landPet"></div><p>Vrijdag zijn jullie allebei vrij. Sushi?</p></div>
   </div>
+
+  <h2>Voor wie is Okiduo?</h2>
+  <ul class="lp-list">
+    <li><span class="dot d-samen"></span><div><b>Stellen.</b><span>Een gedeelde agenda met je partner. Je ziet elkaars afspraken, en wat je samen plant gaat pas door na een ja.</span><a class="lp-more" href="gedeelde-agenda.html">Meer over de gedeelde agenda</a></div></li>
+    <li><span class="dot d-lpm"></span><div><b>Gezinnen.</b><span>Een gezinsagenda waarin de kinderen, de hond en de oppas een eigen kleur hebben. Ook voor co-ouders, met een deelcode.</span><a class="lp-more" href="gezinsagenda.html">Meer over de gezinsagenda</a></div></li>
+    <li><span class="dot d-p1"></span><div><b>Vrienden en familie.</b><span>Prik een datum met de groep of nodig iemand uit voor één afspraak. Zij hebben geen account nodig.</span><a class="lp-more" href="datumprikker.html">Meer over de datumprikker</a></div></li>
+    <li><span class="dot d-p2"></span><div><b>Jij alleen.</b><span>Je eigen agenda met taakjes, herinneringen en verjaardagen. Je hebt er niemand anders voor nodig.</span></div></li>
+  </ul>
 
   <h2>Wat je ermee doet</h2>
   <ul class="lp-list">
@@ -83,11 +95,20 @@
   <h2>Zo begin je</h2>
   <ol class="how">
     <li>Maak een account. Duurt een minuut.</li>
-    <li>Stuur je lief de uitnodiging.</li>
+    <li>Nodig je partner uit, of begin alleen.</li>
     <li>Plan iets.</li>
   </ol>
   <p class="lp-sign">We maakten Okiduo eerst voor onszelf. Nu is hij ook van jullie.</p>
-  <button class="btn primary" id="landStart2" type="button">Maak jullie agenda</button>
+  <h2>Veelgestelde vragen</h2>
+  <div class="lp-faq">
+    <details><summary>Is Okiduo gratis?</summary><p>Ja. Okiduo is gratis en blijft dat voor gebruikers. Er zijn geen betaalde abonnementen.</p></details>
+    <details><summary>Werkt Okiduo op iPhone en Android?</summary><p>Ja. Okiduo werkt in de browser op elke telefoon, tablet en computer. Je zet hem op je beginscherm, zodat hij werkt als een app.</p></details>
+    <details><summary>Kan ik mijn Google Agenda of Outlook koppelen?</summary><p>Ja. Koppel je Google- of Outlook-agenda en Okiduo laat zien wanneer je al bezet bent. Okiduo leest alleen mee en verandert niets in die agenda.</p></details>
+    <details><summary>Moet mijn partner ook een account maken?</summary><p>Voor een gedeelde agenda maakt ieder een eigen account. Je stuurt een uitnodiging en daarna zien jullie dezelfde agenda. Wie je uitnodigt voor één afspraak of een datumprikker, heeft geen account nodig.</p></details>
+    <details><summary>Is Okiduo ook een gezinsagenda?</summary><p>Ja. Geef kinderen, huisdieren en hulpen zoals de oppas een eigen kleur en zie in één blik wie waar moet zijn.</p></details>
+    <details><summary>Wat gebeurt er met mijn gegevens?</summary><p>Je agenda is alleen zichtbaar voor jou en voor wie jij uitnodigt. We verkopen geen gegevens. Op de privacypagina staat precies wat we bewaren.</p></details>
+  </div>
+  <button class="btn primary" id="landStart2" type="button">Maak je agenda</button>
   <button class="linkbtn quiet" id="landLang" type="button"></button>
   <a class="linkbtn quiet" href="privacy.html">Privacy</a>
 </main>
@@ -539,6 +560,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=120"></script>
+<script type="module" src="app.js?v=121"></script>
 </body>
 </html>

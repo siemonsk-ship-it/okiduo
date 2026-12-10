@@ -1,5 +1,34 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  "De vrolijke gedeelde agenda voor stellen, gezinnen en vrienden": "The cheerful shared calendar for couples, families and friends",
+  "Had jij vrijdag nou iets? Met Okiduo zie je wat de ander heeft en plan je dingen samen, zonder er eerst over te appen. Voor je partner, je gezin of gewoon voor jezelf.": "Did you have something on Friday? With Okiduo you see what the other has on and plan things together, without texting back and forth first. For your partner, your family or just for yourself.",
+  "Maak je agenda": "Create your calendar",
+  "Stellen.": "Couples.",
+  "Een gedeelde agenda met je partner. Je ziet elkaars afspraken, en wat je samen plant gaat pas door na een ja.": "A shared calendar with your partner. You see each other's plans, and what you plan together only goes ahead after a yes.",
+  "Meer over de gedeelde agenda": "More about the shared calendar",
+  "Gezinnen.": "Families.",
+  "Een gezinsagenda waarin de kinderen, de hond en de oppas een eigen kleur hebben. Ook voor co-ouders, met een deelcode.": "A family calendar where the kids, the dog and the babysitter each have their own colour. Also for co-parents, with a share code.",
+  "Meer over de gezinsagenda": "More about the family calendar",
+  "Vrienden en familie.": "Friends and family.",
+  "Prik een datum met de groep of nodig iemand uit voor één afspraak. Zij hebben geen account nodig.": "Pick a date with the group or invite someone to a single event. They don't need an account.",
+  "Meer over de datumprikker": "More about the date poll",
+  "Jij alleen.": "Just you.",
+  "Je eigen agenda met taakjes, herinneringen en verjaardagen. Je hebt er niemand anders voor nodig.": "Your own calendar with tasks, reminders and birthdays. You don't need anyone else for it.",
+  "Voor wie is Okiduo?": "Who is Okiduo for?",
+  "Nodig je partner uit, of begin alleen.": "Invite your partner, or start on your own.",
+  "Is Okiduo gratis?": "Is Okiduo free?",
+  "Ja. Okiduo is gratis en blijft dat voor gebruikers. Er zijn geen betaalde abonnementen.": "Yes. Okiduo is free and stays free for users. There are no paid plans.",
+  "Werkt Okiduo op iPhone en Android?": "Does Okiduo work on iPhone and Android?",
+  "Ja. Okiduo werkt in de browser op elke telefoon, tablet en computer. Je zet hem op je beginscherm, zodat hij werkt als een app.": "Yes. Okiduo works in the browser on any phone, tablet and computer. You add it to your home screen so it works like an app.",
+  "Kan ik mijn Google Agenda of Outlook koppelen?": "Can I link my Google Calendar or Outlook?",
+  "Ja. Koppel je Google- of Outlook-agenda en Okiduo laat zien wanneer je al bezet bent. Okiduo leest alleen mee en verandert niets in die agenda.": "Yes. Link your Google or Outlook calendar and Okiduo shows when you're already busy. Okiduo only reads along and changes nothing in that calendar.",
+  "Moet mijn partner ook een account maken?": "Does my partner need an account too?",
+  "Voor een gedeelde agenda maakt ieder een eigen account. Je stuurt een uitnodiging en daarna zien jullie dezelfde agenda. Wie je uitnodigt voor één afspraak of een datumprikker, heeft geen account nodig.": "For a shared calendar each of you creates an account. You send an invitation and after that you see the same calendar. Anyone you invite to a single event or a date poll doesn't need an account.",
+  "Is Okiduo ook een gezinsagenda?": "Is Okiduo also a family calendar?",
+  "Ja. Geef kinderen, huisdieren en hulpen zoals de oppas een eigen kleur en zie in één blik wie waar moet zijn.": "Yes. Give kids, pets and helpers like the babysitter their own colour and see at a glance who needs to be where.",
+  "Wat gebeurt er met mijn gegevens?": "What happens to my data?",
+  "Je agenda is alleen zichtbaar voor jou en voor wie jij uitnodigt. We verkopen geen gegevens. Op de privacypagina staat precies wat we bewaren.": "Your calendar is only visible to you and to the people you invite. We don't sell data. The privacy page says exactly what we keep.",
+  "Veelgestelde vragen": "Frequently asked questions",
   "Zonder seintje": "No notification",
   "Met seintje om 9 uur": "With a notification at 9:00",
   "Tot die dag zie je hem niet in de lijst. Op de dag zelf staat hij erbij tot je hem afvinkt.": "Until that day you won't see it in the list. On the day itself it shows up and stays until you tick it off.",
@@ -1668,7 +1697,9 @@ function stored() { try { const s = localStorage.getItem("ok-lang"); return s ==
 export const langExplicit = () => !!stored();
 // Nederlands voor wie in Nederland zit (tijdzone) of een Nederlandstalige telefoon heeft; anders Engels.
 function inNL() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone === "Europe/Amsterdam"; } catch { return false; } }
-export const LANG = stored() || (inNL() || /^nl/i.test(navigator.language || "") ? "nl" : "en");
+// zoekmachines krijgen de pagina zoals hij geschreven is (Nederlands), niet een vertaling op basis van hun eigen instelling
+const isBot = /bot|crawl|spider|slurp|google|bing|duckduck|yandex|baidu|lighthouse|facebookexternalhit|whatsapp/i.test(navigator.userAgent || "");
+export const LANG = stored() || (isBot || inNL() || /^nl/i.test(navigator.language || "") ? "nl" : "en");
 export const LOCALE = LANG === "nl" ? "nl-NL" : "en-GB";
 export const T = (s) => (LANG === "nl" ? s : (Object.prototype.hasOwnProperty.call(D, s) ? D[s] : s));
 export function setLang(l) { try { localStorage.setItem("ok-lang", l); } catch {} }

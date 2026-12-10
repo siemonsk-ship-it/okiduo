@@ -816,3 +816,14 @@ button,.petmini,.petbig,.fab,.tab,.cell{-webkit-touch-callout:none;-webkit-user-
 .navlist a.btn{text-decoration:none;text-align:center}
 .placesug{scroll-margin-bottom:110px}
 .placenote{padding:10px 14px;font-size:14px;color:var(--muted)}
+
+/* ---------- website: voor wie, veelgestelde vragen, links ---------- */
+html.boot-app #landView{display:none}
+.lp-more{color:var(--accent);font-weight:800;font-size:14px;text-underline-offset:3px;margin-top:2px}
+.lp-faq{display:flex;flex-direction:column;gap:8px}
+.lp-faq details{background:var(--surface);border-radius:16px;padding:12px 16px;box-shadow:var(--shadow)}
+.lp-faq summary{font-family:var(--f-display);font-weight:700;font-size:16px;color:var(--ink);cursor:pointer}
+.lp-faq p{margin:8px 0 0;color:var(--muted);font-weight:600;font-size:15px}
+.lp-links{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lp-links a{color:var(--accent);font-weight:800;text-underline-offset:3px}
+.landing a.brand{color:inherit}
