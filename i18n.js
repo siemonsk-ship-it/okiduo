@@ -1,5 +1,9 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  "mensen actief vandaag": "people active today",
+  "mensen actief, laatste 3 dagen": "people active, last 3 days",
+  "mensen actief, laatste 7 dagen": "people active, last 7 days",
+  ", geteld sinds ": ", counted since ",
   "Liever wachten op de app in de Play Store?": "Rather wait for the app in the Play Store?",
   "Laat je mailadres achter. Je krijgt een mail zodra Okiduo in de Play Store staat. Verder gebruiken we je adres nergens voor.": "Leave your email address. You'll get an email as soon as Okiduo is in the Play Store. We don't use your address for anything else.",
   "Je e-mailadres": "Your email address",
