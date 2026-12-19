@@ -827,3 +827,10 @@ html.boot-app #landView{display:none}
 .lp-links{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .lp-links a{color:var(--accent);font-weight:800;text-underline-offset:3px}
 .landing a.brand{color:inherit}
+
+/* taakje in de daglijst: rondje om af te vinken, tekst om aan te passen */
+.ev.daytask{cursor:default;align-items:center}
+.daychk{width:44px;height:44px;border-radius:50%;border:0;background:transparent;padding:0;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+.daychk::before{content:"";width:28px;height:28px;border-radius:50%;border:2.5px solid var(--samen);box-sizing:border-box;display:grid;place-items:center;font-weight:900;font-size:16px;color:#fff}
+.daychk:active::before,.daychk.on::before{background:var(--samen);content:"✓"}
+.daybody{background:transparent;border:0;padding:0;margin:0;text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}
