@@ -1,5 +1,9 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  "Eén boodschappenlijstje.": "One grocery list.",
+  "Wat jij erop zet, ziet de ander meteen. Afvinken doe je in de winkel. Of zeg het tegen Bumpy: zet melk en brood op het lijstje.": "What you add, the other sees right away. Tick things off in the shop. Or tell Bumpy: put milk and bread on the list.",
+  "Zit er een boodschappenlijstje in Okiduo?": "Does Okiduo have a grocery list?",
+  "Ja. Jullie delen één boodschappenlijstje. Wat de een toevoegt, ziet de ander meteen, en in de winkel vink je af wat je hebt. Je kunt boodschappen ook tegen Bumpy zeggen of typen.": "Yes. You share one grocery list. What one adds, the other sees right away, and in the shop you tick off what you have. You can also say or type groceries to Bumpy.",
   "co-ouders": "co-parents",
   "Co-ouderschap instellen": "Set up co-parenting",
   "Iemand wil de afspraken van jullie kind met je delen. Maak eerst je eigen gratis agenda; daarna start het delen vanzelf.": "Someone wants to share your child's events with you. First create your own free calendar; sharing then starts by itself.",
@@ -652,7 +656,7 @@ const D = {
 "Instappen bij je partner": "Move in with your partner",
 "Uitnodigingscode": "Invitation code",
 "Ja, stap in": "Yes, move in",
-"Uit elkaar, of nooit samen een agenda gehad? Dan heeft ieder een eigen Okiduo. Met een deelcode zien jullie van elkaar alleen wat er voor de kinderen of de hond gepland staat. De rest blijft van jou.": "Split up, or never shared a calendar? Then each of you has your own Okiduo. With a share code you only see each other's plans for the kids or the dog. The rest stays yours.",
+"Uit elkaar, of nooit samen een agenda gehad? Dan heeft ieder een eigen Okiduo. Je stuurt de andere ouder één link, en daarna zien jullie van elkaar alleen wat er voor de kinderen of de hond gepland staat. De rest blijft van jou.": "Split up, or never shared a calendar? Then each of you has your own Okiduo. You send the other parent one link, and after that you only see each other's plans for the kids or the dog. The rest stays yours.",
 "Had jij vrijdag nou iets?": "Wait, were you free Friday?",
 "Okiduo is de agenda voor jullie twee. Je ziet wat de ander heeft en plant dingen samen, zonder er eerst over te appen.": "Okiduo is the calendar for the two of you. You see what the other has on and plan things together, without texting back and forth first.",
 "wacht op een ja": "waiting for a yes",
