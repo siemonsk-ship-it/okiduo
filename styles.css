@@ -866,3 +866,6 @@ html.boot-app #landView{display:none}
 .lp-check li{padding-left:30px;position:relative;color:var(--ink);font-weight:700;font-size:15.5px;line-height:1.45}
 .lp-check li::before{content:"✓";position:absolute;left:4px;top:0;color:var(--samen);font-weight:900}
 .d-co{background:#2f9e8f}
+
+/* menu: groepjes van meest naar minst gebruikt */
+.menu .msep{height:2px;background:var(--line);margin:5px 10px;border-radius:2px}
