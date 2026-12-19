@@ -834,3 +834,16 @@ html.boot-app #landView{display:none}
 .daychk::before{content:"";width:28px;height:28px;border-radius:50%;border:2.5px solid var(--samen);box-sizing:border-box;display:grid;place-items:center;font-weight:900;font-size:16px;color:#fff}
 .daychk:active::before,.daychk.on::before{background:var(--samen);content:"✓"}
 .daybody{background:transparent;border:0;padding:0;margin:0;text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}
+
+/* boodschappenlijstje */
+.shopform{display:flex;gap:8px;padding:8px 0 4px;border-top:1px solid var(--line,rgba(0,0,0,.06))}
+.shopform input{flex:1;min-width:0;font:inherit;font-weight:700;padding:10px 12px;border-radius:12px;border:2px solid var(--line,rgba(0,0,0,.12));background:var(--surface-2);color:inherit}
+.shopgo{flex:none;width:46px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:24px;font-weight:800;line-height:1;cursor:pointer}
+.shopgo:disabled{opacity:.5}
+.shoprow{align-items:center}
+.shoprow .taskchk{margin-top:0;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:900}
+.shoprow .taskchk.on{background:var(--samen)} .shoprow .taskchk.on::before{content:"✓"}
+.shoprow.got .tasktitle{text-decoration:line-through;opacity:.55;font-weight:700}
+.shopdel{flex:none;font-size:14px;padding:8px 8px;opacity:.6}
+.shopbar{display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid var(--line,rgba(0,0,0,.06))}
+.shopempty{margin:4px 0}

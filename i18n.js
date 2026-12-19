@@ -1,5 +1,14 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  "Boodschappen": "Groceries",
+  "niks nodig": "nothing needed",
+  "Boodschap": "Item",
+  "Bijv. melk, brood, eieren": "E.g. milk, bread, eggs",
+  "Boodschap toevoegen": "Add an item",
+  "Nog niks op het lijstje.": "Nothing on the list yet.",
+  "Nog niks op het lijstje. Wat jij toevoegt, ziet je partner ook.": "Nothing on the list yet. Whatever you add, your partner sees too.",
+  "In het mandje": "In the basket",
+  "Wissen": "Clear",
   "mensen actief vandaag": "people active today",
   "mensen actief, laatste 3 dagen": "people active, last 3 days",
   "mensen actief, laatste 7 dagen": "people active, last 7 days",
