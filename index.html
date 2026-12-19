@@ -15,7 +15,7 @@
 <meta name="description" content="De vrolijke gedeelde agenda-app voor stellen, gezinnen en vrienden. Met taakjes, verjaardagen en een datumprikker. Op iPhone en Android. Altijd gratis.">
 <meta name="theme-color" content="#F2F4FF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14162B" media="(prefers-color-scheme: dark)">
-<script>try{if(localStorage.getItem("ok-known")||/[?&](join|inv|start)=/.test(location.href))document.documentElement.classList.add("boot-app")}catch(e){}</script>
+<script>try{if(localStorage.getItem("ok-known")||/[?&](join|inv|start|deel)=/.test(location.href))document.documentElement.classList.add("boot-app")}catch(e){}</script>
 <script>window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e;});</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Archivo:wght@400;600;700;800&family=Outfit:wght@600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=129">
+<link rel="stylesheet" href="styles.css?v=130">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Okiduo", "url": "https://okiduo.com/", "applicationCategory": "LifestyleApplication", "operatingSystem": "Android, iOS, Web", "inLanguage": ["nl", "en"], "description": "De vrolijke gedeelde agenda-app voor stellen, gezinnen en vrienden. Met taakjes, verjaardagen en een datumprikker. Op iPhone en Android. Altijd gratis.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "image": "https://okiduo.com/icons/icon-512.png"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Okiduo gratis?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Okiduo is gratis en blijft dat voor gebruikers. Er zijn geen betaalde abonnementen."}}, {"@type": "Question", "name": "Werkt Okiduo op iPhone en Android?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Okiduo werkt in de browser op elke telefoon, tablet en computer. Je zet hem op je beginscherm, zodat hij werkt als een app."}}, {"@type": "Question", "name": "Kan ik mijn Google Agenda of Outlook koppelen?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Koppel je Google- of Outlook-agenda en Okiduo laat zien wanneer je al bezet bent. Okiduo leest alleen mee en verandert niets in die agenda."}}, {"@type": "Question", "name": "Moet mijn partner ook een account maken?", "acceptedAnswer": {"@type": "Answer", "text": "Voor een gedeelde agenda maakt ieder een eigen account. Je stuurt een uitnodiging en daarna zien jullie dezelfde agenda. Wie je uitnodigt voor één afspraak of een datumprikker, heeft geen account nodig."}}, {"@type": "Question", "name": "Is Okiduo ook een gezinsagenda?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Geef kinderen, huisdieren en hulpen zoals de oppas een eigen kleur en zie in één blik wie waar moet zijn."}}, {"@type": "Question", "name": "Wat gebeurt er met mijn gegevens?", "acceptedAnswer": {"@type": "Answer", "text": "Je agenda is alleen zichtbaar voor jou en voor wie jij uitnodigt. We verkopen geen gegevens. Op de privacypagina staat precies wat we bewaren."}}]}]}</script>
 </head>
 <body>
@@ -65,7 +65,8 @@
   <h2>Voor wie is Okiduo?</h2>
   <ul class="lp-list">
     <li><span class="dot d-samen"></span><div><b>Stellen.</b><span>Een gedeelde agenda met je partner. Je ziet elkaars afspraken, en wat je samen plant gaat pas door na een ja.</span><a class="lp-more" href="gedeelde-agenda.html">Meer over de gedeelde agenda</a></div></li>
-    <li><span class="dot d-lpm"></span><div><b>Gezinnen.</b><span>Een gezinsagenda waarin de kinderen, de hond en de oppas een eigen kleur hebben. Ook voor co-ouders, met een deelcode.</span><a class="lp-more" href="gezinsagenda.html">Meer over de gezinsagenda</a></div></li>
+    <li><span class="dot d-lpm"></span><div><b>Gezinnen.</b><span>Een gezinsagenda waarin de kinderen, de hond en de oppas een eigen kleur hebben.</span><a class="lp-more" href="gezinsagenda.html">Meer over de gezinsagenda</a></div></li>
+    <li><span class="dot d-co"></span><div><b>Co-ouders.</b><span>Ieder een eigen agenda, en van elkaar zie je alleen de afspraken van jullie kind. Je stuurt één link en het delen start.</span><a class="lp-more" href="co-ouderschap-agenda.html">Meer over de agenda voor co-ouders</a></div></li>
     <li><span class="dot d-p1"></span><div><b>Vrienden en familie.</b><span>Prik een datum met de groep of nodig iemand uit voor één afspraak. Zij hebben geen account nodig.</span><a class="lp-more" href="datumprikker.html">Meer over de datumprikker</a></div></li>
     <li><span class="dot d-p2"></span><div><b>Jij alleen.</b><span>Je eigen agenda met taakjes, herinneringen en verjaardagen. Je hebt er niemand anders voor nodig.</span></div></li>
   </ul>
@@ -169,6 +170,7 @@
         <button type="button" id="mMove" hidden>Ik heb een code van mijn partner</button>
         <button type="button" id="mSolo" hidden>Ik gebruik Okiduo alleen</button>
         <button type="button" id="mShare">Okiduo delen</button>
+        <button type="button" id="mCo">Co-ouderschap instellen</button>
         <button type="button" id="mInstall" hidden>App installeren</button>
         <button type="button" id="mPush">Meldingen aanzetten</button>
         <button type="button" id="mTest">Testmelding sturen</button>
@@ -435,6 +437,12 @@
     </div>
   </div>
 </div>
+<div class="scrim" id="coScrim" hidden>
+  <div class="sheet" role="dialog" aria-labelledby="coH">
+    <h2 id="coH">Co-ouderschap instellen</h2>
+    <div id="coBox"></div>
+  </div>
+</div>
 <div class="scrim" id="delScrim" hidden>
   <div class="sheet" role="dialog" aria-labelledby="delH">
     <h2 id="delH">Account verwijderen?</h2>
@@ -561,6 +569,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=129"></script>
+<script type="module" src="app.js?v=130"></script>
 </body>
 </html>
