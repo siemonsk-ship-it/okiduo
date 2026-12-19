@@ -1,5 +1,10 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  "Op het boodschappenlijstje zetten?": "Put it on the grocery list?",
+  " dingen op het boodschappenlijstje zetten?": " things onto the grocery list?",
+  "Ja, zet erop": "Yes, add them",
+  "Staat erop!": "It's on the list!",
+  "Op het lijstje ": "On the list ",
   "Boodschappen": "Groceries",
   "niks nodig": "nothing needed",
   "Boodschap": "Item",
@@ -162,7 +167,7 @@ const D = {
   "Maand, week of lijst.": "Month, week or list.",
   "Kijk naar je agenda zoals jij het prettig vindt.": "Look at your calendar the way you like it.",
   "Bumpy is jullie hartje. Hij groeit als jullie dingen samen doen, botst af en toe tegen het plusje en wijst een vrije avond aan als het te lang stil is.": "Bumpy is your little heart. He grows when you do things together, bumps into the plus button now and then and points out a free evening when it's been quiet for too long.",
-  "Tik twee keer op hem en zeg of typ wat je wilt: een afspraak, een taakje, een verjaardag, of iets verzetten. Bumpy zet het voor je klaar en er verandert pas iets na jouw ja. Dat praten loopt via een AI; gebruik je het niet, dan gaat er niets naartoe.": "Tap him twice and say or type what you want: an event, a task, a birthday, or moving something. Bumpy sets it up for you and nothing changes until you say yes. This chat runs on an AI; if you don't use it, nothing is sent there.",
+  "Tik twee keer op hem en zeg of typ wat je wilt: een afspraak, een taakje, een verjaardag, iets voor het boodschappenlijstje, of iets verzetten. Bumpy zet het voor je klaar en er verandert pas iets na jouw ja. Dat praten loopt via een AI; gebruik je het niet, dan gaat er niets naartoe.": "Tap him twice and say or type what you want: an event, a task, a birthday, something for the grocery list, or moving something. Bumpy sets it up for you and nothing changes until you say yes. This chat runs on an AI; if you don't use it, nothing is sent there.",
   "Ik ben Bumpy, jullie hartje. Ik laat je in een minuutje zien wat hier allemaal kan.": "I'm Bumpy, your little heart. Let me show you in a minute what you can do here.",
   "Kies voor wie het is. Iets voor samen of voor de ander komt pas in de agenda als de ander ja zegt. Je eigen afspraken staan er meteen in. Een plek en een herinnering kun je erbij zetten.": "Choose who it's for. Something for both of you or for the other only goes in once they say yes. Your own events are added right away. You can add a place and a reminder.",
   "Jullie hebben elk een kleur, en samen heeft er ook een. Kinderen, huisdieren en hulpen zoals de oppas krijgen een eigen stipje. Dat regel je bij Wij, onder Instellingen.": "You each have a colour, and together has one too. Kids, pets and helpers like the babysitter get their own dot. You set that up under Us, in Settings.",
