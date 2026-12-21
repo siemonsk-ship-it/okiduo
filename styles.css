@@ -869,3 +869,14 @@ html.boot-app #landView{display:none}
 
 /* menu: groepjes van meest naar minst gebruikt */
 .menu .msep{height:2px;background:var(--line);margin:5px 10px;border-radius:2px}
+
+/* cadeaulijstje per verjaardag */
+.ev.w-sd.bdrow{cursor:default;align-items:center;grid-template-columns:44px 1fr auto}
+.giftbtn{border:0;background:var(--bg);border-radius:12px;min-width:46px;height:44px;padding:0 10px;font:inherit;font-weight:800;font-size:16px;color:var(--ink);cursor:pointer;white-space:nowrap;opacity:.55}
+.giftbtn.has{opacity:1;background:var(--surface-2)}
+#giftBox{display:grid;gap:4px}
+.giftform{border-top:0;padding-top:0}
+.giftsecret{font-size:14px;margin:4px 0 6px}
+.giftrow .taskbody{display:grid;gap:2px}
+.giftrow.got .tasktitle{text-decoration:none;opacity:1;font-weight:800}
+.giftrow.got .taskmeta{color:var(--samen)}
