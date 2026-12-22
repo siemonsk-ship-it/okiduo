@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T as TT, setLang, langExplicit, translateDom } from "./i18n.js?v=134";
+import { LANG, LOCALE, T as TT, setLang, langExplicit, translateDom } from "./i18n.js?v=135";
 let SOLO = false; // alleen verder: geen partner, dus ook geen goedkeuring
 // teksten die over 'jullie' gaan krijgen in de solo-stand een eigen versie
 const SOLO_NL = {"Jullie ei is uitgekomen! 🎉": "Je ei is uitgekomen! 🎉", "Ik mis jullie.": "Ik mis je.", "Ik lees een boek over jullie. Spannend.": "Ik lees een boek over jou. Spannend.", "Ik zie een date aankomen! Ik zwaai alvast.": "Ik zie iets leuks aankomen! Ik zwaai alvast.", "Ik zoek jullie volgende date. Nog niks te zien.": "Ik zoek je volgende uitje. Nog niks te zien.", ". Jullie ook?": ". Jij ook?", "Misschien iets voor jullie: ": "Misschien iets voor jou: ", "Ik rende op jullie af. De muur was eerder.": "Ik rende op je af. De muur was eerder.", "Ik viel bijna. Voor jullie.": "Ik viel bijna. Voor jou.", "Zo zie ik jullie veel beter.": "Zo zie ik je veel beter.", "Zal ik iets leuks voor jullie uitzoeken?": "Zal ik iets leuks voor je uitzoeken?", "Ik heb geteld: jullie hebben ": "Ik heb geteld: je hebt ", " dingen samen gepland. Ik nul. Oneerlijk.": " leuke dingen gepland. Ik nul. Oneerlijk.", "Ik bots overal tegenaan. Vooral tegen jullie. Uit liefde.": "Ik bots overal tegenaan. Vooral tegen jou. Uit liefde.", "Er staat niks samen gepland. Ik val bijna flauw.": "Er staat niks leuks gepland. Ik val bijna flauw.", "Ik heb honger… stuur eens een hartje?": "Ik heb honger… plan eens iets leuks?", "Wanneer gaan jullie weer iets leuks doen?": "Wanneer ga je weer iets leuks doen?", "Ik denk aan jullie. De hele dag eigenlijk.": "Ik denk aan je. De hele dag eigenlijk.", "Kies de kleur van jouw stipjes en van wat jullie samen doen. Elke kleur kan maar één keer.": "Kies de kleur van je stipjes. Elke kleur kan maar één keer.", "Geef kinderen of huisdieren een eigen stipje. Ze krijgen geen account: jullie plannen voor ze in.": "Geef kinderen of huisdieren een eigen stipje. Ze krijgen geen account: jij plant voor ze in.", "Met een persoonlijke link (iCal) zie je jullie Okiduo-afspraken in Google Agenda, Apple Agenda of Outlook. Alleen lezen. De andere app haalt de link zelf op en dat kan uren duren: Google Agenda doet er soms een dag over. Vernieuwen daar helpt niet.": "Met een persoonlijke link (iCal) zie je je Okiduo-afspraken in Google Agenda, Apple Agenda of Outlook. Alleen lezen. De andere app haalt de link zelf op en dat kan uren duren: Google Agenda doet er soms een dag over. Vernieuwen daar helpt niet.", "Deel deze link met niemand: wie hem heeft, kan jullie afspraken lezen. Uitgelekt? Maak een nieuwe link.": "Deel deze link met niemand: wie hem heeft, kan je afspraken lezen. Uitgelekt? Maak een nieuwe link.", "Kies wat je wilt aanpassen. Zodra jullie met z'n tweeën zijn, doen jullie dit om de beurt.": "Kies wat je wilt aanpassen.", "Wij plannen onze dates met Okiduo. Gratis en erg leuk voor stellen: ": "Ik plan mijn leuke dingen met Okiduo. Gratis en erg handig: ", "Nog geen speciale dagen. Begin met de dag dat jullie samen zijn, of jullie verjaardagen.": "Nog geen speciale dagen. Begin met een verjaardag of een dag die je niet wilt vergeten.", "Nog geen eigen ideeën. Wat zouden jullie graag eens samen doen?": "Nog geen eigen ideeën. Wat zou je graag eens doen?", "Het potje is nog leeg. Wat zouden jullie graag eens samen doen?": "Het potje is nog leeg. Wat zou je graag eens doen?", "Wat dachten jullie van…": "Wat dacht je van…", "Kies jullie plaats…": "Kies je plaats…", "Kies jullie plaats, dan komen er ook date-tips uit de buurt in het potje.": "Kies je plaats, dan komen er ook tips uit de buurt in het potje.", "Hiervoor moet je reserveren. Doe dat eerst, zodat jullie niet voor niets gaan.": "Hiervoor moet je reserveren. Doe dat eerst, zodat je niet voor niets gaat.", "🎯 Tips die bij jullie passen": "🎯 Tips die bij je passen", "Jullie plaats": "Je plaats", "Wat vinden jullie leuk? Dan passen de tips beter bij jullie.": "Wat vind je leuk? Dan passen de tips beter bij je.", "Wij": "Voor mij", "Jullie twee kleuren": "Twee kleuren", "Date-ideeën en vrije dagen aanwijzen": "Ideeën en vrije dagen aanwijzen", "Samen koken": "Lekker koken", "Samen in bad": "Lang in bad", "Markt en samen koken": "Markt en lekker koken", "Samen sinds, trouwdag, eerste date…": "Jubileum, trouwdag, eerste werkdag…", "Nieuw idee, bijv. samen sushi maken": "Nieuw idee, bijv. sushi maken"};
@@ -7,7 +7,7 @@ const SOLO_NL = {"Jullie ei is uitgekomen! 🎉": "Je ei is uitgekomen! 🎉", "
 var LOOK_NOW = "neutraal";
 const LOOK_ALT = {"mannelijk": {"Aww. Zeg het vanavond eens hardop. Ik luister mee.": "Goed antwoord. Zeg het vanavond eens hardop. Scoort altijd.", "Doei! Mwah!": "Later! Boks.", "Slijmbal. Maar wel een lieve.": "Charmeur. Respect.", "Kom hier. Dikke knuffel van een klein hartje.": "Kop op. Ik sta naast je, ook al ben ik klein.", "Je bent iemands lievelingsmens. Ik weet toevallig wie.": "Je bent iemands favoriet. Ik verklap niet wie.", "Ik heb honger… stuur eens een hartje?": "Ik heb honger… stuur eens een boks?", "Even pauze. Lief zijn is hard werken.": "Even pauze. Topper zijn is zwaar werk.", "Ik geef de liefde water. Moet af en toe.": "Ik check de banden van de liefde. Staat goed op spanning.", "Ik brei een sjaal. Voor een hartje. Lastige maat.": "Ik sleutel aan de agenda. Er zat een dinsdag los.", "Ik vis naar complimentjes.": "Ik vis. Gewoon vissen. Geen complimentjes.", "Zeeotters houden elkaars pootje vast als ze slapen. Lief hè.": "Een hart pompt zo'n 7.000 liter bloed per dag. Ik doe er een beetje van.", "Soms droom ik dat ik een aardbei ben.": "Soms droom ik dat ik een bal ben. Dan stuiter ik.", "Je mag er best om lachen. Aardbeien zijn sterk.": "Lach maar. Ballen komen altijd terug.", "Mijn lievelingsdag is die met een stipje.": "Mijn favoriete dag is die met een plan.", "Psst. Je ziet er goed uit vandaag.": "Psst. Lekker bezig vandaag.", "Je ziet er goed uit vanaf hier beneden.": "Vanaf hier beneden zie je er sterk uit.", "Zal ik een hartje sturen naar ": "Zal ik een boks sturen naar ", " eens een hartje. Kost niks. Ik krijg er ook een hapje van.": " eens een boks. Kost niks. Ik krijg er ook een hapje van.", " een hartje willen sturen? Daar wordt iemand blij van.": " een boks willen sturen? Daar knapt iemand van op.", " wacht al de hele dag op een hartje. Ik zeg het maar. Tikken.": " wacht al de hele dag op een boks. Ik zeg het maar. Tikken.", " heeft honger. Stuur een hartje of plan iets leuks.": " heeft honger. Stuur een boks of plan iets leuks.", " slaapt. Eén hartje maakt hem wakker.": " slaapt. Eén boks maakt hem wakker.", "Ik wacht op post. Hartjes tellen ook.": "Ik wacht op post. Boksen tellen ook.", "Ik spaar hartjes. Stuur er gerust een.": "Ik spaar boksen. Stuur er gerust een.", "Ik zie een date aankomen! Ik zwaai alvast.": "Ik zie een date aankomen. Strak plan.", "Het ei komt bijna uit. Blijf lief voor elkaar, dan gaat het sneller.": "Het ei komt bijna uit. Blijf goed voor elkaar, dan gaat het sneller."}, "neutraal": {"Doei! Mwah!": "Doei! Tot zo.", "Slijmbal. Maar wel een lieve.": "Goed antwoord. Daar kan niemand iets tegenin brengen.", "Kom hier. Dikke knuffel van een klein hartje.": "Dat mag er zijn. Ik blijf even bij je.", "Aww. Zeg het vanavond eens hardop. Ik luister mee.": "Mooi. Zeg het vanavond eens hardop.", "Ik heb honger… stuur eens een hartje?": "Ik heb honger… stuur eens een seintje?", "Zal ik een hartje sturen naar ": "Zal ik een seintje sturen naar ", " eens een hartje. Kost niks. Ik krijg er ook een hapje van.": " eens een seintje. Kost niks. Ik krijg er ook een hapje van.", " een hartje willen sturen? Daar wordt iemand blij van.": " een seintje willen sturen? Daar wordt iemand blij van.", " wacht al de hele dag op een hartje. Ik zeg het maar. Tikken.": " wacht al de hele dag op een seintje. Ik zeg het maar. Tikken.", " heeft honger. Stuur een hartje of plan iets leuks.": " heeft honger. Stuur een seintje of plan iets leuks.", " slaapt. Eén hartje maakt hem wakker.": " slaapt. Eén seintje maakt hem wakker.", "Ik wacht op post. Hartjes tellen ook.": "Ik wacht op post. Seintjes tellen ook.", "Ik spaar hartjes. Stuur er gerust een.": "Ik spaar seintjes. Stuur er gerust een.", "Je bent iemands lievelingsmens. Ik weet toevallig wie.": "Je bent voor iemand heel belangrijk. Ik weet toevallig wie."}};
 const T = (s) => { let x = SOLO && SOLO_NL[s] ? SOLO_NL[s] : s; const a = LOOK_ALT[LOOK_NOW]; if (a && a[x]) x = a[x]; return TT(x); };
-import { petSvg } from "./pet.js?v=134";
+import { petSvg } from "./pet.js?v=135";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -1876,7 +1876,7 @@ async function loadEvents() {
   if (error) { showNote(T("De agenda kon niet geladen worden. Trek omlaag of open de app opnieuw.")); return; }
   if ($("note").textContent.startsWith(T("De agenda"))) showNote("");
   events = data || []; loaded = true;
-  render(); processNotices(); loadShared(); loadInvites(); loadTasks(); loadShop(); loadPolls();
+  render(); processNotices(); loadShared(); loadInvites(); loadTasks(); loadShop(); loadMeals(); loadPolls();
 }
 
 /* ---------- boodschappen: één gedeeld lijstje per agenda. Afvinken in de winkel, de ander ziet het meteen. ---------- */
@@ -1959,6 +1959,138 @@ function renderShop(focus) {
   }
   if (focus) setTimeout(() => { const n = $("shopNew"); if (n) n.focus(); }, 30);
 }
+/* ---------- weekmenu: de week als een whiteboard. Per dag één regel, vaste dagen vullen zichzelf, ingrediënten gaan zo naar het boodschappenlijstje ---------- */
+let MEALS = {}, MEAL_FIXED = {}, DISHES = [], mealWeek = 0, mealEdit = null, mealTimer = null;
+let mealShut = (() => { try { return localStorage.getItem("ok-meal-shut") !== "0"; } catch { return true; } })();
+const mealDow = (day) => parse(day).getDay() || 7; // maandag = 1 … zondag = 7
+const mealMonday = (off) => addDays(ymd(new Date()), 1 - mealDow(ymd(new Date())) + 7 * off);
+const mealKey = (t) => String(t || "").trim().toLowerCase().replace(/\s+/g, " ").slice(0, 80);
+function mealFor(day) {
+  if (MEALS[day]) return { title: MEALS[day], fixed: false };
+  const f = MEAL_FIXED[mealDow(day)];
+  return f ? { title: f, fixed: true } : null;
+}
+async function loadMeals() {
+  if (!me) return;
+  const [m, f, d] = await Promise.all([
+    sb.from("meals").select("day,title").gte("day", addDays(ymd(new Date()), -35)),
+    sb.from("meal_fixed").select("dow,title"),
+    sb.from("meal_dishes").select("key,title,items,uses").order("uses", { ascending: false }).limit(300),
+  ]);
+  if (m.error || f.error) return;
+  MEALS = {}; (m.data || []).forEach((x) => { MEALS[x.day] = x.title; });
+  MEAL_FIXED = {}; (f.data || []).forEach((x) => { MEAL_FIXED[x.dow] = x.title; });
+  if (!d.error) DISHES = d.data || [];
+  renderMeals(); renderCal();
+}
+function renderMeals() {
+  const box = $("mealBox"); if (!box) return;
+  box.textContent = "";
+  if (!me) { box.hidden = true; return; }
+  box.hidden = false;
+  const today = ymd(new Date()), now = mealFor(today);
+  const head = el("div", "taskhead");
+  const fold = el("button", "taskfold"); fold.type = "button"; fold.setAttribute("aria-expanded", mealShut ? "false" : "true");
+  fold.appendChild(el("h4", null, "🍽️ " + T("Weekmenu")));
+  fold.appendChild(el("span", "muted mealnow", now ? T("vandaag: ") + now.title : T("vandaag nog niks")));
+  fold.appendChild(el("span", "taskarrow", mealShut ? "▾" : "▴"));
+  fold.setAttribute("aria-label", T("Weekmenu") + ": " + (mealShut ? T("uitklappen") : T("inklappen")));
+  fold.onclick = () => { mealShut = !mealShut; mealWeek = 0; try { localStorage.setItem("ok-meal-shut", mealShut ? "1" : "0"); } catch {} renderMeals(); };
+  head.appendChild(fold); box.appendChild(head);
+  box.classList.toggle("shut", mealShut);
+  if (mealShut) return;
+  const mon = mealMonday(mealWeek);
+  const nav = el("div", "mealnav");
+  const prev = el("button", "mini", "‹ " + T("Vorige")); prev.type = "button"; prev.disabled = mealWeek <= -4; prev.onclick = () => { mealWeek--; renderMeals(); };
+  const next = el("button", "mini", T("Volgende") + " ›"); next.type = "button"; next.disabled = mealWeek >= 8; next.onclick = () => { mealWeek++; renderMeals(); };
+  nav.appendChild(prev);
+  nav.appendChild(el("span", "mealweek", mealWeek === 0 ? T("Deze week") : mealWeek === 1 ? T("Volgende week") : mealWeek === -1 ? T("Vorige week") : T("Week van ") + fDM.format(parse(mon))));
+  nav.appendChild(next); box.appendChild(nav);
+  for (let i = 0; i < 7; i++) {
+    const day = addDays(mon, i), m = mealFor(day);
+    const r = el("button", "mealrow" + (day === today ? " today" : "") + (day < today ? " past" : "") + (m ? "" : " none")); r.type = "button";
+    const d = el("span", "mealday"); d.appendChild(el("b", null, fWeekday.format(parse(day)).slice(0, 2))); d.appendChild(el("i", null, String(parse(day).getDate()))); r.appendChild(d);
+    const t = el("span", "mealtitle", m ? m.title : T("Kies iets")); r.appendChild(t);
+    if (m && m.fixed) r.appendChild(el("span", "mealfix", T("vast")));
+    r.setAttribute("aria-label", fDay.format(parse(day)) + ": " + (m ? m.title : T("nog niks gekozen")));
+    r.onclick = () => openMeal(day);
+    box.appendChild(r);
+  }
+}
+function openMeal(day) {
+  const m = mealFor(day), dish = m ? DISHES.find((x) => x.key === mealKey(m.title)) : null;
+  mealEdit = { day, had: m, title: m ? m.title : "", items: dish ? (dish.items || []).join(", ") : "", weekly: !!(m && m.fixed), err: "" };
+  renderMealSheet(); $("mealScrim").hidden = false;
+  if (!m) setTimeout(() => { try { $("mealTitle").focus(); } catch {} }, 60);
+}
+function closeMeal() { mealEdit = null; $("mealScrim").hidden = true; }
+const mealItems = (txt) => String(txt || "").split(/[,\n;]/).map((x) => x.trim().slice(0, 80)).filter(Boolean).slice(0, 40);
+function renderMealSheet() {
+  const B = $("mealSheet"), c = mealEdit; if (!B || !c) return; B.textContent = "";
+  const wd = fWeekday.format(parse(c.day));
+  { const h = fDay.format(parse(c.day)); $("mealH").textContent = "🍽️ " + h.charAt(0).toUpperCase() + h.slice(1); }
+  const ti = el("input", "faminput"); ti.id = "mealTitle"; ti.maxLength = 80; ti.value = c.title; ti.placeholder = T("Wat eten we? Bijv. pasta pesto"); ti.autocomplete = "off"; ti.setAttribute("aria-label", T("Gerecht"));
+  const it = el("textarea", "faminput mealitems"); it.id = "mealItems"; it.rows = 2; it.maxLength = 600; it.value = c.items; it.placeholder = T("Bijv. pasta, pesto, tomaatjes");
+  const pick = (dsh) => { c.title = dsh.title; c.items = (dsh.items || []).join(", "); renderMealSheet(); };
+  ti.oninput = () => { c.title = ti.value; const dsh = DISHES.find((x) => x.key === mealKey(ti.value)); if (dsh && !it.value.trim()) { it.value = (dsh.items || []).join(", "); c.items = it.value; } };
+  it.oninput = () => { c.items = it.value; };
+  B.appendChild(ti);
+  const favs = DISHES.filter((x) => x.key !== mealKey(c.title)).slice(0, 8);
+  if (favs.length) {
+    B.appendChild(el("div", "lablbl", T("Eerder gegeten")));
+    const row = el("div", "labchips cochips");
+    favs.forEach((x) => { const b = el("button", "prefchip", x.title); b.type = "button"; b.onclick = () => pick(x); row.appendChild(b); });
+    B.appendChild(row);
+  }
+  B.appendChild(el("div", "lablbl", T("Wat heb je ervoor nodig? (mag leeg blijven)")));
+  B.appendChild(it);
+  const shop = el("button", "btn small mealshop", "🛒 " + T("Zet op het boodschappenlijstje")); shop.type = "button";
+  shop.onclick = async () => {
+    const items = mealItems(it.value); if (!items.length) { c.err = T("Vul eerst in wat je nodig hebt, met komma's ertussen."); return renderMealSheet(); }
+    shop.disabled = true; const ok = await shopAdd(items); shop.disabled = false;
+    if (ok) { renderShop(); toast(T("Op het lijstje ") + "✓", items.join(", ")); }
+  };
+  B.appendChild(shop);
+  const lab = el("label", "check mealweekly"); const cb = el("input"); cb.type = "checkbox"; cb.checked = c.weekly; cb.onchange = () => { c.weekly = cb.checked; };
+  lab.appendChild(cb); lab.appendChild(document.createTextNode(" " + T("Elke ") + wd + T(" hetzelfde"))); B.appendChild(lab);
+  if (c.err) B.appendChild(el("p", "err", c.err));
+  const fail = () => { c.err = T("Opslaan lukte niet. Controleer je internet."); renderMealSheet(); };
+  const save = el("button", "btn primary", T("Opslaan")); save.type = "button";
+  save.onclick = async () => {
+    const title = ti.value.trim().slice(0, 80), items = mealItems(it.value), dow = mealDow(c.day);
+    if (!title) { c.err = T("Vul in wat je eet."); return renderMealSheet(); }
+    save.disabled = true;
+    if (c.weekly) {
+      const a = await sb.from("meal_fixed").upsert({ dow, title }, { onConflict: "couple_id,dow" }); if (a.error) return fail();
+      if (MEALS[c.day]) { const d = await sb.from("meals").delete().eq("day", c.day); if (d.error) return fail(); delete MEALS[c.day]; }
+      MEAL_FIXED[dow] = title;
+    } else {
+      const a = await sb.from("meals").upsert({ day: c.day, title, updated_at: new Date().toISOString() }, { onConflict: "couple_id,day" }); if (a.error) return fail();
+      MEALS[c.day] = title;
+      if (c.had && c.had.fixed) { const d = await sb.from("meal_fixed").delete().eq("dow", dow); if (!d.error) delete MEAL_FIXED[dow]; }
+    }
+    // het gerecht onthouden, met wat je ervoor nodig hebt
+    const key = mealKey(title), old = DISHES.find((x) => x.key === key), again = !c.had || mealKey(c.had.title) !== key;
+    const row = { key, title, items: items.length ? items : old ? old.items || [] : [], uses: (old ? old.uses : 0) + (again ? 1 : 0) || 1, updated_at: new Date().toISOString() };
+    const r = await sb.from("meal_dishes").upsert(row, { onConflict: "couple_id,key" });
+    if (!r.error) { if (old) Object.assign(old, row); else DISHES.push(row); DISHES.sort((x, y) => y.uses - x.uses); }
+    closeMeal(); renderMeals(); renderCal();
+  };
+  const foot = el("div", "sheetfoot"); foot.appendChild(save);
+  const no = el("button", "btn nope", T("Annuleren")); no.type = "button"; no.onclick = closeMeal; foot.appendChild(no); B.appendChild(foot);
+  if (c.had) {
+    const del = el("button", "linkbtn", c.had.fixed ? T("Niet meer elke ") + wd : T("Deze dag leegmaken")); del.type = "button";
+    del.onclick = async () => {
+      del.disabled = true;
+      const q = c.had.fixed ? await sb.from("meal_fixed").delete().eq("dow", mealDow(c.day)) : await sb.from("meals").delete().eq("day", c.day);
+      if (q.error) return fail();
+      if (c.had.fixed) delete MEAL_FIXED[mealDow(c.day)]; else delete MEALS[c.day];
+      closeMeal(); renderMeals(); renderCal();
+    };
+    B.appendChild(del);
+  }
+}
+
 /* ---------- taakjes: iets wat een keer moet, zonder vaste dag. Blijft staan tot je hem afvinkt. ---------- */
 let TASKS = [], taskForm = null, taskAll = false, taskLater = false;
 let taskShut = (() => { try { return localStorage.getItem("ok-tasks-shut") === "1"; } catch { return false; } })();
@@ -2359,6 +2491,8 @@ function subscribe() {
     })
     .on("postgres_changes", { event: "*", schema: "public", table: "tasks" }, () => { clearTimeout(taskTimer); taskTimer = setTimeout(loadTasks, 300); })
     .on("postgres_changes", { event: "*", schema: "public", table: "groceries" }, () => { clearTimeout(shopTimer); shopTimer = setTimeout(loadShop, 300); })
+    .on("postgres_changes", { event: "*", schema: "public", table: "meals" }, () => { clearTimeout(mealTimer); mealTimer = setTimeout(loadMeals, 300); })
+    .on("postgres_changes", { event: "*", schema: "public", table: "meal_fixed" }, () => { clearTimeout(mealTimer); mealTimer = setTimeout(loadMeals, 300); })
     .on("postgres_changes", { event: "*", schema: "public", table: "gifts" }, () => { clearTimeout(giftTimer); giftTimer = setTimeout(async () => { const { data, error } = await sb.from("gifts").select("*").order("created_at"); if (!error) { GIFTS = data || []; renderWij(); if (giftFor) renderGifts(); } }, 300); })
     .on("postgres_changes", { event: "*", schema: "public", table: "days" }, () => { clearTimeout(wijTimer); wijTimer = setTimeout(loadWij, 250); })
     .on("postgres_changes", { event: "*", schema: "public", table: "ideas" }, () => { clearTimeout(wijTimer); wijTimer = setTimeout(loadWij, 250); })
@@ -2634,6 +2768,14 @@ function renderDay(list) {
     b.appendChild(el("div", "meta", T("Onze dag · elk jaar sinds ") + x.date.slice(0, 4))); c.appendChild(b);
     L.appendChild(c);
   });
+  const meal = mealFor(sel);
+  if (meal) {
+    const c = el("button", "ev w-sd mealcard"); c.type = "button"; c.onclick = () => openMeal(sel);
+    c.appendChild(el("div", "emo", "🍽️"));
+    const b = el("div", "body"); b.appendChild(el("div", "t", meal.title));
+    b.appendChild(el("div", "meta", T("Avondeten") + (meal.fixed ? " · " + T("elke week") : ""))); c.appendChild(b);
+    L.appendChild(c);
+  }
   const dayTasks = TASKS.filter((t) => !t.done_at && t.due === sel);
   dayTasks.forEach((t) => {
     // het rondje vinkt af; tik op de tekst om het taakje aan te passen
@@ -2647,7 +2789,7 @@ function renderDay(list) {
     b.appendChild(el("div", "meta", t.on_day ? "🔔 " + T("Herinnering · taakje") : T("Taakje"))); c.appendChild(b);
     L.appendChild(c);
   });
-  if (!list.length) { if (!specialOn(sel).length && !milestonesOn(sel).length && !dayTasks.length) L.appendChild(el("div", "empty", T("Nog niks gepland. Tik op + om iets toe te voegen."))); return; }
+  if (!list.length) { if (!specialOn(sel).length && !milestonesOn(sel).length && !dayTasks.length && !meal) L.appendChild(el("div", "empty", T("Nog niks gepland. Tik op + om iets toe te voegen."))); return; }
   list.forEach((e) => {
     const c = card(e); const body = c.querySelector(".body");
     if (e.ext) {
@@ -3628,6 +3770,7 @@ $("addDayBtn").onclick = () => openDay(null);
 $("addBdayBtn").onclick = () => openDay(null, "verjaardag");
 $("sdCancel").onclick = () => { $("sdScrim").hidden = true; };
 $("giftClose").onclick = closeGifts;
+$("mealScrim").onclick = (e) => { if (e.target === $("mealScrim")) closeMeal(); };
 $("giftScrim").onclick = (e) => { if (e.target === $("giftScrim")) closeGifts(); };
 $("sdScrim").onclick = (e) => { if (e.target === $("sdScrim")) $("sdScrim").hidden = true; };
 $("sdDel").onclick = async () => {

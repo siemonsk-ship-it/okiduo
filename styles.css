@@ -885,3 +885,24 @@ html.boot-app #landView{display:none}
 .giftrow .taskbody{display:grid;gap:2px}
 .giftrow.got .tasktitle{text-decoration:none;opacity:1;font-weight:800}
 .giftrow.got .taskmeta{color:var(--samen)}
+
+/* weekmenu: de week als een whiteboard */
+.mealnow{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mealnav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0 8px;border-top:1px solid var(--line)}
+.mealweek{font-weight:800;font-size:14px}
+.mealnav .mini:disabled{opacity:.3}
+.mealrow{display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 10px 6px 6px;margin:0 0 6px;border:2px solid transparent;border-radius:14px;background:var(--bg);font:inherit;color:var(--ink);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mealrow:last-child{margin-bottom:0}
+.mealrow.today{border-color:var(--samen);background:var(--surface)}
+.mealrow.past{opacity:.55}
+.mealday{display:grid;justify-items:center;line-height:1.1}
+.mealday b{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.mealday i{font-style:normal;font-family:var(--f-display);font-weight:800;font-size:18px}
+.mealtitle{font-weight:800;font-size:15.5px;overflow-wrap:anywhere;min-width:0}
+.mealrow.none .mealtitle{font-weight:700;color:var(--muted)}
+.mealfix{font-size:11.5px;font-weight:800;color:var(--muted);background:var(--surface-2);border-radius:999px;padding:3px 8px}
+#mealSheet{display:grid;gap:10px}
+.mealitems{resize:none;font:inherit;font-weight:700}
+.mealshop{justify-self:start}
+.mealweekly{font-size:15px}
+#mealSheet .linkbtn{justify-self:center}
