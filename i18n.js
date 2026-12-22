@@ -1,5 +1,9 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  "Cadeau-ideeën": "Gift ideas",
+  "Cadeaulijstje": "Gift list",
+  " te kopen": " to buy",
+  "alles gekocht": "all bought",
   "Cadeaulijstje van ": "Gift list for ",
   "Cadeaus voor ": "Gifts for ",
   "Bijv. boek, bon, oorbellen": "E.g. book, voucher, earrings",

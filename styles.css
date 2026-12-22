@@ -871,9 +871,14 @@ html.boot-app #landView{display:none}
 .menu .msep{height:2px;background:var(--line);margin:5px 10px;border-radius:2px}
 
 /* cadeaulijstje per verjaardag */
-.ev.w-sd.bdrow{cursor:default;align-items:center;grid-template-columns:44px 1fr auto}
-.giftbtn{border:0;background:var(--bg);border-radius:12px;min-width:46px;height:44px;padding:0 10px;font:inherit;font-weight:800;font-size:16px;color:var(--ink);cursor:pointer;white-space:nowrap;opacity:.55}
-.giftbtn.has{opacity:1;background:var(--surface-2)}
+.ev.w-sd.bdrow{cursor:default;align-items:center;row-gap:10px}
+/* de cadeauknop: een duidelijke knop onder de naam, met tekst en een pijltje */
+.giftbtn{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:40px;padding:7px 12px 7px 10px;border-radius:999px;border:2px solid var(--line);background:var(--surface);box-shadow:0 2px 0 var(--line);font:inherit;font-weight:800;font-size:14px;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.giftbtn:active{transform:translateY(2px);box-shadow:none}
+.giftbtn .giftico{font-size:17px;line-height:1}
+.giftbtn .gifttxt{min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.giftbtn .giftgo{font-size:20px;line-height:1;color:var(--muted);margin-top:-2px}
+.giftbtn.has{border-color:var(--samen)}
 #giftBox{display:grid;gap:4px}
 .giftform{border-top:0;padding-top:0}
 .giftsecret{font-size:14px;margin:4px 0 6px}
