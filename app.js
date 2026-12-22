@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { LANG, LOCALE, T as TT, setLang, langExplicit, translateDom } from "./i18n.js?v=135";
+import { LANG, LOCALE, T as TT, setLang, langExplicit, translateDom } from "./i18n.js?v=136";
 let SOLO = false; // alleen verder: geen partner, dus ook geen goedkeuring
 // teksten die over 'jullie' gaan krijgen in de solo-stand een eigen versie
 const SOLO_NL = {"Jullie ei is uitgekomen! 🎉": "Je ei is uitgekomen! 🎉", "Ik mis jullie.": "Ik mis je.", "Ik lees een boek over jullie. Spannend.": "Ik lees een boek over jou. Spannend.", "Ik zie een date aankomen! Ik zwaai alvast.": "Ik zie iets leuks aankomen! Ik zwaai alvast.", "Ik zoek jullie volgende date. Nog niks te zien.": "Ik zoek je volgende uitje. Nog niks te zien.", ". Jullie ook?": ". Jij ook?", "Misschien iets voor jullie: ": "Misschien iets voor jou: ", "Ik rende op jullie af. De muur was eerder.": "Ik rende op je af. De muur was eerder.", "Ik viel bijna. Voor jullie.": "Ik viel bijna. Voor jou.", "Zo zie ik jullie veel beter.": "Zo zie ik je veel beter.", "Zal ik iets leuks voor jullie uitzoeken?": "Zal ik iets leuks voor je uitzoeken?", "Ik heb geteld: jullie hebben ": "Ik heb geteld: je hebt ", " dingen samen gepland. Ik nul. Oneerlijk.": " leuke dingen gepland. Ik nul. Oneerlijk.", "Ik bots overal tegenaan. Vooral tegen jullie. Uit liefde.": "Ik bots overal tegenaan. Vooral tegen jou. Uit liefde.", "Er staat niks samen gepland. Ik val bijna flauw.": "Er staat niks leuks gepland. Ik val bijna flauw.", "Ik heb honger… stuur eens een hartje?": "Ik heb honger… plan eens iets leuks?", "Wanneer gaan jullie weer iets leuks doen?": "Wanneer ga je weer iets leuks doen?", "Ik denk aan jullie. De hele dag eigenlijk.": "Ik denk aan je. De hele dag eigenlijk.", "Kies de kleur van jouw stipjes en van wat jullie samen doen. Elke kleur kan maar één keer.": "Kies de kleur van je stipjes. Elke kleur kan maar één keer.", "Geef kinderen of huisdieren een eigen stipje. Ze krijgen geen account: jullie plannen voor ze in.": "Geef kinderen of huisdieren een eigen stipje. Ze krijgen geen account: jij plant voor ze in.", "Met een persoonlijke link (iCal) zie je jullie Okiduo-afspraken in Google Agenda, Apple Agenda of Outlook. Alleen lezen. De andere app haalt de link zelf op en dat kan uren duren: Google Agenda doet er soms een dag over. Vernieuwen daar helpt niet.": "Met een persoonlijke link (iCal) zie je je Okiduo-afspraken in Google Agenda, Apple Agenda of Outlook. Alleen lezen. De andere app haalt de link zelf op en dat kan uren duren: Google Agenda doet er soms een dag over. Vernieuwen daar helpt niet.", "Deel deze link met niemand: wie hem heeft, kan jullie afspraken lezen. Uitgelekt? Maak een nieuwe link.": "Deel deze link met niemand: wie hem heeft, kan je afspraken lezen. Uitgelekt? Maak een nieuwe link.", "Kies wat je wilt aanpassen. Zodra jullie met z'n tweeën zijn, doen jullie dit om de beurt.": "Kies wat je wilt aanpassen.", "Wij plannen onze dates met Okiduo. Gratis en erg leuk voor stellen: ": "Ik plan mijn leuke dingen met Okiduo. Gratis en erg handig: ", "Nog geen speciale dagen. Begin met de dag dat jullie samen zijn, of jullie verjaardagen.": "Nog geen speciale dagen. Begin met een verjaardag of een dag die je niet wilt vergeten.", "Nog geen eigen ideeën. Wat zouden jullie graag eens samen doen?": "Nog geen eigen ideeën. Wat zou je graag eens doen?", "Het potje is nog leeg. Wat zouden jullie graag eens samen doen?": "Het potje is nog leeg. Wat zou je graag eens doen?", "Wat dachten jullie van…": "Wat dacht je van…", "Kies jullie plaats…": "Kies je plaats…", "Kies jullie plaats, dan komen er ook date-tips uit de buurt in het potje.": "Kies je plaats, dan komen er ook tips uit de buurt in het potje.", "Hiervoor moet je reserveren. Doe dat eerst, zodat jullie niet voor niets gaan.": "Hiervoor moet je reserveren. Doe dat eerst, zodat je niet voor niets gaat.", "🎯 Tips die bij jullie passen": "🎯 Tips die bij je passen", "Jullie plaats": "Je plaats", "Wat vinden jullie leuk? Dan passen de tips beter bij jullie.": "Wat vind je leuk? Dan passen de tips beter bij je.", "Wij": "Voor mij", "Jullie twee kleuren": "Twee kleuren", "Date-ideeën en vrije dagen aanwijzen": "Ideeën en vrije dagen aanwijzen", "Samen koken": "Lekker koken", "Samen in bad": "Lang in bad", "Markt en samen koken": "Markt en lekker koken", "Samen sinds, trouwdag, eerste date…": "Jubileum, trouwdag, eerste werkdag…", "Nieuw idee, bijv. samen sushi maken": "Nieuw idee, bijv. sushi maken"};
@@ -7,7 +7,7 @@ const SOLO_NL = {"Jullie ei is uitgekomen! 🎉": "Je ei is uitgekomen! 🎉", "
 var LOOK_NOW = "neutraal";
 const LOOK_ALT = {"mannelijk": {"Aww. Zeg het vanavond eens hardop. Ik luister mee.": "Goed antwoord. Zeg het vanavond eens hardop. Scoort altijd.", "Doei! Mwah!": "Later! Boks.", "Slijmbal. Maar wel een lieve.": "Charmeur. Respect.", "Kom hier. Dikke knuffel van een klein hartje.": "Kop op. Ik sta naast je, ook al ben ik klein.", "Je bent iemands lievelingsmens. Ik weet toevallig wie.": "Je bent iemands favoriet. Ik verklap niet wie.", "Ik heb honger… stuur eens een hartje?": "Ik heb honger… stuur eens een boks?", "Even pauze. Lief zijn is hard werken.": "Even pauze. Topper zijn is zwaar werk.", "Ik geef de liefde water. Moet af en toe.": "Ik check de banden van de liefde. Staat goed op spanning.", "Ik brei een sjaal. Voor een hartje. Lastige maat.": "Ik sleutel aan de agenda. Er zat een dinsdag los.", "Ik vis naar complimentjes.": "Ik vis. Gewoon vissen. Geen complimentjes.", "Zeeotters houden elkaars pootje vast als ze slapen. Lief hè.": "Een hart pompt zo'n 7.000 liter bloed per dag. Ik doe er een beetje van.", "Soms droom ik dat ik een aardbei ben.": "Soms droom ik dat ik een bal ben. Dan stuiter ik.", "Je mag er best om lachen. Aardbeien zijn sterk.": "Lach maar. Ballen komen altijd terug.", "Mijn lievelingsdag is die met een stipje.": "Mijn favoriete dag is die met een plan.", "Psst. Je ziet er goed uit vandaag.": "Psst. Lekker bezig vandaag.", "Je ziet er goed uit vanaf hier beneden.": "Vanaf hier beneden zie je er sterk uit.", "Zal ik een hartje sturen naar ": "Zal ik een boks sturen naar ", " eens een hartje. Kost niks. Ik krijg er ook een hapje van.": " eens een boks. Kost niks. Ik krijg er ook een hapje van.", " een hartje willen sturen? Daar wordt iemand blij van.": " een boks willen sturen? Daar knapt iemand van op.", " wacht al de hele dag op een hartje. Ik zeg het maar. Tikken.": " wacht al de hele dag op een boks. Ik zeg het maar. Tikken.", " heeft honger. Stuur een hartje of plan iets leuks.": " heeft honger. Stuur een boks of plan iets leuks.", " slaapt. Eén hartje maakt hem wakker.": " slaapt. Eén boks maakt hem wakker.", "Ik wacht op post. Hartjes tellen ook.": "Ik wacht op post. Boksen tellen ook.", "Ik spaar hartjes. Stuur er gerust een.": "Ik spaar boksen. Stuur er gerust een.", "Ik zie een date aankomen! Ik zwaai alvast.": "Ik zie een date aankomen. Strak plan.", "Het ei komt bijna uit. Blijf lief voor elkaar, dan gaat het sneller.": "Het ei komt bijna uit. Blijf goed voor elkaar, dan gaat het sneller."}, "neutraal": {"Doei! Mwah!": "Doei! Tot zo.", "Slijmbal. Maar wel een lieve.": "Goed antwoord. Daar kan niemand iets tegenin brengen.", "Kom hier. Dikke knuffel van een klein hartje.": "Dat mag er zijn. Ik blijf even bij je.", "Aww. Zeg het vanavond eens hardop. Ik luister mee.": "Mooi. Zeg het vanavond eens hardop.", "Ik heb honger… stuur eens een hartje?": "Ik heb honger… stuur eens een seintje?", "Zal ik een hartje sturen naar ": "Zal ik een seintje sturen naar ", " eens een hartje. Kost niks. Ik krijg er ook een hapje van.": " eens een seintje. Kost niks. Ik krijg er ook een hapje van.", " een hartje willen sturen? Daar wordt iemand blij van.": " een seintje willen sturen? Daar wordt iemand blij van.", " wacht al de hele dag op een hartje. Ik zeg het maar. Tikken.": " wacht al de hele dag op een seintje. Ik zeg het maar. Tikken.", " heeft honger. Stuur een hartje of plan iets leuks.": " heeft honger. Stuur een seintje of plan iets leuks.", " slaapt. Eén hartje maakt hem wakker.": " slaapt. Eén seintje maakt hem wakker.", "Ik wacht op post. Hartjes tellen ook.": "Ik wacht op post. Seintjes tellen ook.", "Ik spaar hartjes. Stuur er gerust een.": "Ik spaar seintjes. Stuur er gerust een.", "Je bent iemands lievelingsmens. Ik weet toevallig wie.": "Je bent voor iemand heel belangrijk. Ik weet toevallig wie."}};
 const T = (s) => { let x = SOLO && SOLO_NL[s] ? SOLO_NL[s] : s; const a = LOOK_ALT[LOOK_NOW]; if (a && a[x]) x = a[x]; return TT(x); };
-import { petSvg } from "./pet.js?v=135";
+import { petSvg } from "./pet.js?v=136";
 translateDom(document);
 
 const SUPABASE_URL = "https://zmrwhlsnftvdpmcsjuii.supabase.co";
@@ -2117,11 +2117,11 @@ function repeatNext(k, r) {
 async function taskRepeat(t) {
   const today = ymd(new Date()); let next = repeatNext(t.due || today, t.repeat);
   for (let i = 0; next <= today && i < 400; i++) next = repeatNext(next, t.repeat);
-  const old = t.due || null;
-  const { error } = await sb.from("tasks").update({ due: next }).eq("id", t.id);
+  const old = t.due || null, oldSteps = t.steps || [], fresh = oldSteps.map((x) => ({ t: x.t, d: false }));
+  const { error } = await sb.from("tasks").update({ due: next, steps: fresh }).eq("id", t.id);
   if (error) return toast(T("Dat lukte niet"), T("Probeer het zo nog eens."));
-  t.due = next; renderTasks(); renderCal(); petReact("blij", null, 1500);
-  toast(T("Afgevinkt ✓"), t.title + " · " + T("volgende keer ") + fShort.format(parse(next)), [["nope", T("Terugzetten"), async () => { await sb.from("tasks").update({ due: old }).eq("id", t.id); t.due = old; renderTasks(); renderCal(); }]], 6000);
+  t.due = next; t.steps = fresh; renderTasks(); renderCal(); petReact("blij", null, 1500);
+  toast(T("Afgevinkt ✓"), t.title + " · " + T("volgende keer ") + fShort.format(parse(next)), [["nope", T("Terugzetten"), async () => { await sb.from("tasks").update({ due: old, steps: oldSteps }).eq("id", t.id); t.due = old; t.steps = oldSteps; renderTasks(); renderCal(); }]], 6000);
 }
 async function taskDone(t, done) {
   if (done && t.repeat) return taskRepeat(t);
@@ -2130,11 +2130,33 @@ async function taskDone(t, done) {
   t.done_at = done ? new Date().toISOString() : null; renderTasks(); renderCal();
   if (done) { petReact("blij", null, 1500); toast(T("Afgevinkt ✓"), t.title, [["nope", T("Terugzetten"), () => taskDone(t, false)]], 6000); }
 }
+// stappen binnen een taakje: elk apart af te vinken; is de laatste gedaan, dan is het taakje klaar
+const stepLines = (txt) => String(txt || "").split("\n").map((x) => x.replace(/\s+/g, " ").trim().slice(0, 80)).filter(Boolean).slice(0, 15);
+async function stepTick(t, i) {
+  const was = t.steps || [], now = was.map((x, n) => (n === i ? { t: x.t, d: !x.d } : x));
+  t.steps = now; renderTasks(); renderCal();
+  const { error } = await sb.from("tasks").update({ steps: now }).eq("id", t.id);
+  if (error) { t.steps = was; renderTasks(); renderCal(); return toast(T("Dat lukte niet"), T("Probeer het zo nog eens.")); }
+  if (now.length && now.every((x) => x.d) && !t.done_at) taskDone(t, true);
+}
+function stepsEl(t) {
+  const st = t.steps || []; if (!st.length) return null;
+  const w = el("div", "steps");
+  st.forEach((x, i) => {
+    const b = el("button", "step" + (x.d ? " on" : "")); b.type = "button"; b.setAttribute("aria-pressed", !!x.d);
+    b.appendChild(el("span", "stepchk", x.d ? "✓" : "")); b.appendChild(el("span", "steptxt", x.t));
+    b.onclick = () => stepTick(t, i); w.appendChild(b);
+  });
+  return w;
+}
+const stepCount = (t) => { const st = t.steps || []; return st.length ? st.filter((x) => x.d).length + "/" + st.length + " " + T("stappen") : ""; };
 async function taskSave() {
   const f = taskForm; const err = (m) => { $("taskErr").textContent = m; $("taskErr").hidden = false; };
   const title = $("taskTitle").value.replace(/\s+/g, " ").trim();
   if (!title) { $("taskTitle").focus(); return err(T("Wat moet er gebeuren?")); }
   const row = { title: title.slice(0, 120), due: f.due || null, repeat: f.repeat || null, on_day: !!(f.due && f.onDay) };
+  // een stap die al gedaan was en nog net zo heet, blijft afgevinkt
+  { const had = f.had || [], lines = stepLines($("taskSteps") ? $("taskSteps").value : f.steps); row.steps = lines.map((l) => ({ t: l, d: !!(had.find((x) => x.t === l) || {}).d })); if (row.steps.length && row.steps.every((x) => x.d)) row.steps = row.steps.map((x) => ({ t: x.t, d: false })); }
   if (row.repeat && !row.due) row.due = ymd(new Date());
   if (!SOLO && (!f.id || f.mine)) row.private = $("taskPriv").checked;
   $("taskSave").disabled = true;
@@ -2149,7 +2171,7 @@ async function taskDelete(id) {
   if (error) return toast(T("Dat lukte niet"), T("Probeer het zo nog eens."));
   taskForm = null; await loadTasks();
 }
-function openTask(t) { taskForm = t ? { id: t.id, title: t.title, due: t.due || "", onDay: !!t.on_day, repeat: t.repeat || "", priv: !!t.private, mine: t.created_by === me, del: false, cal: false } : { id: null, title: "", due: "", repeat: "", priv: false, mine: true, del: false, cal: false }; renderTasks(); setTimeout(() => { const i = $("taskTitle"); if (i) i.focus(); }, 30); }
+function openTask(t) { taskForm = t ? { id: t.id, title: t.title, due: t.due || "", onDay: !!t.on_day, repeat: t.repeat || "", priv: !!t.private, mine: t.created_by === me, del: false, cal: false, steps: (t.steps || []).map((x) => x.t).join("\n"), had: t.steps || [] } : { id: null, title: "", due: "", repeat: "", priv: false, mine: true, del: false, cal: false, steps: "", had: [] }; renderTasks(); setTimeout(() => { const i = $("taskTitle"); if (i) i.focus(); }, 30); }
 function renderTasks() {
   const box = $("tasksBox"); if (!box) return;
   box.textContent = "";
@@ -2187,8 +2209,10 @@ function renderTasks() {
     if (t.repeat) meta.push("🔁 " + T(REPEAT[t.repeat]));
     if (t.private && !SOLO) meta.push("🔒 " + T("alleen jij"));
     if (!SOLO && t.created_by !== me && NAME[t.created_by]) meta.push(T("van ") + NAME[t.created_by]);
+    if (stepCount(t)) meta.unshift(stepCount(t));
     if (meta.length) body.appendChild(el("span", "taskmeta", meta.join(" · ")));
     row.appendChild(body); box.appendChild(row);
+    { const se = stepsEl(t); if (se) box.appendChild(se); }
   }
   if (open.length > 4) { const m = el("button", "mini taskmore", taskAll ? T("Minder tonen") : T("Nog ") + (open.length - 4) + T(" meer")); m.type = "button"; m.onclick = () => { taskAll = !taskAll; renderTasks(); }; box.appendChild(m); }
   if (later.length) {
@@ -2212,7 +2236,7 @@ function renderTasks() {
 function taskFormEl(f) {
   const w = el("form", "taskform"); w.noValidate = true; w.onsubmit = (e) => { e.preventDefault(); taskSave(); };
   const i = el("input"); i.id = "taskTitle"; i.maxLength = 120; i.placeholder = T("Bijv. band plakken, oppas regelen…"); i.value = f.title; i.autocomplete = "off"; i.setAttribute("enterkeyhint", "done"); i.oninput = () => { f.title = i.value; }; w.appendChild(i);
-  const keep = () => { f.title = $("taskTitle").value; };
+  const keep = () => { f.title = $("taskTitle").value; if ($("taskSteps")) f.steps = $("taskSteps").value; };
   const redraw = () => { keep(); renderTasks(); };
   // wanneer: snelle keuzes, of een dag uit het kalendertje
   const today = ymd(new Date()), tdw = (parse(today).getDay() + 6) % 7;
@@ -2258,6 +2282,9 @@ function taskFormEl(f) {
   [["", T("Niet")], ["dag", T("Elke dag")], ["week", T("Elke week")], ["2week", T("Elke 2 weken")], ["maand", T("Elke maand")]].forEach(([v, lab]) => { const b = el("button", "tchip", lab); b.type = "button"; b.setAttribute("aria-pressed", (f.repeat || "") === v); b.onclick = () => { f.repeat = v; if (v && !f.due) f.due = today; redraw(); }; rc.appendChild(b); });
   w.appendChild(rc);
   if (f.repeat) w.appendChild(el("p", "hint taskhint", T("Vink je hem af, dan komt hij vanzelf terug op de volgende keer.")));
+  // stappen
+  w.appendChild(el("div", "tlbl", T("Stappen (één per regel, mag leeg blijven)")));
+  { const ta = el("textarea", "tasksteps"); ta.id = "taskSteps"; ta.rows = Math.min(8, Math.max(2, String(f.steps || "").split("\n").length + 1)); ta.maxLength = 1200; ta.value = f.steps || ""; ta.placeholder = T("Bijv.\nwastafel\nwc\ndouche\nvloer"); ta.oninput = () => { f.steps = ta.value; }; w.appendChild(ta); }
   const r = el("div", "taskopts");
   if (!SOLO && f.mine) { const pl = el("label", "check"); const c = el("input"); c.type = "checkbox"; c.id = "taskPriv"; c.checked = f.priv; c.onchange = () => { f.priv = c.checked; }; pl.appendChild(c); pl.appendChild(document.createTextNode(" " + T("Alleen voor mij"))); r.appendChild(pl); }
   w.appendChild(r);
@@ -2786,7 +2813,8 @@ function renderDay(list) {
     const b = el("button", "body daybody"); b.type = "button";
     b.onclick = () => { openTask(t); setTimeout(() => $("tasksBox").scrollIntoView({ block: "center", behavior: "smooth" }), 60); };
     b.appendChild(el("div", "t", t.title));
-    b.appendChild(el("div", "meta", t.on_day ? "🔔 " + T("Herinnering · taakje") : T("Taakje"))); c.appendChild(b);
+    b.appendChild(el("div", "meta", (t.on_day ? "🔔 " + T("Herinnering · taakje") : T("Taakje")) + (stepCount(t) ? " · " + stepCount(t) : ""))); c.appendChild(b);
+    { const se = stepsEl(t); if (se) c.appendChild(se); }
     L.appendChild(c);
   });
   if (!list.length) { if (!specialOn(sel).length && !milestonesOn(sel).length && !dayTasks.length && !meal) L.appendChild(el("div", "empty", T("Nog niks gepland. Tik op + om iets toe te voegen."))); return; }
@@ -3819,7 +3847,7 @@ async function giftRemove(g) {
   const keep = GIFTS; GIFTS = GIFTS.filter((q) => q.id !== g.id); renderGifts(); renderWij();
   const { error } = await sb.from("gifts").delete().eq("id", g.id);
   if (error) { GIFTS = keep; renderGifts(); renderWij(); giftErr(); return; }
-  toast(T("Weggehaald"), g.title, [[T("Terugzetten"), async () => {
+  toast(T("Weggehaald"), g.title, [["nope", T("Terugzetten"), async () => {
     const { data, error: e2 } = await sb.from("gifts").insert({ day_id: g.day_id, title: g.title, created_by: me, private: g.private && g.created_by === me }).select();
     if (e2) return giftErr();
     const n = (data || [])[0]; if (n && g.bought_at) { n.bought_at = g.bought_at; await sb.from("gifts").update({ bought_at: g.bought_at }).eq("id", n.id); }

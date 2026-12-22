@@ -1,5 +1,8 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  "stappen": "steps",
+  "Stappen (één per regel, mag leeg blijven)": "Steps (one per line, may stay empty)",
+  "Bijv.\nwastafel\nwc\ndouche\nvloer": "E.g.\nsink\ntoilet\nshower\nfloor",
   "Weekmenu": "Week menu",
   "vandaag: ": "today: ",
   "vandaag nog niks": "nothing yet today",

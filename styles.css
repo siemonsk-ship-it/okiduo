@@ -906,3 +906,13 @@ html.boot-app #landView{display:none}
 .mealshop{justify-self:start}
 .mealweekly{font-size:15px}
 #mealSheet .linkbtn{justify-self:center}
+
+/* stappen binnen een taakje */
+.steps{display:grid;gap:4px;padding:0 0 8px 36px}
+.ev.daytask .steps{grid-column:1/-1;padding:2px 0 0 4px}
+.step{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:40px;padding:8px 10px;border:0;border-radius:12px;background:var(--bg);font:inherit;font-weight:700;font-size:15px;color:var(--ink);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.stepchk{flex:none;width:22px;height:22px;border-radius:7px;border:2.5px solid var(--samen);box-sizing:border-box;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:900;line-height:1;margin-top:1px}
+.step.on .stepchk{background:var(--samen)}
+.step.on .steptxt{opacity:.55;text-decoration:line-through}
+.steptxt{min-width:0;overflow-wrap:anywhere}
+.tasksteps{width:100%;font:inherit;font-weight:700;padding:10px 12px;border-radius:12px;border:2px solid var(--line,rgba(0,0,0,.12));background:var(--surface-2);color:inherit;resize:vertical}
