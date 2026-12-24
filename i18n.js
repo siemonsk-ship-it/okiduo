@@ -1,5 +1,7 @@
 // Okiduo: Nederlands is de brontaal; de Engelse teksten staan in D.
 const D = {
+  "Selfcare": "Self-care",
+  "Even tijd voor jezelf: ": "A little time for yourself: ",
   "Cadeau-ideeën": "Gift ideas",
   "Cadeaulijstje": "Gift list",
   " te kopen": " to buy",
